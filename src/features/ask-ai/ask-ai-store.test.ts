@@ -69,6 +69,30 @@ describe('useAskAIStore', () => {
   })
 })
 
+describe('useAskAIStore persona', () => {
+  beforeEach(() => {
+    useAskAIStore.setState({ persona: 'general' })
+  })
+
+  it('starts on the balanced general persona', () => {
+    expect(useAskAIStore.getState().persona).toBe('general')
+  })
+
+  it('switches between the specialized personas', () => {
+    for (const persona of ['ciso', 'soc', 'redteam', 'general'] as const) {
+      useAskAIStore.getState().setPersona(persona)
+      expect(useAskAIStore.getState().persona).toBe(persona)
+    }
+  })
+
+  it('keeps the topic mode independent from the persona', () => {
+    useAskAIStore.getState().setMode('analyze')
+    useAskAIStore.getState().setPersona('soc')
+    expect(useAskAIStore.getState().mode).toBe('analyze')
+    expect(useAskAIStore.getState().persona).toBe('soc')
+  })
+})
+
 describe('useAskAIStore pendingPrompt', () => {
   beforeEach(() => {
     useAskAIStore.setState({ isOpen: false, mode: 'ask', pendingPrompt: null })

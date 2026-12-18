@@ -147,6 +147,119 @@ describe('buildSystemPrompt', () => {
   })
 })
 
+describe('response personas', () => {
+  const base = { mode: 'ask', ragContext: '', sources: [] }
+
+  it('defaults to the general persona with no directive block', () => {
+    const prompt = buildSystemPrompt({ ...base, language: 'es' })
+    expect(prompt).toContain('PERSONA ACTIVA: GENERAL')
+    expect(prompt).not.toContain('PERSONA ACTIVA —')
+    expect(prompt).not.toContain('ACTIVE PERSONA —')
+  })
+
+  it('injects the CISO directive block in the prompt language', () => {
+    const es = buildSystemPrompt({ ...base, language: 'es', persona: 'ciso' })
+    expect(es).toContain('PERSONA ACTIVA: CISO')
+    expect(es).toContain('PERSONA ACTIVA — CISO EJECUTIVO')
+    expect(es).toContain('riesgo residual')
+
+    const en = buildSystemPrompt({ ...base, language: 'en', persona: 'ciso' })
+    expect(en).toContain('PERSONA ACTIVA: CISO')
+    expect(en).toContain('ACTIVE PERSONA — EXECUTIVE CISO')
+    expect(en).toContain('residual risk')
+  })
+
+  it('injects the SOC and red team directives', () => {
+    const soc = buildSystemPrompt({ ...base, language: 'es', persona: 'soc' })
+    expect(soc).toContain('PERSONA ACTIVA: SOC')
+    expect(soc).toContain('PERSONA ACTIVA — ANALISTA SOC')
+
+    const redteam = buildSystemPrompt({ ...base, language: 'en', persona: 'redteam' })
+    expect(redteam).toContain('PERSONA ACTIVA: REDTEAM')
+    expect(redteam).toContain('ACTIVE PERSONA — EDUCATIONAL RED TEAM')
+  })
+
+  it('keeps the evidence rules above the persona rules', () => {
+    const prompt = buildSystemPrompt({ ...base, language: 'en', persona: 'ciso' })
+    // The honesty block is rendered before the persona block, and the persona
+    // block states that the honesty rules win.
+    expect(prompt.indexOf('Evidence and honesty rules:')).toBeLessThan(
+      prompt.indexOf('ACTIVE PERSONA — EXECUTIVE CISO'),
+    )
+    expect(prompt).toContain('always win')
+  })
+
+  it('falls back to the general persona for an unknown value', () => {
+    // The route validates the param; the builder still fails closed.
+    const prompt = buildSystemPrompt({
+      ...base,
+      language: 'es',
+      persona: 'unknown' as never,
+    })
+    expect(prompt).toContain('PERSONA ACTIVA: GENERAL')
+    expect(prompt).not.toContain('PERSONA ACTIVA —')
+  })
+})
+
+describe('compacted history', () => {
+  const base = { mode: 'ask', ragContext: '', sources: [] }
+
+  it('omits the block when there is no summary', () => {
+    const prompt = buildSystemPrompt({ ...base, language: 'es' })
+    expect(prompt).not.toContain('Contexto compactado de ESTA conversación')
+    expect(prompt).not.toContain('Compacted context of THIS conversation')
+  })
+
+  it('embeds the summary, its cited sources and the rules in Spanish', () => {
+    const prompt = buildSystemPrompt({
+      ...base,
+      language: 'es',
+      historySummary: 'El usuario preguntó por IEC 62443 y se citó IEC 62443-4-2.',
+      historySources: [{ title: 'IEC 62443-4-2' }, { title: 'CISA KEV' }],
+    })
+    expect(prompt).toContain('Contexto compactado de ESTA conversación')
+    expect(prompt).toContain('El usuario preguntó por IEC 62443 y se citó IEC 62443-4-2.')
+    expect(prompt).toContain('Fuentes citadas en esa parte: IEC 62443-4-2, CISA KEV.')
+    expect(prompt).toContain('no una fuente nueva')
+    expect(prompt).toContain('ids CVE/KEV')
+    expect(prompt).not.toContain('Compacted context of THIS conversation')
+  })
+
+  it('embeds the English block', () => {
+    const prompt = buildSystemPrompt({
+      ...base,
+      language: 'en',
+      historySummary: 'The user asked about the SIEM feed.',
+      historySources: [{ title: 'SIEM Dashboard' }],
+    })
+    expect(prompt).toContain('Compacted context of THIS conversation')
+    expect(prompt).toContain('The user asked about the SIEM feed.')
+    expect(prompt).toContain('Sources cited in that part: SIEM Dashboard.')
+    expect(prompt).toContain('not a new source')
+  })
+
+  it('omits the sources line when the folded turns cited none', () => {
+    const prompt = buildSystemPrompt({
+      ...base,
+      language: 'es',
+      historySummary: 'Resumen sin fuentes.',
+    })
+    expect(prompt).toContain('Resumen sin fuentes.')
+    expect(prompt).not.toContain('Fuentes citadas en esa parte:')
+  })
+
+  it('places the compacted block before the evidence rules', () => {
+    const prompt = buildSystemPrompt({
+      ...base,
+      language: 'en',
+      historySummary: 'Summary.',
+    })
+    expect(prompt.indexOf('Compacted context of THIS conversation')).toBeLessThan(
+      prompt.indexOf('Evidence and honesty rules:'),
+    )
+  })
+})
+
 describe('evidence and honesty rules', () => {
   it('documents provenance, citations and the SIEM boundary (es/en)', () => {
     const es = buildSystemPrompt({ language: 'es', mode: 'ask', ragContext: '', sources: [] })

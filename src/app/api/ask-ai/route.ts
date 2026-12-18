@@ -6,6 +6,11 @@ import { checkRateLimit, getClientId } from '@/lib/rate-limit';
 import { buildRagContext } from '@/features/ask-ai/lib/rag/retriever';
 import { createAskAiTools } from '@/features/ask-ai/lib/tools/registry';
 import { buildSystemPrompt } from '@/features/ask-ai/lib/prompt/system-prompt';
+import { DEFAULT_PERSONA, isCopilotPersona } from '@/features/ask-ai/lib/prompt/persona';
+import {
+  MAX_COMPACTED_SOURCES,
+  MAX_COMPACTED_SUMMARY_CHARS,
+} from '@/features/ask-ai/lib/memory/compaction';
 import { streamWithFallback, ModelPoolError, buildFreeModelPool } from '@/features/ask-ai/lib/model-pool';
 import { emitAskAiEvent, withToolTelemetry, hashQuery, messageOf } from '@/features/ask-ai/lib/telemetry';
 import { reportRouteError } from '@/lib/observability/route-errors';
@@ -52,6 +57,14 @@ const RequestSchema = z.object({
   // Pre-formatted past-conversation block from the client memory seam.
   // Capped: it is embedded into the system prompt verbatim.
   memoryContext: z.string().trim().max(3000).optional(),
+  // History compaction: the client strips the folded messages from `messages`
+  // and sends their model summary plus the sources they cited instead.
+  historySummary: z.string().trim().max(MAX_COMPACTED_SUMMARY_CHARS).optional(),
+  historySources: z
+    .array(z.object({ title: z.string().trim().min(1).max(200) }))
+    .max(MAX_COMPACTED_SOURCES)
+    .optional()
+    .default([]),
   // Free models that failed mid-stream this session — excluded from the
   // pool so a client auto-retry lands on a different model.
   skipModels: z.array(z.string().max(200)).max(5).optional().default([]),
@@ -62,6 +75,7 @@ export async function POST(req: Request) {
     const url = new URL(req.url);
     const langParam = url.searchParams.get('lang');
     const modeParam = url.searchParams.get('mode');
+    const personaParam = url.searchParams.get('persona');
 
     // P0: reject unknown locales/modes instead of forwarding them verbatim to
     // the system prompt and telemetry.
@@ -71,16 +85,29 @@ export async function POST(req: Request) {
     if (modeParam !== null && !ALLOWED_MODES.includes(modeParam)) {
       return NextResponse.json({ error: 'Invalid mode parameter' }, { status: 400 });
     }
+    // Persona vocabulary lives in the persona seam (single source of truth).
+    if (personaParam !== null && !isCopilotPersona(personaParam)) {
+      return NextResponse.json({ error: 'Invalid persona parameter' }, { status: 400 });
+    }
 
     const language = langParam ?? 'es';
     const mode = modeParam ?? 'ask';
+    const persona = personaParam ?? DEFAULT_PERSONA;
 
     // Input validation
-    let parsedBody: { messages: UIMessage[]; memoryContext?: string; skipModels: string[] };
+    let parsedBody: {
+      messages: UIMessage[];
+      memoryContext?: string;
+      historySummary?: string;
+      historySources: { title: string }[];
+      skipModels: string[];
+    };
     try {
       parsedBody = RequestSchema.parse(await req.json()) as {
         messages: UIMessage[];
         memoryContext?: string;
+        historySummary?: string;
+        historySources: { title: string }[];
         skipModels: string[];
       };
     } catch {
@@ -137,6 +164,7 @@ export async function POST(req: Request) {
       latencyMs: Date.now() - retrievalStartedAt,
       locale: language,
       mode,
+      persona,
     });
 
     const modelMessages = await convertToModelMessages(messages);
@@ -149,6 +177,9 @@ export async function POST(req: Request) {
       ragContext,
       sources,
       memoryContext: parsedBody.memoryContext,
+      historySummary: parsedBody.historySummary,
+      historySources: parsedBody.historySources,
+      persona,
     });
 
     // ─── Model pool (free-only, via the model-pool seam) ────────────────────
@@ -201,6 +232,7 @@ export async function POST(req: Request) {
               finishReason: info.finishReason,
               locale: language,
               mode,
+              persona,
             });
           },
         },
@@ -211,6 +243,7 @@ export async function POST(req: Request) {
         retrievalMs: Date.now() - retrievalStartedAt,
         locale: language,
         mode,
+        persona,
       });
       return response;
     } catch (error) {
@@ -223,6 +256,7 @@ export async function POST(req: Request) {
           providerError: messageOf(error.cause),
           locale: language,
           mode,
+          persona,
         });
         return NextResponse.json(
           { error: language === 'en' ? 'AI service unavailable. Try again later.' : 'Servicio de IA no disponible. Intenta de nuevo más tarde.' },
@@ -235,6 +269,7 @@ export async function POST(req: Request) {
         providerError: messageOf(error),
         locale: language,
         mode,
+        persona,
       });
       throw error;
     }

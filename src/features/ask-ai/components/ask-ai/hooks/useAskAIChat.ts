@@ -5,9 +5,12 @@ import { DefaultChatTransport } from 'ai';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { z } from 'zod';
 import { useConversationMemory } from '@/features/ask-ai/lib/memory/use-conversation-memory';
+import { useHistoryCompaction } from '@/features/ask-ai/lib/memory/use-history-compaction';
+import { compactRequest } from '@/features/ask-ai/lib/memory/compaction';
 import { loadFailedModels, persistFailedModels } from '@/features/ask-ai/lib/pool-health';
 import { trackAiEvent } from '@/lib/observability/posthog';
 import { useAskAIStore } from '@/features/ask-ai/ask-ai-store';
+import type { CopilotPersona } from '@/features/ask-ai/lib/prompt/persona';
 import { collectMapCommands } from '@/lib/map-command';
 import { deliverMapCommands } from '@/lib/map-command-bus';
 import { collectSiemCommands } from '@/lib/siem-command';
@@ -26,9 +29,11 @@ export function getTextContent(m: { parts: Array<{ type: string; text?: string }
 export interface UseAskAIChatOptions {
   language: 'es' | 'en';
   mode: string;
+  /** Response persona; resends land on the same persona via the URL. */
+  persona: CopilotPersona;
 }
 
-export function useAskAIChat({ language, mode }: UseAskAIChatOptions) {
+export function useAskAIChat({ language, mode, persona }: UseAskAIChatOptions) {
   const [expanded, setExpanded] = useState(false);
   const [input, setInput] = useState('');
 
@@ -49,6 +54,9 @@ export function useAskAIChat({ language, mode }: UseAskAIChatOptions) {
 
   // Conversation memory (seam)
   const { memoryContext, rememberConversation } = useConversationMemory(language);
+  // History compaction (seam): once 15 unfolded messages accumulate, the
+  // oldest turns travel as a model summary instead of raw messages.
+  const { compaction, maybeCompact, reset: resetCompaction } = useHistoryCompaction(language);
 
   // One-shot pending prompt seeded by other sections (e.g. Recursos)
   const pendingPrompt = useAskAIStore((s) => s.pendingPrompt);
@@ -58,9 +66,17 @@ export function useAskAIChat({ language, mode }: UseAskAIChatOptions) {
   const chatTransport = useMemo(
     () =>
       new DefaultChatTransport({
-        api: `/api/ask-ai?lang=${language}&mode=${mode}`,
+        api: `/api/ask-ai?lang=${language}&mode=${mode}&persona=${persona}`,
+        // Only the unfolded tail is uploaded; the folded prefix travels as a
+        // summary plus the sources it cited (see the compaction seam).
+        prepareSendMessagesRequest: ({ messages: history, body }) => ({
+          body: {
+            ...body,
+            ...compactRequest(history, compaction),
+          },
+        }),
       }),
-    [language, mode],
+    [language, mode, persona, compaction],
   );
 
   const { messages, sendMessage, status, error, stop, setMessages, clearError } = useChat({
@@ -111,6 +127,8 @@ export function useAskAIChat({ language, mode }: UseAskAIChatOptions) {
       if (meta?.modelId) setModelId(meta.modelId);
       if (meta?.fellBack !== undefined) setFellBack(meta.fellBack);
       rememberConversation(finalMessages);
+      // Fire-and-forget: a failed compaction keeps the full history in play.
+      void maybeCompact(finalMessages);
     },
   });
 
@@ -223,7 +241,11 @@ export function useAskAIChat({ language, mode }: UseAskAIChatOptions) {
     [language, mode, memoryContext, sendMessage],
   );
 
-  const handleClear = useCallback(() => setMessages([]), [setMessages]);
+  const handleClear = useCallback(() => {
+    setMessages([]);
+    // The folded prefix describes messages that no longer exist.
+    resetCompaction();
+  }, [setMessages, resetCompaction]);
 
   const handleToggleExpand = useCallback(() => setExpanded((e) => !e), []);
 

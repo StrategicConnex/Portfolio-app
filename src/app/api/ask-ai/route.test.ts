@@ -305,6 +305,103 @@ describe('POST /api/ask-ai — memory context', () => {
   })
 })
 
+describe('POST /api/ask-ai — compacted history', () => {
+  it('injects the fold summary and the sources it cited', async () => {
+    const res = await POST(
+      makeRequest(userMessage('¿y el feed del SIEM?'), 'es', 'ask', {
+        historySummary: 'El usuario preguntó por IEC 62443 y se citó IEC 62443-4-2.',
+        historySources: [{ title: 'IEC 62443-4-2' }, { title: 'CISA KEV' }],
+      }),
+    )
+    expect(res.status).toBe(200)
+
+    const { system } = lastCall()
+    expect(system).toContain('Contexto compactado de ESTA conversación')
+    expect(system).toContain('El usuario preguntó por IEC 62443 y se citó IEC 62443-4-2.')
+    expect(system).toContain('Fuentes citadas en esa parte: IEC 62443-4-2, CISA KEV.')
+  })
+
+  it('omits the block when the request carries no summary', async () => {
+    const res = await POST(makeRequest(userMessage('hola')))
+    expect(res.status).toBe(200)
+    expect(lastCall().system).not.toContain('Contexto compactado de ESTA conversación')
+  })
+
+  it('rejects a summary over the storage cap with 400', async () => {
+    const res = await POST(
+      makeRequest(userMessage('hola'), 'es', 'ask', { historySummary: 'x'.repeat(2001) }),
+    )
+    expect(res.status).toBe(400)
+    expect(mocks.streamText).not.toHaveBeenCalled()
+  })
+
+  it('rejects more than 20 compacted sources with 400', async () => {
+    const historySources = Array.from({ length: 21 }, (_, i) => ({ title: `source-${i}` }))
+    const res = await POST(
+      makeRequest(userMessage('hola'), 'es', 'ask', {
+        historySummary: 'Resumen.',
+        historySources,
+      }),
+    )
+    expect(res.status).toBe(400)
+    expect(mocks.streamText).not.toHaveBeenCalled()
+  })
+})
+
+describe('POST /api/ask-ai — response persona', () => {
+  function personaRequest(persona: string, lang = 'es'): Request {
+    return new Request(
+      `http://localhost:3000/api/ask-ai?lang=${lang}&mode=ask&persona=${persona}`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ messages: userMessage('analiza el feed del SIEM') }),
+      },
+    )
+  }
+
+  it('defaults to the general persona when the param is absent', async () => {
+    const res = await POST(makeRequest(userMessage('hola')))
+    expect(res.status).toBe(200)
+    expect(lastCall().system).toContain('PERSONA ACTIVA: GENERAL')
+  })
+
+  it('forwards the CISO persona into the system prompt', async () => {
+    const res = await POST(personaRequest('ciso'))
+    expect(res.status).toBe(200)
+
+    const { system } = lastCall()
+    expect(system).toContain('PERSONA ACTIVA: CISO')
+    expect(system).toContain('PERSONA ACTIVA — CISO EJECUTIVO')
+    expect(system).toContain('riesgo residual')
+  })
+
+  it('forwards the SOC and red team personas per language', async () => {
+    expect((await POST(personaRequest('soc', 'en'))).status).toBe(200)
+    expect(lastCall().system).toContain('ACTIVE PERSONA — SOC ANALYST')
+
+    expect((await POST(personaRequest('redteam'))).status).toBe(200)
+    expect(lastCall().system).toContain('PERSONA ACTIVA — RED TEAM EDUCATIVO')
+  })
+
+  it('rejects an unknown persona with 400 before calling the model', async () => {
+    const res = await POST(personaRequest('hacker'))
+    expect(res.status).toBe(400)
+    expect(mocks.streamText).not.toHaveBeenCalled()
+  })
+
+  it('tags telemetry with the active persona', async () => {
+    const events: Array<[string, Record<string, unknown>]> = []
+    setTelemetryTransport({ emit: (name, props) => events.push([name, props]) })
+
+    const res = await POST(personaRequest('soc'))
+    expect(res.status).toBe(200)
+
+    const rag = events.find(([name]) => name === 'ask_ai_rag_retrieved')
+    expect(rag![1]).toMatchObject({ locale: 'es', mode: 'ask', persona: 'soc' })
+  })
+})
+
 describe('POST /api/ask-ai — telemetry events', () => {
   let events: Array<[string, Record<string, unknown>]>
 

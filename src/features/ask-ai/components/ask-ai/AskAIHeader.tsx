@@ -4,6 +4,11 @@ import { X, Minimize2, Maximize2, Loader2, Trash2, Shuffle } from 'lucide-react'
 import { CloudIcon, StormIcon } from './CloudIcons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  normalizePersona,
+  PERSONA_OPTIONS,
+  type CopilotPersona,
+} from '@/features/ask-ai/lib/prompt/persona';
 
 interface AskAIHeaderProps {
   onClose: () => void;
@@ -14,6 +19,9 @@ interface AskAIHeaderProps {
   messageCount: number;
   language: 'es' | 'en';
   mode: string;
+  /** Active response persona and its selector handler. */
+  persona: CopilotPersona;
+  onPersonaChange: (persona: CopilotPersona) => void;
   /** Short free-model label of the last completed response, or null. */
   modelLabel?: string | null;
   /** True when the first pool model failed and a later one answered. */
@@ -36,9 +44,14 @@ export function AskAIHeader({
   messageCount,
   language,
   mode,
+  persona,
+  onPersonaChange,
   modelLabel,
   fellBack = false,
 }: AskAIHeaderProps) {
+  const activePersonaDescription = PERSONA_OPTIONS.find((option) => option.id === persona)
+    ?.description[language];
+
   return (
     <div className="flex-shrink-0">
       {/* Chassis edge — gold fading out */}
@@ -121,6 +134,22 @@ export function AskAIHeader({
           </span>
           <span className="whitespace-nowrap">LANG {language === 'en' ? 'EN' : 'ES'}</span>
           <span className="whitespace-nowrap">MODE {mode}</span>
+          <label className="flex items-center gap-1.5 whitespace-nowrap">
+            <span aria-hidden>PERSONA</span>
+            <select
+              aria-label={language === 'en' ? 'Response persona' : 'Persona de respuesta'}
+              title={activePersonaDescription}
+              value={persona}
+              onChange={(event) => onPersonaChange(normalizePersona(event.target.value))}
+              className="mono text-[10px] uppercase tracking-wide bg-slate-900 text-[var(--text-secondary)] border border-[var(--surface-border)] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-orange-500"
+            >
+              {PERSONA_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label[language]}
+                </option>
+              ))}
+            </select>
+          </label>
           <span className="whitespace-nowrap">QTY {messageCount}</span>
           {modelLabel && (
             <span className="flex items-center gap-1 min-w-0 whitespace-nowrap">

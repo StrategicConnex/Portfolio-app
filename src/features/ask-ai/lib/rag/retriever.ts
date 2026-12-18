@@ -1,5 +1,5 @@
 /**
- * Unified retrieval seam for the Ask Juan AI copilot.
+ * Unified retrieval seam for the Tanos AI copilot.
  *
  * One public entry point — `retrieve()` — fuses keyword scoring and TF-IDF
  * semantic similarity into a single ranked result list. `buildRagContext()`

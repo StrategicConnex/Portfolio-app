@@ -16,7 +16,9 @@ function sse(parts: unknown[]) {
 }
 
 test('renders and exports a generated report', async ({ page }) => {
+  let requestedUrl = ''
   await page.route('**/api/ask-ai*', async (route) => {
+    requestedUrl = route.request().url()
     await route.fulfill({
       status: 200,
       headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' },
@@ -36,12 +38,20 @@ test('renders and exports a generated report', async ({ page }) => {
   // a prompt so the SSE stream above is actually requested.
   await page.goto('/')
   await page.getByRole('button', { name: 'Tanos AI' }).click()
+
+  // The persona selector lives in the header and must reach the API through
+  // the transport URL, not just the local store.
+  await page
+    .locator('select[aria-label="Persona de respuesta"], select[aria-label="Response persona"]')
+    .selectOption('ciso')
+
   const prompt = page.getByRole('textbox').first()
   await prompt.fill('Genera un informe del panorama de amenazas')
   await prompt.press('Enter')
 
   // Wait for the SSE stream to complete and the report to appear
   await page.waitForSelector('text=Panorama de amenazas', { timeout: 15000 })
+  expect(requestedUrl).toContain('persona=ciso')
   // Scope the assertions to the report card: the portfolio page behind the
   // panel also has buttons whose names contain "PDF".
   const report = page.getByRole('region').filter({ hasText: 'Panorama de amenazas' })

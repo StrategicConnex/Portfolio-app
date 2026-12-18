@@ -1,19 +1,32 @@
 /**
- * System prompt builder for the Ask Juan AI copilot (candidate C5).
+ * System prompt builder for the Tanos AI copilot (candidate C5).
  *
  * The bilingual prompt templates used to live inline in the ask-ai route
  * (~150 lines) where they could not be tested on their own. This module is
  * the single home for the prompt assembly: `buildToolDescriptions()` renders
  * the passive-analysis tool guide in the requested language, and
  * `buildSystemPrompt()` assembles the complete system prompt from the
- * language, mode, RAG context block and the retrieved source list.
+ * language, mode, persona, RAG context block and the retrieved source list.
+ * The persona directives themselves live in `persona.ts`.
  */
+
+import {
+  buildPersonaDirectives,
+  DEFAULT_PERSONA,
+  normalizePersona,
+  type CopilotPersona,
+} from './persona';
 
 export type CopilotLanguage = 'es' | 'en';
 
 export interface BuildSystemPromptOptions {
   language: CopilotLanguage;
   mode: string;
+  /**
+   * Active persona (CISO / SOC / educational red team). Defaults to the
+   * balanced `general` behavior, which adds no directive block.
+   */
+  persona?: CopilotPersona;
   /** Pre-formatted RAG context block (from the retrieval seam), or ''. */
   ragContext: string;
   /** Sources retrieved for this query — drives the "available sources" line. */
@@ -23,6 +36,14 @@ export interface BuildSystemPromptOptions {
    * (`buildMemoryContext`), or ''. Embedded verbatim as background.
    */
   memoryContext?: string;
+  /**
+   * Model summary of the folded prefix of THIS conversation (history
+   * compaction). The route strips those raw messages from the request, so the
+   * summary is the only trace of them.
+   */
+  historySummary?: string;
+  /** Sources cited in the folded turns; stay valid to cite by name. */
+  historySources?: { title: string }[];
 }
 
 /** Bilingual tool descriptions with selection guidance and output format. */
@@ -109,7 +130,32 @@ export function buildSystemPrompt({
   ragContext,
   sources,
   memoryContext = '',
+  persona = DEFAULT_PERSONA,
+  historySummary = '',
+  historySources = [],
 }: BuildSystemPromptOptions): string {
+  const activePersona = normalizePersona(persona);
+  const personaDirectives = buildPersonaDirectives(activePersona, language);
+  const personaBlock = personaDirectives ? `\n${personaDirectives}\n` : '';
+
+  const compactedSummary = historySummary.trim();
+  const historyBlock = compactedSummary
+    ? language === 'en'
+      ? `Compacted context of THIS conversation (the oldest messages were replaced by this summary):
+${compactedSummary}
+${historySources.length > 0 ? `\nSources cited in that part: ${historySources.map((source) => source.title).join(', ')}.\n` : ''}
+Compacted-context rules:
+- It is conversation context, not a new source: do not attribute data it does not contain.
+- Keep source names, CVE/KEV ids, IOCs and figures exactly as they appear in the summary.
+- If the user returns to a topic from the summary, you may cite the source named there without re-running the tool.`
+      : `Contexto compactado de ESTA conversación (los mensajes más antiguos fueron reemplazados por este resumen):
+${compactedSummary}
+${historySources.length > 0 ? `\nFuentes citadas en esa parte: ${historySources.map((source) => source.title).join(', ')}.\n` : ''}
+Reglas del contexto compactado:
+- Es contexto de la conversación, no una fuente nueva: no le atribuyas datos que no contiene.
+- Mantené los nombres de fuentes, ids CVE/KEV, IOCs y cifras tal como aparecen en el resumen.
+- Si el usuario retoma un tema del resumen, podés citar por nombre la fuente allí indicada sin volver a ejecutar la tool.`
+    : '';
   const ragBlock = ragContext
     ? `${language === 'en' ? 'Portfolio context (use these sources as factual references):' : 'Contexto del portfolio (usa estas fuentes como referencia factual):'}
 
@@ -148,6 +194,7 @@ ${language === 'en' ? 'IMPORTANT:' : 'IMPORTANTE:'}
 
 EL USUARIO ESTÁ NAVEGANDO EN: ${language.toUpperCase()}. Responde preferentemente en este idioma a menos que el usuario cambie de idioma.
 MODO ACTIVO: ${mode.toUpperCase()}
+PERSONA ACTIVA: ${activePersona.toUpperCase()}
 
 Role:
 - AI Infrastructure & Cybersecurity Copilot
@@ -163,8 +210,9 @@ Behavior:
 - For contact requests, direct users to LinkedIn or the contact section of the site.
 
 ${memoryBlock}
+${historyBlock ? `\n${historyBlock}\n` : ''}
 ${provenanceRules}
-
+${personaBlock}
 ${buildToolDescriptions(language)}
 
 ${sourcesLine}`;

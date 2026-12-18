@@ -10,7 +10,7 @@ import { AskAISourcesSidebar } from '@/features/ask-ai/components/ask-ai/AskAISo
 import { useAskAIChat } from '@/features/ask-ai/components/ask-ai/hooks/useAskAIChat';
 
 export function AskAIPanel() {
-  const { isOpen, setIsOpen, mode } = useAskAIStore();
+  const { isOpen, setIsOpen, mode, persona, setPersona } = useAskAIStore();
   const { language } = useLanguage();
 
   const {
@@ -29,7 +29,7 @@ export function AskAIPanel() {
     handleToggleExpand,
     handleInputChange,
     stop,
-  } = useAskAIChat({ language, mode });
+  } = useAskAIChat({ language, mode, persona });
 
   return (
     <AnimatePresence>
@@ -56,6 +56,8 @@ export function AskAIPanel() {
             messageCount={messageCount}
             language={language}
             mode={mode}
+            persona={persona}
+            onPersonaChange={setPersona}
             modelLabel={modelLabel}
             fellBack={fellBack}
           />

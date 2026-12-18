@@ -1,5 +1,5 @@
 /**
- * History compaction for the Ask Juan AI copilot (client seam).
+ * History compaction for the Tanos AI copilot (client seam).
  *
  * Long conversations blow the request size and the model's context window.
  * Once the visible thread grows past 15 messages beyond what is already
