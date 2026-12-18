@@ -93,14 +93,16 @@ const jsonLd = {
       description: 'Servicios de consultoría en ciberseguridad industrial, arquitectura de redes IT/OT y gestión de infraestructura crítica para el sector Oil & Gas en Vaca Muerta.',
       url: SITE.url,
       areaServed: ['Neuquén', 'Argentina', 'Vaca Muerta'],
+      // Servicio de área (service-area business): sin dirección postal calle
+      // ni coordenadas geo, porque no hay un local público declarado y las
+      // coordenadas no deben inventarse (decisión D4). Solo se afirma el área
+      // servida y la ciudad/región/país de residencia, que sí son reales.
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Neuquén, Argentina',
         addressLocality: 'Neuquén',
         addressRegion: 'Neuquén',
         addressCountry: 'AR',
       },
-      geo: { '@type': 'GeoCoordinates', latitude: -38.9516, longitude: -68.0591 },
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Servicios de Ciberseguridad IT/OT',

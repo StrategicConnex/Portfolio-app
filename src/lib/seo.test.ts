@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { SITE } from './constants'
 
 const localeState = vi.hoisted(() => ({ current: 'es' as 'es' | 'en' }))
@@ -51,5 +53,40 @@ describe('seo.buildPageMetadata', () => {
     expect(absoluteUrl('/')).toBe(SITE.url)
     expect(absoluteUrl('/recursos')).toBe(`${SITE.url}/recursos`)
     expect(localizedUrl('en', '/recursos')).toBe(`${SITE.url}/recursos?lang=en`)
+  })
+})
+
+/**
+ * Honesty guard for the root JSON-LD (ProfessionalService / Person).
+ *
+ * Decision D4: local SEO is a SERVICE-AREA business — no street address, and
+ * no invented coordinates, phone numbers, ratings or reviews. This test reads
+ * the layout source and fails if a fabricated LocalBusiness signal reappears,
+ * so re-adding one is an explicit, reviewed change (same pattern as
+ * src/lib/csp.test.ts pinning the CSP).
+ */
+describe('root JSON-LD honesty (service-area business, D4)', () => {
+  const layoutSource = readFileSync(join(process.cwd(), 'src/app/layout.tsx'), 'utf8')
+
+  it('does not emit invented geo coordinates', () => {
+    expect(layoutSource).not.toMatch(/GeoCoordinates/)
+    expect(layoutSource).not.toMatch(/latitude\s*:/)
+    expect(layoutSource).not.toMatch(/longitude\s*:/)
+  })
+
+  it('does not emit a fabricated street address', () => {
+    expect(layoutSource).not.toMatch(/streetAddress/)
+  })
+
+  it('does not emit invented ratings or reviews', () => {
+    expect(layoutSource).not.toMatch(/aggregateRating/)
+    expect(layoutSource).not.toMatch(/ratingValue/)
+    expect(layoutSource).not.toMatch(/reviewCount/)
+  })
+
+  it('does not emit an invented telephone number', () => {
+    // No hay teléfono verificado del dueño; no debe aparecer un `telephone`
+    // en el JSON-LD hasta que el dueño lo aporte (Fase 4 / T15).
+    expect(layoutSource).not.toMatch(/telephone\s*:/)
   })
 })
