@@ -179,7 +179,9 @@ export async function POST(req: Request) {
           prompt,
           maxOutputTokens: 500,
         });
-        const summary = text.trim().slice(0, MAX_COMPACTED_SUMMARY_CHARS);
+        const trimmed = text.trim();
+        const truncated = trimmed.length > MAX_COMPACTED_SUMMARY_CHARS;
+        const summary = trimmed.slice(0, MAX_COMPACTED_SUMMARY_CHARS);
         if (!summary) {
           lastError = new Error('Model returned an empty summary');
           continue;
@@ -189,6 +191,7 @@ export async function POST(req: Request) {
           modelId,
           messages: messages.length,
           summaryChars: summary.length,
+          truncated,
           hadPreviousSummary: Boolean(parsedBody.previousSummary),
           latencyMs: Date.now() - startedAt,
           locale: language,

@@ -400,6 +400,23 @@ describe('POST /api/ask-ai — response persona', () => {
     const rag = events.find(([name]) => name === 'ask_ai_rag_retrieved')
     expect(rag![1]).toMatchObject({ locale: 'es', mode: 'ask', persona: 'soc' })
   })
+
+  it('re-derives a valid persona in the outer 500 catch', async () => {
+    const events: Array<[string, Record<string, unknown>]> = []
+    setTelemetryTransport({ emit: (name, props) => events.push([name, props]) })
+    mocks.convertToModelMessages.mockRejectedValueOnce(new Error('boom'))
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const res = await POST(personaRequest('soc'))
+      expect(res.status).toBe(500)
+
+      const errorEvent = events.find(([name]) => name === 'ask_ai_error')
+      expect(errorEvent![1]).toMatchObject({ stage: 'route', status: 500, persona: 'soc' })
+      expect(errorLog).toHaveBeenCalled()
+    } finally {
+      errorLog.mockRestore()
+    }
+  })
 })
 
 describe('POST /api/ask-ai — telemetry events', () => {

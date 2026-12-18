@@ -83,11 +83,11 @@ export interface ThreatIntelTool {
 
 export const threatIntelTool: ThreatIntelTool = {
   description:
-    'Read the live cyber-attack map feed (DShield top talkers + CISA KEV). Use it to interpret the 3D map: origins, attack types, severity, KEV count and per-source freshness. Never invent events; if dataSource is degraded, say so.',
+    'Read the live cyber-attack map feed (DShield top talkers + CISA KEV). Use it to interpret the 3D map: origins, attack types, severity, KEV count and per-source freshness. Never invent events; if dataSource is degraded, say so. Set `summary: false` to skip the raw event list.',
   inputSchema: threatIntelSchema,
-  execute: async (): Promise<ToolResult<ThreatIntelSummary>> => {
+  execute: async (input): Promise<ToolResult<ThreatIntelSummary>> => {
     const snapshot = await getThreatIntelSnapshot()
-    const summary = summarizeThreatIntel(snapshot)
+    const summary = summarizeThreatIntel(snapshot, input?.summary === false ? 0 : 10)
     return {
       data: summary,
       provenance: summary.provenance,

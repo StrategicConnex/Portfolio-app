@@ -277,18 +277,25 @@ export async function POST(req: Request) {
     console.error('Ask AI error:', error);
     // `language`/`mode` are scoped to the try block — re-derive from the URL.
     const fallbackUrl = new URL(req.url);
+    const fallbackPersonaParam = fallbackUrl.searchParams.get('persona');
+    const fallbackPersona =
+      fallbackPersonaParam && isCopilotPersona(fallbackPersonaParam)
+        ? fallbackPersonaParam
+        : DEFAULT_PERSONA;
     emitAskAiEvent('ask_ai_error', {
       stage: 'route',
       status: 500,
       providerError: messageOf(error),
       locale: fallbackUrl.searchParams.get('lang') || 'es',
       mode: fallbackUrl.searchParams.get('mode') || 'ask',
+      persona: fallbackPersona,
     });
     reportRouteError('/api/ask-ai', error, {
       status: 500,
       stage: 'route',
       locale: fallbackUrl.searchParams.get('lang') || 'es',
       mode: fallbackUrl.searchParams.get('mode') || 'ask',
+      persona: fallbackPersona,
     });
     return NextResponse.json(
       { error: 'Internal server error' },

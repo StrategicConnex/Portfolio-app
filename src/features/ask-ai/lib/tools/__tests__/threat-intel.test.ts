@@ -5,7 +5,7 @@ vi.mock('@/features/threat-intel/server', () => ({
 }))
 
 import { getThreatIntelSnapshot } from '@/features/threat-intel/server'
-import { summarizeThreatIntel, threatIntelTool } from '../threat-intel'
+import { summarizeThreatIntel, threatIntelSchema, threatIntelTool } from '../threat-intel'
 
 const snapshot = {
   events: [
@@ -45,5 +45,27 @@ describe('summarizeThreatIntel', () => {
     vi.mocked(getThreatIntelSnapshot).mockResolvedValue(snapshot)
     const result = await threatIntelTool.execute!({}, {})
     expect(result).toMatchObject({ data: { totals: { events: 3 } }, provenance: expect.any(Array) })
+  })
+
+  it('defaults summary to true and returns at most 10 events', async () => {
+    expect(threatIntelSchema.parse({}).summary).toBe(true)
+    const many = {
+      ...snapshot,
+      events: Array.from({ length: 12 }, (_, i) => ({
+        ...snapshot.events[0],
+        id: `e-${i}`,
+      })),
+    }
+    vi.mocked(getThreatIntelSnapshot).mockResolvedValue(many)
+    const result = await threatIntelTool.execute!({}, {})
+    expect(result.data?.events).toHaveLength(10)
+  })
+
+  it('honours summary: false by omitting the raw event list but keeping totals', async () => {
+    vi.mocked(getThreatIntelSnapshot).mockResolvedValue(snapshot)
+    const result = await threatIntelTool.execute!({ summary: false }, {})
+    expect(result.data?.events).toEqual([])
+    expect(result.data?.totals).toEqual({ events: 3, kev: 1 })
+    expect(result.data?.topCountries[0]).toEqual({ country: 'China', count: 2 })
   })
 })

@@ -212,10 +212,25 @@ describe('POST /api/ask-ai/compact — telemetry', () => {
     expect(event![1]).toMatchObject({
       modelId: 'nvidia/nemotron-3-super-120b-a12b:free',
       messages: 2,
+      truncated: false,
       hadPreviousSummary: true,
       locale: 'es',
     })
     expect(typeof event![1].summaryChars).toBe('number')
+  })
+
+  it('caps an oversized summary and flags truncated: true in telemetry', async () => {
+    const events: Array<[string, Record<string, unknown>]> = []
+    setTelemetryTransport({ emit: (name, props) => events.push([name, props]) })
+    mocks.generateText.mockResolvedValue({ text: 'x'.repeat(2500) })
+
+    const res = await POST(makeRequest(validBody()))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { summary: string }
+    expect(body.summary).toHaveLength(2000)
+
+    const event = events.find(([name]) => name === 'ask_ai_history_compacted')
+    expect(event![1]).toMatchObject({ summaryChars: 2000, truncated: true })
   })
 
   it('emits ask_ai_error when every model fails', async () => {
