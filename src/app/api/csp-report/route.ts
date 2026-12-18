@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server'
 
-// CSP Report-Only endpoint for violation monitoring
-// Logs violations to console in development, could be extended to
-// send to Sentry/PostHog/external service in production
+// CSP violation reporting endpoint (report-uri / report-to).
+// Logs violations to the host log pipeline via console.warn.
 
 interface CSPReport {
   'csp-report': {
@@ -32,11 +31,6 @@ export async function POST(request: Request) {
       statusCode: violation['status-code'],
       timestamp: new Date().toISOString(),
     })
-
-    // In production, you could send this to:
-    // - Sentry: Sentry.captureException(new Error('CSP Violation'), { extra: violation })
-    // - PostHog: posthog.capture('csp_violation', violation)
-    // - Custom endpoint: fetch('https://your-logging-service.com/csp', { body: violation })
 
     // 204 must never carry a body: `NextResponse.json(..., { status: 204 })`
     // throws inside the Response constructor (→ 500), so return a null body.

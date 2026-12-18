@@ -1,7 +1,8 @@
 # ADR-002: Remove Broken Sentry Integration, Distributed Contact Rate Limit, Drop /api/chat
 
-**Status:** Accepted (2026-08-05) — **no aplicado tal cual**; ver «Estado
-real» abajo (revisión del 2026-10-24)
+**Status:** **Applied 2026-12-18** (Sentry removed, `/api/chat` deleted,
+contact rate limit already distributed via Upstash) — ver «Estado real» abajo
+para el histórico de la revisión del 2026-10-24
 **Date:** 2026-08-05
 **Branch:** `remediation/portfolio-production-hardening`
 
@@ -19,10 +20,12 @@ tres decisiones; se deja constancia aquí para que el registro no mienta:
 | Rate limit distribuido en `/api/contact` | **Resuelto por otra vía** — `checkRateLimit()` es hoy el único punto de entrada y habla Upstash Redis con fallback in-memory (el seam documentado en ADR-001); la separación `checkRateLimit` / `checkRateLimitDistributed` ya no existe | `src/lib/rate-limit.ts`, `src/app/api/contact/route.ts` |
 | Eliminar `/api/chat` | **No aplicada — se conserva como legacy** con test y documentación (reenvía a `/api/ask-ai` propagando `x-forwarded-for`/`x-real-ip` del edge) | `src/app/api/chat/`, README → «API Routes» |
 
-En consecuencia, la sección **Validation** de más abajo **no** describe el
-estado actual (`grep sentry` y `grep /api/chat` sí devuelven resultados en
-`src/`). El ADR se mantiene como registro histórico de la propuesta y de por
-qué el rate limit del contacto acabó distribuido.
+**Actualización 2026-12-18 — ADR aplicado:** se retiró `@sentry/nextjs` y
+`src/lib/observability/sentry.ts` / `src/instrumentation.ts`; los errores de
+route handlers y la telemetría `ask_ai_error` van a logs JSON estructurados a
+stdout/stderr (drenados por Vercel). Se eliminó `src/app/api/chat/`. El rate
+limit del contacto sigue siendo el seam distribuido de Upstash. `grep` de
+Sentry y `/api/chat` en `src/` da 0 resultados.
 
 ---
 

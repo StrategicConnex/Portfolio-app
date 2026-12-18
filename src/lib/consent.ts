@@ -14,7 +14,7 @@
  *   can be changed at any time.
  *
  * `unknown` is treated as **denied**: nothing loads before an explicit choice.
- * Essential error reporting (Sentry) is not gated by this seam.
+ * Error logging is a plain console sink (no third-party SDK), not gated here.
  */
 
 export type ConsentDecision = 'granted' | 'denied'

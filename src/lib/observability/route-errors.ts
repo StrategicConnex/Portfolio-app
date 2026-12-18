@@ -1,14 +1,12 @@
-import { captureError } from './sentry'
-
 /**
- * Reports an unexpected route-handler failure to Sentry.
+ * Reports an unexpected route-handler failure as a single structured JSON
+ * line on stderr (drains into the Vercel log pipeline, zero dependencies).
  *
  * Contract:
  * - **Server-only** and fire-and-forget: reporting must never delay, alter or
  *   crash the response that is already being built.
- * - No-op when no DSN is configured (`captureError` owns that check).
  * - Accepts `unknown` so both `Error` and thrown values (strings, framework
- *   errors) are captured with the same shape.
+ *   errors) are logged with the same shape.
  */
 export function reportRouteError(
   route: string,
@@ -16,5 +14,16 @@ export function reportRouteError(
   context: Record<string, unknown> = {},
 ): void {
   const normalized = error instanceof Error ? error : new Error(String(error))
-  void captureError(normalized, { route, ...context })
+  try {
+    console.error(
+      JSON.stringify({
+        evt: 'route_error',
+        route,
+        message: normalized.message,
+        ...context,
+      }),
+    )
+  } catch {
+    // Logging must never throw.
+  }
 }

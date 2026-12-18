@@ -2,11 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render } from '@testing-library/react'
 
 const initPosthog = vi.hoisted(() => vi.fn())
-const initSentry = vi.hoisted(() => vi.fn())
-const captureError = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/observability/posthog', () => ({ initPosthog }))
-vi.mock('@/lib/observability/sentry', () => ({ initSentry, captureError }))
 
 import { ObservabilityProvider } from './ObservabilityProvider'
 import { CONSENT_COOKIE, writeConsent } from '@/lib/consent'
@@ -19,17 +16,15 @@ describe('ObservabilityProvider consent gate', () => {
   beforeEach(() => {
     clearConsentCookie()
     initPosthog.mockClear()
-    initSentry.mockClear()
   })
 
-  it('always initializes Sentry but not PostHog before consent', () => {
+  it('keeps PostHog off before consent (unknown counts as denied)', () => {
     render(
       <ObservabilityProvider>
         <div />
       </ObservabilityProvider>,
     )
 
-    expect(initSentry).toHaveBeenCalledTimes(1)
     expect(initPosthog).not.toHaveBeenCalled()
   })
 

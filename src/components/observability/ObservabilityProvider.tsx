@@ -2,7 +2,6 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { initPosthog } from '@/lib/observability/posthog';
-import { initSentry, captureError } from '@/lib/observability/sentry';
 import {
   readConsent,
   subscribeConsent,
@@ -15,13 +14,10 @@ interface ObservabilityProviderProps {
 
 export function ObservabilityProvider({ children }: ObservabilityProviderProps) {
   useEffect(() => {
-    // Error reporting is essential (not analytics) and always on; the SDK is
-    // a no-op unless a DSN is configured.
-    initSentry();
-
     // PostHog is non-essential analytics: it must not load before an explicit
     // consent decision (`unknown` counts as denied). Accepting from the banner
-    // starts it without a reload.
+    // starts it without a reload. Error logging is a plain console/json sink
+    // (Vercel logs) with no third-party SDK.
     let posthogStarted = false;
     const maybeStartPosthog = (state: ConsentState) => {
       if (state !== 'granted' || posthogStarted) return;
@@ -32,10 +28,7 @@ export function ObservabilityProvider({ children }: ObservabilityProviderProps) 
     const unsubscribe = subscribeConsent(maybeStartPosthog);
 
     const handleError = (event: PromiseRejectionEvent) => {
-      captureError(
-        event.reason instanceof Error ? event.reason : new Error(String(event.reason)),
-        { type: 'unhandledRejection' },
-      );
+      console.error('[unhandledrejection]', event.reason);
     };
     window.addEventListener('unhandledrejection', handleError);
     return () => {

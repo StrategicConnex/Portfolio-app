@@ -1,12 +1,13 @@
 /**
- * Telemetry seam for the Ask Juan AI copilot (Fase 5 — enterprise hardening).
+ * Telemetry seam for the Tanos AI copilot (Fase 5 — enterprise hardening).
  *
  * The single home for the copilot's telemetry event vocabulary (section 14 of
  * the enterprise plan). One entry point — `emitAskAiEvent()` — routes events
  * to an injectable transport (tests) or to the default transport: a structured
  * JSON line on stdout (serverless-native, zero dependencies, drains into the
- * host's log pipeline) plus a Sentry capture for `ask_ai_error` events when a
- * DSN is configured.
+ * host's log pipeline). `ask_ai_error` events also write one structured line
+ * to stderr. There is no third-party error SaaS: the host log pipeline is the
+ * observability sink (ADR-002 applied 2026-12-18).
  *
  * Emission points live at the orchestration boundary (the `/api/ask-ai`
  * route), never inside the pure seams: the retriever, the model pool and the
@@ -14,7 +15,6 @@
  * with the data only it can observe (winning model, usage, finish reason).
  */
 import type { ToolSet } from 'ai';
-import { captureError } from '@/lib/observability/sentry';
 
 // ─── Event vocabulary ───────────────────────────────────────────────────────
 
@@ -23,6 +23,7 @@ export type AskAiEventName =
   | 'ask_ai_stream_completed'
   | 'ask_ai_tool_called'
   | 'ask_ai_rag_retrieved'
+  | 'ask_ai_history_compacted'
   | 'ask_ai_error';
 
 export interface AskAiEventProps {
@@ -55,17 +56,18 @@ function defaultEmit(name: AskAiEventName, props: AskAiEventProps): void {
   // (Vercel) drains it into the project's log pipeline.
   console.log(JSON.stringify({ event: name, ts: Date.now(), ...props }));
 
-  // Errors also reach Sentry when a DSN is configured (the observability
-  // seam no-ops without it).
+  // Errors also go to stderr as one structured line (Vercel drains both
+  // streams into the project log pipeline).
   if (name === 'ask_ai_error') {
-    captureError(
-      new Error(messageOf(props.error ?? props.providerError ?? props.status ?? name)),
-      {
+    console.error(
+      JSON.stringify({
+        evt: 'ask_ai_error',
+        message: messageOf(props.error ?? props.providerError ?? props.status ?? name),
         stage: props.stage,
         status: props.status,
         modelId: props.modelId,
         providerError: props.providerError,
-      },
+      }),
     );
   }
 }

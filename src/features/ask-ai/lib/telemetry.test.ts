@@ -1,12 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type { ToolSet } from 'ai'
 
-const captureErrorMock = vi.hoisted(() => vi.fn())
-
-vi.mock('@/lib/observability/sentry', () => ({
-  captureError: captureErrorMock,
-}))
-
 import {
   emitAskAiEvent,
   setTelemetryTransport,
@@ -17,7 +11,6 @@ import {
 } from './telemetry'
 
 beforeEach(() => {
-  captureErrorMock.mockReset()
   setTelemetryTransport(null)
 })
 
@@ -37,16 +30,23 @@ describe('default transport', () => {
     logSpy.mockRestore()
   })
 
-  it('captures errors to Sentry only for ask_ai_error events', () => {
+  it('writes a structured stderr line only for ask_ai_error events', () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
     emitAskAiEvent('ask_ai_stream_completed', { modelId: 'a' })
-    expect(captureErrorMock).not.toHaveBeenCalled()
+    expect(errorSpy).not.toHaveBeenCalled()
 
     emitAskAiEvent('ask_ai_error', { stage: 'model-pool', status: 503, providerError: 'upstream down' })
-    expect(captureErrorMock).toHaveBeenCalledTimes(1)
-    const [error, context] = captureErrorMock.mock.calls[0] as [Error, Record<string, unknown>]
-    expect(error.message).toContain('upstream down')
-    expect(context.stage).toBe('model-pool')
-    expect(context.status).toBe(503)
+    expect(errorSpy).toHaveBeenCalledTimes(1)
+    const line = JSON.parse(errorSpy.mock.calls[0][0] as string)
+    expect(line.evt).toBe('ask_ai_error')
+    expect(line.message).toContain('upstream down')
+    expect(line.stage).toBe('model-pool')
+    expect(line.status).toBe(503)
+
+    logSpy.mockRestore()
+    errorSpy.mockRestore()
   })
 })
 
