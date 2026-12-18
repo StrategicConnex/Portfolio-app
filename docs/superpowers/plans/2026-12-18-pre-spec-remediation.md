@@ -14,6 +14,22 @@
 
 ---
 
+## Execution status (updated 2026-12-18, local only — not pushed)
+
+| Phase | Tasks | State | Commits (local) |
+|---|---|---|---|
+| 0 · Consolidation | T1–T5 | Done, **Step 6 push blocked** (read-only GitHub token) | `5055590`…`e5692a2` |
+| 1 · Security P1 | T6–T8 | **Done + verified** | `b66717c`, `1b1bb6b`, `671ad41` |
+| 2 · Truthful docs & quality | T9–T11 | **Done + verified** | `e523232` (T10), `15fbacd` (T9), `feeb175` (T11) |
+| 3 · Spec prep | T12–T14 | **Not started** | — |
+| 4 · Owner inputs | T15 | Blocked by user (NAP/GBP/LinkedIn) | — |
+
+Measured this session (this checkout, not CI): `tsc --noEmit` → 0 errors; `eslint src` → 0 warnings; `vitest run` → **95 files / 869 tests passed**; production build OK; `e2e/accessibility.spec.ts` → **8 passed, 0 axe advisories** (heading-order 2→0, image-redundant-alt 61→0, login region/skip-link→0). `server/src` still has 5 ESLint warnings (frozen, debt #13 — untouched per D1). The `configLoader` ESM warning is gone (`vitest.config.ts` → `.mts` + `import.meta.dirname`).
+
+**Pending before the spec:** push the 6 unpushed commits to `main` (needs write access + `gh` auth to watch CI/deploy), then Phase 3 (T12 Lighthouse baseline, T13 headers + CSP-nonce spike, T14 aesthetic inventory).
+
+---
+
 ## Decisions locked (2026-12-18)
 
 | # | Decision | Rationale |
