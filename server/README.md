@@ -1,5 +1,7 @@
 # Portfolio API Server
 
+> **Status: experimental / frozen (2026-12-18).** Not deployed, not run by CI, not part of the portfolio build. It has its own `package.json`; run it locally from `server/` (`npm install`, `npm test`). Do not add its dependencies to the root `package.json`, and do not reference it with root `server:*` scripts (they do not exist).
+
 Production-ready Express 5 + TypeScript backend scaffolded with the
 [nodejs-backend-patterns](https://github.com/example/nodejs-backend-patterns)
 layered architecture. It lives in `server/` as a **self-contained package**
@@ -38,8 +40,8 @@ npm run typecheck   # tsc --noEmit
 npm test            # vitest run
 ```
 
-From the repo root, the same commands are available as `npm run server:dev`,
-`server:build`, `server:start`, `server:test`, `server:typecheck`.
+Run every command from `server/` (its own package). There are no root
+`server:*` scripts by design.
 
 ## Endpoints
 
