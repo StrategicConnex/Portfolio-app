@@ -210,9 +210,9 @@ export default function Recursos() {
                       {formatLabel(f.path)}
                     </span>
                   </div>
-                  <h4 className="text-[13px] font-medium leading-relaxed line-clamp-3 group-hover:text-amber-300 transition-colors" style={{ color: 'var(--text-primary)' }}>
+                  <h3 className="text-[13px] font-medium leading-relaxed line-clamp-3 group-hover:text-amber-300 transition-colors" style={{ color: 'var(--text-primary)' }}>
                     {nameFor(f)}
-                  </h4>
+                  </h3>
                   <a
                     href={recursoDownloadHref(f.path)}
                     download
@@ -231,7 +231,7 @@ export default function Recursos() {
                     style={{ color: 'var(--warn)' }}
                     aria-label={`${t('recursos.describe')} — ${nameFor(f)}`}
                   >
-                    <Icon name="ai" label={t('recursos.describe')} size={14} />
+                    <Icon name="ai" size={14} />
                     {t('recursos.describe')}
                     <span aria-hidden="true">→</span>
                   </button>

@@ -24,6 +24,7 @@ export default async function PanelLoginPage({ searchParams }: Props) {
 
   return (
     <main
+      id="main-content"
       className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 py-10"
       // Tokens del tema (no dark fijo): el chrome global (navbar/footer con
       // blur) sí sigue el tema del sitio, así que un fondo dark fijo creaba

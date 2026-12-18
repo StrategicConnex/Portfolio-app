@@ -148,7 +148,7 @@ export default function Proyecto() {
                 <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: 'var(--info)' }}>
                   {t(cs.companyKey)}
                 </div>
-                <h4 className="font-bold mb-2 leading-tight" style={{ color: 'var(--text-primary)' }}>{t(cs.titleKey)}</h4>
+                <h3 className="font-bold mb-2 leading-tight" style={{ color: 'var(--text-primary)' }}>{t(cs.titleKey)}</h3>
                 
                 <div className={`h-1 w-8 rounded-full transition-all duration-500 ${
                   activeCase === i ? 'bg-blue-500 w-16' : 'bg-[var(--surface-fill-strong)] group-hover:w-12 group-hover:bg-[var(--surface-fill-strong)]'
