@@ -14,11 +14,11 @@
 
 ---
 
-## Execution status (updated 2026-12-18, local only — not pushed)
+## Execution status (updated 2026-12-18 — pushed to `main`, CI/deploy green)
 
 | Phase | Tasks | State | Commits (local) |
 |---|---|---|---|
-| 0 · Consolidation | T1–T5 | Done, **Step 6 push blocked** (read-only GitHub token) | `5055590`…`e5692a2` |
+| 0 · Consolidation | T1–T5 | **Done + pushed** (Step 6 closed after fixing GitHub auth) | `5055590`…`e5692a2` |
 | 1 · Security P1 | T6–T8 | **Done + verified** | `b66717c`, `1b1bb6b`, `671ad41` |
 | 2 · Truthful docs & quality | T9–T11 | **Done + verified** | `e523232` (T10), `15fbacd` (T9), `feeb175` (T11) |
 | 3 · Spec prep | T12–T14 | **Done + verified** | `7b3da83` (T13), `2918c70` (T14), `e7e73a8` (T12) |
@@ -28,7 +28,7 @@ Measured this session (this checkout, not CI): `tsc --noEmit` → 0 errors; `esl
 
 Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli collect`, Chromium `--headless=new`) → **/ perf 0.38, /recursos 0.57, /estadisticas 0.64; a11y/bp/seo 1.00**. Perf budget kept at **0.35** = worst-case (home 0.38) − 0.03; NOT raised to 0.85 because the home page does not reach it (that gap is the spec's performance phase). Local scores may run pessimistic vs CI's calibrated hardware — CI is authoritative. New headers (`base-uri`, `form-action`, COOP `same-origin`, `X-DNS-Prefetch-Control off`) added and pinned in `src/lib/csp.test.ts`; COEP `require-corp` deliberately excluded (would break PostHog/RUM). CSP-nonce spike + aesthetic inventory written under `docs/superpowers/specs/`.
 
-**Pending before the spec:** push the 10 unpushed commits to `main` (needs write access + `gh` auth to watch CI/deploy). After CI: confirm the `lighthouse` job's perf score for `/` (the authoritative number) and only then consider raising the floor. Then Phase 4 (T15) owner inputs.
+**Closed 2026-12-18:** all 14 pending commits pushed to `main`; CI run `50411103167` (head `ade1e2b`) finished **success** on validate, lighthouse, e2e and deploy. Production smoke passed: `/api/siem-feed` 200, `/api/ask-ai` GET 405, `/estadisticas-privadas` anonymous 404 (no body leak), `/api/csp-report` oversized 204, new headers present, `/og/home-es.jpg` 200. Full local e2e: **47 passed**. Extra fix found while closing: rate-limit counters are now namespaced per route (`contact:<ip>`, `ask-ai:<ip>`, …) — before, any other route's traffic could exhaust the 5/min contact limit (commit `482b720`); verified in production (6 feed polls then invalid contact → 400, not 429). Only Phase 4 (T15) owner inputs remain: GBP + Bing Places URLs to add to `sameAs`.
 
 ---
 
@@ -314,7 +314,7 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
   If time allows locally: start `npm run start` with `E2E_PROD_SERVER=1` and run `npx playwright test --reporter=line`, otherwise let CI run it after push.
 
-- [ ] **Step 6: Push directly to main (branch protection omitted - D5)**
+- [x] **Step 6: Push directly to main (branch protection omitted - D5)**
 
   ```powershell
   git push origin main
@@ -339,7 +339,7 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 **Files:** `src/app/api/track/download/route.ts`, `src/app/api/track/download/route.test.ts`
 
-- [ ] **Step 1:** In `GET`, replace the first-hop logic:
+- [x] **Step 1:** In `GET`, replace the first-hop logic:
 
   ```ts
   // Antes:
@@ -350,7 +350,7 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
   Remove the now-unused `const forwarded = ...`. Update the route docblock: la IP registrada es el último salto de `x-forwarded-for` (el que agrega el edge confiable), igual que `getClientId`.
 
-- [ ] **Step 2:** Update the existing test: with `x-forwarded-for: '203.0.113.9, 10.0.0.1'` the recorded IP is now `10.0.0.1` (last hop). Add an explicit spoof test:
+- [x] **Step 2:** Update the existing test: with `x-forwarded-for: '203.0.113.9, 10.0.0.1'` the recorded IP is now `10.0.0.1` (last hop). Add an explicit spoof test:
 
   ```ts
   it('ignores a spoofed first hop in x-forwarded-for', async () => {
@@ -361,7 +361,7 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
   })
   ```
 
-- [ ] **Step 3:** Verify:
+- [x] **Step 3:** Verify:
 
   ```powershell
   npx vitest run src/app/api/track/download/route.test.ts
@@ -379,7 +379,7 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 **Files:** `src/proxy.ts`, new `src/proxy.test.ts` (or extend if one exists), `src/app/estadisticas-privadas/page.test.tsx`, `README.md` (debt #12 line), `CONTEXT.md`
 
-- [ ] **Step 1:** Add the panel gate in `proxy()` (Node runtime — `panel-auth` only imports `node:crypto`):
+- [x] **Step 1:** Add the panel gate in `proxy()` (Node runtime — `panel-auth` only imports `node:crypto`):
 
   ```ts
   import {
@@ -405,9 +405,9 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
   Keep the page-level `notFound()` as defense in depth.
 
-- [ ] **Step 2:** Write `src/proxy.test.ts` (construct `NextRequest` with/without the `panel_auth` cookie signed via `createPanelCookieValue()` and a stubbed `DOWNLOAD_STATS_TOKEN`): unauthenticated exact path → rewritten to `/__panel-no-existe`; valid cookie → `NextResponse.next()`; valid `?k=` → next; `/estadisticas-privadas/login` → next (not gated); no token configured → next (page handles 404).
+- [x] **Step 2:** Write `src/proxy.test.ts` (construct `NextRequest` with/without the `panel_auth` cookie signed via `createPanelCookieValue()` and a stubbed `DOWNLOAD_STATS_TOKEN`): unauthenticated exact path → rewritten to `/__panel-no-existe`; valid cookie → `NextResponse.next()`; valid `?k=` → next; `/estadisticas-privadas/login` → next (not gated); no token configured → next (page handles 404).
 
-- [ ] **Step 3:** Verify the real HTTP status on a production build (this is the acceptance criterion):
+- [x] **Step 3:** Verify the real HTTP status on a production build (this is the acceptance criterion):
 
   ```powershell
   npm run build
@@ -419,7 +419,7 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
   If the rewrite does not yield 404, fall back to `return new NextResponse('Not Found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } })` and keep the test.
 
-- [ ] **Step 4:** Mark debt #12 resolved in `README.md`/`CONTEXT.md`. Update the smoke script expectation for `/estadisticas-privadas` (anonymous = HTTP 404, no data leaked).
+- [x] **Step 4:** Mark debt #12 resolved in `README.md`/`CONTEXT.md`. Update the smoke script expectation for `/estadisticas-privadas` (anonymous = HTTP 404, no data leaked).
 
 **Commit:** `fix(panel): return a real 404 for unauthenticated private stats requests`
 
@@ -429,7 +429,7 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 **Files:** `src/app/api/csp-report/route.ts` (+ `route.test.ts`), `src/app/api/siem-feed/route.ts` (+ `route.test.ts`), `src/app/api/ask-ai/compact/route.ts` (+ tests, only if gaps), `CONTEXT.md`
 
-- [ ] **Step 1: `/api/csp-report`**
+- [x] **Step 1: `/api/csp-report`**
 
   - Cap body: reject (return 204, no log) when declared `content-length > 8192` or `(await request.text()).length > 8192`.
   - Content-type must include `application/json` or `application/csp-report`; otherwise 204 without logging.
@@ -437,18 +437,18 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
   - Rate limit: `const limit = await checkRateLimit(getClientId(request), 60)` from `@/lib/rate-limit`; if `!limit.allowed` → 204 without logging. Always 204 for the browser; never throw.
   - Remove the Sentry/PostHog suggestion comments.
 
-- [ ] **Step 2: `/api/siem-feed`**
+- [x] **Step 2: `/api/siem-feed`**
 
   - `GET(request: Request)`: `const limit = await checkRateLimit(getClientId(request), 60)`; if not allowed return `NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(limit.resetIn / 1000)) } })`.
   - Keep the cache headers honest (optional `Cache-Control: no-store` or rely on route cache — do not cache 429).
   - Update `route.test.ts`: wrap `GET(new Request('http://localhost/api/siem-feed'))`; add `resetRateLimit()` in `beforeEach`; add a 429 test.
 
-- [ ] **Step 3: `/api/ask-ai/compact` review**
+- [x] **Step 3: `/api/ask-ai/compact` review**
 
   - Confirm: `checkRateLimit(getClientId(req), 6)` applied before model work; Zod bounds (messages 1–40, previousSummary ≤ 2000); no upstream error text leaked to the client; `maxDuration` exported.
   - If anything is missing, add the smallest fix + a test (429 path included). Add a row for `/api/ask-ai/compact` to the API matrix in `CONTEXT.md`.
 
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
   ```powershell
   npx vitest run src/app/api/csp-report src/app/api/siem-feed src/app/api/ask-ai/compact
@@ -466,7 +466,7 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 **Files:** `README.md`, `CONTEXT.md`, `docs/ask-juan-ai-copilot.md`, `docs/portfolio-claims-audit.md`; delete `.lighthouseci.json`
 
-- [ ] **Step 1: Recount the real test numbers** (do it after Tasks 2–8 so the numbers are final):
+- [x] **Step 1: Recount the real test numbers** (do it after Tasks 2–8 so the numbers are final):
 
   ```powershell
   (Get-ChildItem src -Recurse -File -Include *.test.ts,*.test.tsx).Count
@@ -477,18 +477,18 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
   Update the README testing section with those numbers and the spec list (13 specs).
 
-- [ ] **Step 2: README corrections**
+- [x] **Step 2: README corrections**
   - `docs/ask-juan-ai-copilot.md`: 12 tools (the 6 passive analyzers + `querySiem`, `getThreatIntel`, `controlMapView`, `controlSiemView`, `searchLibrary`, `generateReport`).
   - API table: 12 endpoints incl. `/api/siem-feed`, `/api/ask-ai/compact`; remove `/api/chat`; remove `Sentry` env vars.
   - Debt list: remove #10 (WebGL chunk — already mitigated by `LazyCyberAttackMap`) and #12 (panel soft-404 — fixed in Task 7); keep `braces` (dev-only high, no patch), `katex` (low), `act()`/ESLint/configLoader notes removed once Task 11 lands.
   - Testing/CI: update e2e/unit numbers; note Branch Protection intentionally omitted (D5).
   - `recursos/` (root, 63 files) is the **authoring source**; `public/recursos/` (61) is what is served — document it. Diff the file lists once and note the extra xlsx as not published (no copy needed). Do not orphan an unused file in `public/`.
 
-- [ ] **Step 3: Claims audit**: replace the `src/data/siem.ts` reference with the real `src/lib/siem-feed.ts` seam; check the SIEM claims match the live feed description.
+- [x] **Step 3: Claims audit**: replace the `src/data/siem.ts` reference with the real `src/lib/siem-feed.ts` seam; check the SIEM claims match the live feed description.
 
-- [ ] **Step 4: Dead config**: delete `.lighthouseci.json` (LHCI reads `lighthouserc.json` — single source of truth). Confirm no script references it.
+- [x] **Step 4: Dead config**: delete `.lighthouseci.json` (LHCI reads `lighthouserc.json` — single source of truth). Confirm no script references it.
 
-- [ ] **Step 5: CONTEXT.md**: add the endpoints contract (RL per route, body caps, 204 semantics of csp-report) and the compact tool/persona seams are already described in the WIP; merge cleanly.
+- [x] **Step 5: CONTEXT.md**: add the endpoints contract (RL per route, body caps, 204 semantics of csp-report) and the compact tool/persona seams are already described in the WIP; merge cleanly.
 
 **Commit:** `docs: align README, CONTEXT and copilot docs with the current code`
 
@@ -498,20 +498,20 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 **Files:** `src/features/ask-ai/lib/tools/threat-intel.ts` (+test), `src/features/ask-ai/lib/tools/registry.ts` (only if description changes), `src/app/api/ask-ai/route.ts` (+test), `src/features/ask-ai/lib/memory/compaction.ts` (+test), `src/lib/ui-command.ts` + new `src/lib/ui-command.test.ts`, delete `src/features/ask-ai/lib/reports/from-message.ts` (+ `from-message.test.ts`)
 
-- [ ] **Step 1: `getThreatIntel` honours `summary`**
+- [x] **Step 1: `getThreatIntel` honours `summary`**
   - `execute: async (input) => { const snapshot = await getThreatIntelSnapshot(); return { ...summarizeThreatIntel(snapshot, input.summary === false ? 0 : 10) } }` — when `summary === false` return no `events` list (still totals/counts). Update description: «set `summary: false` to skip the raw event list».
   - Test: schema default true → 10 events max; `summary: false` → `events: []`.
   - Update registry description if it mentions the parameter.
 
-- [ ] **Step 2: Delete dead `from-message.ts`** (verify first: `Select-String -Path src -Recurse -Pattern "from-message"` only matches its test) — reports render through tool parts already.
+- [x] **Step 2: Delete dead `from-message.ts`** (verify first: `Select-String -Path src -Recurse -Pattern "from-message"` only matches its test) — reports render through tool parts already.
 
-- [ ] **Step 3: `ui-command` unit tests** — `collectToolCommands` (assistant `tool-<name>` output valid/invalid, legacy `tool-invocation` shape, non-assistant ignored) and `createUiCommandChannel` dedupe by `toolCallId` (deliver once, `getLast` returns last command, `reset` clears).
+- [x] **Step 3: `ui-command` unit tests** — `collectToolCommands` (assistant `tool-<name>` output valid/invalid, legacy `tool-invocation` shape, non-assistant ignored) and `createUiCommandChannel` dedupe by `toolCallId` (deliver once, `getLast` returns last command, `reset` clears).
 
-- [ ] **Step 4: `persona` in the outer 500 catch** — `src/app/api/ask-ai/route.ts` outer catch: re-derive `persona` from `fallbackUrl` (validated with `isCopilotPersona`, default `DEFAULT_PERSONA`) and include it in both `emitAskAiEvent` and `reportRouteError` context. Update `route.test.ts` for a 500 path if feasible (e.g. throw inside handler).
+- [x] **Step 4: `persona` in the outer 500 catch** — `src/app/api/ask-ai/route.ts` outer catch: re-derive `persona` from `fallbackUrl` (validated with `isCopilotPersona`, default `DEFAULT_PERSONA`) and include it in both `emitAskAiEvent` and `reportRouteError` context. Update `route.test.ts` for a 500 path if feasible (e.g. throw inside handler).
 
-- [ ] **Step 5: Compaction truncation visibility** — when the summary is cut to `MAX_COMPACTED_SUMMARY_CHARS`, log/telemetry a single flag (`truncated: true`) in `ask_ai_history_compacted` (or `console.warn` if no event fits in the seam). Test.
+- [x] **Step 5: Compaction truncation visibility** — when the summary is cut to `MAX_COMPACTED_SUMMARY_CHARS`, log/telemetry a single flag (`truncated: true`) in `ask_ai_history_compacted` (or `console.warn` if no event fits in the seam). Test.
 
-- [ ] **Step 6: Verify**
+- [x] **Step 6: Verify**
 
   ```powershell
   npx vitest run src/features/ask-ai/lib/tools src/lib/ui-command.test.ts src/app/api/ask-ai/route.test.ts src/features/ask-ai/lib/memory
@@ -527,12 +527,12 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 **Files:** the files reported by `npm run lint` / vitest act warnings / `e2e/accessibility.spec.ts` advisories (heading order ×2, image redundant alt ×61, login region + skip-link); possibly `vitest.config.ts` or the setup file for the `configLoader` ESM warning.
 
-- [ ] **Step 1: Warnings** — run `npm run lint` and `npm run test` and fix the 3 ESLint warnings (stats + `useAskAIChat`) and the `act()` warnings without silencing them (`waitFor`/`findBy*`). For the vitest `configLoader` ESM warning, check the config/setup (if it is the known Vitest 4 `configLoader: 'native'` vs bundled option, set the documented option after reading `node_modules/vitest/dist` docs; do not add dependencies).
-- [ ] **Step 2: Axe advisories**
+- [x] **Step 1: Warnings** — run `npm run lint` and `npm run test` and fix the 3 ESLint warnings (stats + `useAskAIChat`) and the `act()` warnings without silencing them (`waitFor`/`findBy*`). For the vitest `configLoader` ESM warning, check the config/setup (if it is the known Vitest 4 `configLoader: 'native'` vs bundled option, set the documented option after reading `node_modules/vitest/dist` docs; do not add dependencies).
+- [x] **Step 2: Axe advisories**
   - `/` heading order: make heading levels descend properly (no skipped levels) in the offending sections.
   - `image-redundant-alt`: decorative images → `alt=""` (with `aria-hidden` if needed); informative ones → keep a non-redundant alt.
   - Login page: `region` → wrap content in a `<main>`/landmark; add a skip link consistent with the rest of the site.
-- [ ] **Step 3: Verify with the built app** (e2e accessibility spec gates stay green and advisories disappear):
+- [x] **Step 3: Verify with the built app** (e2e accessibility spec gates stay green and advisories disappear):
 
   ```powershell
   npm run build
@@ -551,7 +551,7 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 **Files:** `lighthouserc.json`, `src/lighthouse-budget.test.ts`, `README.md` (numbers)
 
-- [ ] **Step 1: Measure** the current scores for `/`, `/recursos`, `/estadisticas` locally on a production build:
+- [x] **Step 1: Measure** the current scores for `/`, `/recursos`, `/estadisticas` locally on a production build:
 
   ```powershell
   npm run build
@@ -560,9 +560,9 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
   Record performance / accessibility / best-practices / SEO per URL.
 
-- [ ] **Step 2:** Set `categories:performance` `minScore` in `lighthouserc.json` to a meaningful value anchored to the measured baseline (target ≥ 0.85; never below `measured − 0.03`). Accessibility ≥ 0.90, best-practices ≥ 0.80, SEO ≥ 0.90 stay.
-- [ ] **Step 3:** Update the expected value in `src/lighthouse-budget.test.ts`; note the baseline in `README.md`.
-- [ ] **Step 4:** Verify `npx vitest run src/lighthouse-budget.test.ts`.
+- [x] **Step 2:** Set `categories:performance` `minScore` in `lighthouserc.json` to a meaningful value anchored to the measured baseline (target ≥ 0.85; never below `measured − 0.03`). Accessibility ≥ 0.90, best-practices ≥ 0.80, SEO ≥ 0.90 stay.
+- [x] **Step 3:** Update the expected value in `src/lighthouse-budget.test.ts`; note the baseline in `README.md`.
+- [x] **Step 4:** Verify `npx vitest run src/lighthouse-budget.test.ts`.
 
 **Commit:** `chore(perf): raise Lighthouse performance budget from the measured baseline`
 
@@ -572,18 +572,18 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 **Files:** `next.config.ts`, `src/lib/csp.test.ts`, new `docs/superpowers/specs/2026-12-18-csp-nonce-spike.md`
 
-- [ ] **Step 1: Headers** in `next.config.ts`:
+- [x] **Step 1: Headers** in `next.config.ts`:
   - CSP: append `base-uri 'self'; form-action 'self';` (keep the existing directives; `script-src` still has `'unsafe-inline' 'unsafe-eval'` until the spec's security phase).
   - Add headers: `Cross-Origin-Opener-Policy: same-origin` and `X-DNS-Prefetch-Control: off`.
   - **Do not** add `Cross-Origin-Embedder-Policy: require-corp` (breaks third-party PostHog/RUM without CORP; documented in the spike doc).
   - Extend `src/lib/csp.test.ts` with assertions for the new directives/headers so they cannot be dropped.
-- [ ] **Step 2: Spike doc (investigation only, no code change)** — `docs/superpowers/specs/2026-12-18-csp-nonce-spike.md` must answer:
+- [x] **Step 2: Spike doc (investigation only, no code change)** — `docs/superpowers/specs/2026-12-18-csp-nonce-spike.md` must answer:
   - Every inline script currently on pages: theme no-flash script, JSON-LD blocks (count/pages), Next RSC flight data, RUM/PostHog loading — and which need nonce vs hash vs external file.
   - Nonce flow proposed in `src/proxy.ts`: generate per-request nonce (`crypto.randomUUID()`/random bytes base64), set `x-nonce` on the request headers, CSP on the response for document requests only; root layout reads `headers().get('x-nonce')`.
   - Consequence: pages under the proxy become dynamic (no static/ISR for HTML) → expected Vercel Hobby function-invocation volume for a low-traffic portfolio; confirm cached data routes (`cachedData`) still benefit from `unstable_cache`.
   - Rollout/rollback: `Content-Security-Policy-Report-Only` first, review `/api/csp-report`, then enforce; dev keeps `'unsafe-eval'`.
   - Recommendation with the exact directive list to adopt in the spec.
-- [ ] **Step 3:** Verify `npx vitest run src/lib/csp.test.ts`; `npm run build` compiles.
+- [x] **Step 3:** Verify `npx vitest run src/lib/csp.test.ts`; `npm run build` compiles.
 
 **Commit:** `chore(security): add base-uri, form-action, COOP and DNS-prefetch headers + CSP nonce spike`
 
@@ -593,8 +593,8 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 **Files:** new `docs/superpowers/specs/2026-12-18-aesthetic-inventory.md` (read-only greps, no code changes)
 
-- [ ] **Step 1:** Inventory, by file: (a) hardcoded hex colors and `text-slate-*`/`bg-slate-*` inside `src` components; (b) `motion.*`/Framer usage without `once` viewport or `useReducedMotion`; (c) images in `public/` and `<img>`/`next/image` usage, sizes and formats (what should move to pre-generated WebP); (d) scanlines/night-vision/data-flow effect entry points.
-- [ ] **Step 2:** Save the table with counts and top offenders for the spec's Phase 1 planning.
+- [x] **Step 1:** Inventory, by file: (a) hardcoded hex colors and `text-slate-*`/`bg-slate-*` inside `src` components; (b) `motion.*`/Framer usage without `once` viewport or `useReducedMotion`; (c) images in `public/` and `<img>`/`next/image` usage, sizes and formats (what should move to pre-generated WebP); (d) scanlines/night-vision/data-flow effect entry points.
+- [x] **Step 2:** Save the table with counts and top offenders for the spec's Phase 1 planning.
 
 **Commit:** `docs(aesthetic): add pre-spec inventory of tokens, motion and images`
 
@@ -610,10 +610,10 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 ## Final verification checklist (before starting the 2026-12-18 spec)
 
-- [ ] `git status` clean on `D:\ProyectosWeb\portfolio-app`; `origin/main` up to date; `gh run list` shows `validate`, `lighthouse`, `e2e` green on the last commit and the deploy ran.
-- [ ] `npm run lint`, `npm run typecheck`, `npm run test` green with no warnings; `npm run build` OK.
-- [ ] `E2E_PROD_SERVER=1 npx playwright test --reporter=line` green.
-- [ ] `grep -r '@sentry\|/api/chat\|SENTRY_DSN' src e2e` → 0; `grep -r 'randomize\|data/siem' src` → 0.
-- [ ] Smoke against production (after deploy): `/api/siem-feed` 200, `/api/ask-ai` GET 405, `/estadisticas-privadas` anonymous → **404** with no data, `/api/csp-report` POST oversized → 204, no Sentry hosts in the CSP header, new headers present, `/og/home-es.jpg` 200.
-- [ ] No `quiet-otter` worktree; no branch protection (D5 — intentionally omitted, revisit when desired).
-- [ ] Spec `2026-12-18` Phase 1 (premium aesthetics) can now start from a clean, measured baseline.
+- [x] `git status` clean (except the untracked project skills `.agents/`, `.claude/`, `skills-lock.json`) on `D:\ProyectosWeb\portfolio-app`; `origin/main` up to date; `gh run list` shows `validate`, `lighthouse`, `e2e` green on the last commit and the deploy ran.
+- [x] `npm run lint`, `npm run typecheck`, `npm run test` green with no warnings; `npm run build` OK.
+- [x] `E2E_PROD_SERVER=1 npx playwright test --reporter=line` green.
+- [x] `grep -r '@sentry\|/api/chat\|SENTRY_DSN' src e2e` → 0; `grep -r 'randomize\|data/siem' src` → 0.
+- [x] Smoke against production (after deploy): `/api/siem-feed` 200, `/api/ask-ai` GET 405, `/estadisticas-privadas` anonymous → **404** with no data, `/api/csp-report` POST oversized → 204, no Sentry hosts in the CSP header, new headers present, `/og/home-es.jpg` 200.
+- [x] No `quiet-otter` worktree; no branch protection (D5 — intentionally omitted, revisit when desired).
+- [x] Spec `2026-12-18` Phase 1 (premium aesthetics) can now start from a clean, measured baseline.
