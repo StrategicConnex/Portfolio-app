@@ -47,11 +47,21 @@ describe('GET /api/track/download', () => {
     expect(lines).toHaveLength(1)
     const ev = JSON.parse(lines[0])
     expect(ev.file).toBe('/recursos/estandares/IEC_62443_resumen.docx')
-    expect(ev.ip).toBe('203.0.113.9') // primer salto del x-forwarded-for
+    expect(ev.ip).toBe('10.0.0.1') // último salto (el que agrega el edge)
     expect(ev.country).toBe('AR')
     expect(ev.ua).toBe('Mozilla/5.0 TestAgent')
     expect(ev.ref).toBe('http://localhost:3000/recursos')
     expect(typeof ev.ts).toBe('string')
+  })
+
+  it('ignores a spoofed first hop in x-forwarded-for', async () => {
+    const req = makeRequest(
+      'http://localhost:3000/api/track/download?f=/recursos/README.docx',
+      { 'x-forwarded-for': '6.6.6.6, 198.51.100.7' },
+    )
+    await GET(req)
+    const ev = JSON.parse((await readFile(join(dir, 'descargas.ndjson'), 'utf8')).trim().split('\n')[0])
+    expect(ev.ip).toBe('198.51.100.7')
   })
 
   it('url-decodes encoded paths (encodeURI/encodeURIComponent)', async () => {

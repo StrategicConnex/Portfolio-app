@@ -12,8 +12,9 @@ const DOWNLOADS_PER_MIN = 30
  *
  *   GET /api/track/download?f=/recursos/estandares/IEC_62443_resumen.docx
  *
- * El registro guarda timestamp, archivo, IP real (x-forwarded-for), país
- * (header edge de Vercel/Cloudflare), user-agent y referer. Solo se aceptan
+ * El registro guarda timestamp, archivo, IP del cliente (último salto de
+ * x-forwarded-for, igual que `getClientId`), país (header edge de
+ * Vercel/Cloudflare), user-agent y referer. Solo se aceptan
  * rutas saneables bajo `/recursos/` (validación en `isTrackableFile`);
  * cualquier otra cosa responde 404 y no se registra nada.
  */
@@ -34,11 +35,10 @@ export async function GET(req: NextRequest) {
     })
   }
 
-  const forwarded = req.headers.get('x-forwarded-for')
   const ev: DownloadEvent = {
     file,
     ts: new Date().toISOString(),
-    ip: forwarded?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown',
+    ip: getClientId(req),
     country:
       req.headers.get('x-vercel-ip-country') ||
       req.headers.get('cf-ipcountry') ||
