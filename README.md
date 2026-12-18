@@ -547,7 +547,7 @@ flowchart LR
 | `/api/siem-feed` | GET | Feed SIEM real agregado (Feodo Tracker + DShield/SANS ISC) con estado por feed y `degraded()` honesto si todo cae | Caché de Next (`siem-feed:v1`, revalidate 30 s), presupuesto 10 s |
 | `/api/rum` | POST | Proxy same-origin del RUM de SCAudit (envelope v2, `projectId` fijado) | Rate limit 60/min, body ≤ 32 KB, Zod, timeout 8 s |
 | `/api/track/download` | GET | Registra la descarga de un documento de `/recursos/**` y redirige (307) al archivo estático | Rate limit 30/min, `isTrackableFile()` (solo rutas saneables bajo `/recursos/`) |
-| `/api/csp-report` | POST / GET | Receptor de reportes de violación de CSP (`report-uri` / `report-to`) | — |
+| `/api/csp-report` | POST / GET | Receptor de reportes de violación de CSP (`report-uri` / `report-to`); solo loguea campos listados, truncados | Rate limit 60/min, body ≤ 8 KB, content-type validado (`application/json` o `application/csp-report`), siempre responde **204** (nunca lanza) |
 
 ### Rutas del panel privado
 
@@ -585,7 +585,7 @@ npm run dev
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest (unit/integration) |
 | `npm run test:watch` | Vitest en watch |
-| `npm run test:e2e` | Playwright e2e (11 specs · 45 tests) |
+| `npm run test:e2e` | Playwright e2e (13 specs · 38 tests) |
 | `npm run extract:recursos` | Regenera `src/data/recursos-text.json` desde los documentos de `public/recursos/` |
 | `npx lhci autorun` | Lighthouse CI: budgets de perf / a11y / best-practices / SEO (ver `lighthouserc.json`) |
 | `cd server && npm test` | Tests del paquete hermano `server/` congelado (API Express experimental; fuera de CI y del deploy) |
@@ -624,7 +624,7 @@ Plantilla en `.env.example`. Las principales:
 ### Unit / Integración (Vitest — jsdom)
 
 ```bash
-npm test            # 74 archivos · 689 tests
+npm test            # 95 archivos · 869 tests
 ```
 
 Cobertura por área (los seams son el test surface):
@@ -642,7 +642,6 @@ Cobertura por área (los seams son el test surface):
 | Telemetría | Vocabulario `ask_ai_*`, transporte inyectable, `withToolTelemetry` |
 | Ruta ask-ai | Payload RAG en system prompt, mode/tools, cap memoryContext, 400/429/503 |
 | Ruta contact | Validación Zod, email HTML, rate limit |
-| Ruta chat | Fallback legacy, propagación de XFF/x-real-ip (H2) |
 | Ruta threat-intel | Agregación de feeds, degradación declarada, TTLs, coalesce |
 | Ruta siem-feed + tool querySiem | Agregación Feodo/DShield (envelope `topports` indexado, sin IPs inventadas), degradación por feed y por presupuesto, TTLs, disclaimer de privacidad |
 | CSP | `img-src` sin host remoto, sin CDN, `blob:` de troika, fuentes locales, texturas servidas en local |
@@ -660,7 +659,7 @@ npm run test:e2e                    # contra dev server (reusa el puerto 3000)
 npm run build && PORT=3100 E2E_PROD_SERVER=1 npm run test:e2e   # contra build prod
 ```
 
-**11 specs · 45 tests**: `landing`, `nav`, `hero`, `app-shell` (loading/error/not-found), `ask-ai` (panel), `contact` (sección), `contact-api` (contrato de validación de `/api/contact`), `accessibility` (gate axe: falla ante violaciones critical/serious), `theme` (no-flash, persistencia de la cookie y ciclo light/dark/system), `consent` (banner y persistencia granular del consentimiento) y `rum-proxy` (contrato del proxy SCAudit vía `/api/rum`).
+**13 specs · 38 tests**: `landing`, `nav`, `hero`, `app-shell` (loading/error/not-found), `ask-ai` (panel), `compaction` (plegado del historial en el copilot), `reports` (exportes de informe), `contact` (sección), `contact-api` (contrato de validación de `/api/contact`), `accessibility` (gate axe: falla ante violaciones critical/serious), `theme` (no-flash, persistencia de la cookie y ciclo light/dark/system), `consent` (banner y persistencia granular del consentimiento) y `rum-proxy` (contrato del proxy SCAudit vía `/api/rum`).
 
 ### CI/CD (GitHub Actions — `.github/workflows/ci.yml`)
 
@@ -762,7 +761,7 @@ flowchart TD
 
 ## Deuda técnica conocida
 
-Estado verificado sobre el código de esta rama (verificado el 24 de octubre de 2026 con `npm audit` sobre el árbol completo). Ningún punto de esta lista está cerrado; la documentación **no** debe afirmar que sí.
+Estado verificado sobre el código de esta rama (verificado el 24 de octubre de 2026 con `npm audit` sobre el árbol completo). Los puntos marcados **Cerrado** fueron resueltos en el plan de remediación `2026-12-18` (commits locales `b66717c`, `1b1bb6b`, `671ad41`, `e523232`); los demás siguen abiertos y la documentación **no** debe afirmar que sí.
 
 > Inventario literal de `npm audit --json` sobre el árbol completo: **8 avisos (7 low, 1 high, 0 moderate, 0 critical)** — el high es `braces` (dev-only) y los 7 low son la cadena `katex`. En la superficie de producción (`--omit=dev`): **7 low, 0 high, 0 moderate, 0 critical** (actualizado el 24 oct 2026 tras subir los overrides `fast-uri` a 3.1.9 y `undici` a 7.30.1). “Runtime” = llega al bundle de producción; “dev” = solo `devDependencies` (no llega al runtime, pero mantiene el gate de CI en rojo).
 
@@ -788,16 +787,16 @@ El gate volvió a verde **sin relajar la seguridad**: se separó la **exposició
 |---|---|---|---|---|
 | 1 | **high** (dev) | `shadcn → fast-glob → micromatch → braces@3.0.3` | Stack exhaustion por patrones anidados | **Sin parche publicado**: 3.0.3 es la última versión de `braces`. Dev-only, se reporta como warning; `npm audit fix` solo lo "resuelve" bajando `eslint-config-next` a `14.2.35`, incompatible con Next 16 |
 | 2 | low (runtime) | `katex@0.16.47` vía `streamdown → @streamdown/math` | Prototype pollution, rango `0.11.0–0.18.2` | Sin fix dentro del rango del advisory; no bloquea por ser `low` |
-| 3 | P1 | `src/app/api/track/download/route.ts` | La IP **registrada** en el evento usa el **primer** hop de `x-forwarded-for` (`forwarded?.split(',')[0]`, spoofeable), mientras el rate limit de esa misma función usa el **último** (`getClientId(req)`) | Abierto — métricas de descargas manipulables |
+| 3 | P1 | `src/app/api/track/download/route.ts` | La IP **registrada** en el evento usaba el **primer** hop de `x-forwarded-for` (`forwarded?.split(',')[0]`, spoofeable), mientras el rate limit de esa misma función usaba el **último** (`getClientId(req)`) | **Cerrado (2026-12-18, `b66717c`)** — la IP registrada usa ahora `getClientId(req)` (último hop del edge confiable); test anti-spoof añadido |
 | 4 | P2 | `next.config.ts` | Warning de Turbopack por `fs.readFile` dinámico: arrastra el proyecto completo al bundle de servidor | Abierto |
 | 5 | P2 | `src/features/stats/*` + `useAskAIChat.ts` | 3 warnings de ESLint (2 `no-unused-vars` + 1 `react-hooks/exhaustive-deps`) | **Cerrado (24 oct 2026)** — `npm run lint` da 0 warnings en `src/`; quedan 5 warnings en `server/src` (fila 13) |
 | 6 | P2 | `accessibility.test.tsx` (2) + `AskAISuggestionBar.test.tsx` (4) | 6 warnings `act(...)` de React | Abierto |
 | 7 | P2 | `vitest.config.ts` | `configLoader: 'native'` no soporta ESM en un `.ts` cargado como CommonJS | Abierto |
 | 8 | P2 | `.lighthouseci.json` | LHCI **nunca lo lee** (su lista es `lighthouserc.{js,cjs,json,yml,yaml}` y `.lighthouserc.*`); duplica y contradice `lighthouserc.json` y apunta a `./.next/standalone`, que no existe | Abierto |
 | 9 | P3 | `src/features/ask-ai/lib/rag/retriever.ts` | TF sin IDF: el corpus chico favorece documentos cortos | Abierto (limitación conocida) |
-| 10 | P2 | `src/features/portfolio/CyberAttackMap3D.tsx` | El bundle de Three.js + `@react-three/drei` se carga en la home por el mapa embebido en el panel SIEM; no hay code-splitting del chunk WebGL | Abierto — el mapa llega a `dynamic()` con `ssr: false` en la página `/cyber-attack-map`, pero el bloque del panel SIEM lo importa de forma directa |
+| 10 | P2 | `src/features/portfolio/CyberAttackMap3D.tsx` | El bundle de Three.js + `@react-three/drei` se carga en la home por el mapa embebido en el panel SIEM | **Cerrado (2026-12-18)** — el bloque del panel SIEM importa el mapa vía `src/features/portfolio/LazyCyberAttackMap.tsx` (`dynamic()` con `ssr: false`), por lo que el chunk WebGL queda fuera del bundle inicial de la home |
 | 11 | P3 | `src/app/api/threat-intel/route.ts` | La caché en memoria del bloque KEV es **por instancia**: en Vercel (serverless) cada instancia tiene la suya, así que el TTL real puede ser menor que el declarado | Abierto — documentado en la propia respuesta (`cacheTtlSeconds`) |
-| 12 | P3 | `/estadisticas-privadas` (producción) | Sin sesión responde **soft-404** (HTTP 200 + contenido 404) — quirk de Next 16; sin fuga de datos ni render de información sensible | Abierto — deuda técnica cosmética de bajo riesgo; la seguridad no depende del status code |
+| 12 | P3 | `/estadisticas-privadas` (producción) | Sin sesión respondía **soft-404** (HTTP 200 + contenido 404) porque el `src/app/loading.tsx` de raíz streamea y fija el status antes del `notFound()` de la página | **Cerrado (2026-12-18, `1b1bb6b`)** — `src/proxy.ts` reescribe la ruta exacta sin cookie/`?k=` válida a un path inexistente → **404 real** sin atravesar el boundary de streaming; `notFound()` de la página queda como defensa en profundidad. Criterio verificado con `Invoke-WebRequest` (404 anónimo / 307 con token) |
 | 13 | P3 | `server/src/**` | 5 warnings de ESLint (3 `no-unused-vars`, 2 `no-unused-expressions`) en el paquete hermano `server/` | Abierto — recién trackeado (24 oct 2026); no bloquea (`npm run lint` sale 0) |
 
 ### Reglas para futuras actualizaciones

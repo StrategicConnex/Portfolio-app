@@ -25,9 +25,9 @@ render SSR real en ES/EN sobre `next start` (grep de cadenas nuevas y obsoletas)
 **Antes:** *«Datos de amenaza en vivo basados en el mapa de Radware Live Threat
 Map, intervalos de 1 hora»* + cabecera `RADWARE LIVE THREAT MAP — 1H`.
 
-**Realidad:** el componente no hace ninguna petición de red. Las series salen de
-`src/data/siem.ts` (arrays constantes) y se re-generan en el navegador cada
-5,5 s con `randomizePercentages / randomizeThreatCounts / randomizeZones`.
+**Realidad (en el momento de la auditoría):** el componente no hacía ninguna petición de red. Las series salían de `src/data/siem.ts` (arrays constantes) y se re-generaban en el navegador cada 5,5 s con `randomizePercentages / randomizeThreatCounts / randomizeZones`.
+
+> **Estado actual (remediación 2026-12-18):** ese módulo `src/data/siem.ts` fue eliminado y ya no existe. El feed real ahora sale del seam `src/lib/siem-feed.ts`, consumido por `/api/siem-feed`, la tool `querySiem` y el propio `SIEMDashboard`; el mapa 3D embebido se carga diferido vía `LazyCyberAttackMap` (`dynamic()`, `ssr: false`). Las series de stream/KPIs/zonas siguen siendo demostración; lo real es el mapa y el feed agregado. Ver §8.
 
 **Ahora:** el panel se declara como demostración — insignia
 `DEMO · TELEMETRÍA SIMULADA` y nota que aclara que los datos son simulados, no
@@ -183,7 +183,7 @@ afirmaciones falsas**. La auditoría se aplicó con el mismo criterio.
 | Los eventos de CISA KEV se contaban junto a los de DShield sin distinción | Se publican **sin atribución de origen** | Atribuir un ataque a un país que el proveedor no señaló convierte un dato real en una afirmación falsa |
 | El tooltip rellenaba los campos desconocidos con cadena vacía | Se muestran como «—» y las filas no reales se marcan | Una cadena vacía se lee como «no lo sé»; un «—» lo dice explícitamente |
 | El mapa vivía con copy en inglés (UI) y tooltip en español | Todo el texto sale del diccionario `threatmap.*` (ES/EN) | El sitio es bilingüe: un canvas WebGL sin DOM que traducir no puede quedarse en un solo idioma |
-| El mapa 3D se cargaba en la home sin separación | Sigue así, **declarado como deuda P2** (bundle de Three.js sin code-splitting) | No se maquilla: es una decisión pendiente con coste conocido |
+| El mapa 3D se cargaba en la home sin separación | **Cerrado (2026-12-18):** el panel SIEM lo importa vía `LazyCyberAttackMap` (`dynamic()` + `ssr: false`), así que el chunk de Three.js queda fuera del bundle inicial | El bundle pesado ya no carga en el primer render de la home |
 
 ### 8.3 Reglas que el mapa garantiza (y sus tests)
 

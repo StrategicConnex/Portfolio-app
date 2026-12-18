@@ -369,9 +369,31 @@ Domain code lives in **feature modules**, not in the shared roots:
   copy of the window logic; the former `rate-limit-upstash.ts` duplicate is
   deleted). `getClientId()` keeps the ADR-001 contract: it reads the LAST
   `x-forwarded-for` entry (trusted edge), never the first (client-spoofable).
-  Both API routes (`/api/contact` with 5 req/min, `/api/ask-ai` with 10
-  req/min) call this seam and must not re-derive their own counters. Do not
-  re-suggest splitting the local and distributed paths.
+  Every route below calls this seam and must not re-derive its own counters. Do
+  not re-suggest splitting the local and distributed paths.
+
+### Endpoints contract (rate limit · body caps · status)
+
+| Route | Method | Rate limit | Body / input cap | Success / reject status |
+|---|---|---|---|---|
+| `/api/ask-ai` | POST | 10/min | Zod: `messages ≤ 50`, `memoryContext ≤ 3000`, `historySummary ≤ 2000`, `skipModels ≤ 5` | 200 stream · 400 invalid · 429 RL · 503 pool |
+| `/api/ask-ai/compact` | POST | 6/min | Zod: `messages 1–40`, `previousSummary ≤ 2000` | 200 · 400 · 429 |
+| `/api/contact` | POST | 5/min | Zod `contactSchema`, HTML-escaped | 200 · 400 · 429 |
+| `/api/rum` | POST | 60/min | body ≤ 32 KB, Zod envelope v2, timeout 8 s | 204 · 429 |
+| `/api/track/download` | GET | 30/min | `isTrackableFile()` (only saneable `/recursos/**`) | 307 redirect · 429; records IP via `getClientId` (last hop) |
+| `/api/csp-report` | POST/GET | 60/min | body ≤ 8 KB, content-type must be `application/json` or `application/csp-report`; logs only whitelisted fields truncated to 500 chars | **always 204** (never throws, never 4xx to the browser) |
+| `/api/siem-feed` | GET | 60/min | — | 200 (Next cache `siem-feed:v1`, revalidate 30 s) · 429 with `Retry-After` |
+| `/api/threat-intel` | GET | — | — | 200 (Next cache 300/3600 s, coalesce, 8 s/provider) |
+| `/estadisticas-privadas/sesion` | GET/POST | 5/min | token check | 303 redirect · 404 when no `DOWNLOAD_STATS_TOKEN` |
+
+- **`/api/csp-report` 204 semantics:** a CSP violation report must never break
+  the page, so every path (rate-limited, wrong content-type, oversize, malformed
+  JSON, unexpected throw) returns `204 No Content`. `NextResponse.json(..., {status:204})`
+  throws inside the `Response` constructor, so the handler returns a null body.
+- **Panel gate:** unauthenticated `/estadisticas-privadas` is rewritten in
+  `src/proxy.ts` to a non-existent path → real **404** (bypasses the
+  `src/app/loading.tsx` streaming boundary that would otherwise flush 200);
+  `notFound()` in the page stays as defense in depth.
 
 ## Tanos AI — orchestration (candidate C5, closed)
 
