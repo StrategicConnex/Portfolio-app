@@ -66,7 +66,7 @@ function byteLength(value: string): number {
 export async function POST(req: NextRequest) {
   const clientId = getClientId(req)
 
-  const limit = await checkRateLimit(clientId, REQUESTS_PER_MINUTE)
+  const limit = await checkRateLimit(`rum:${clientId}`, REQUESTS_PER_MINUTE)
   if (!limit.allowed) {
     return NextResponse.json(
       { error: 'Rate limit exceeded' },

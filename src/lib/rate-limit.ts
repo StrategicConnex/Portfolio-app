@@ -11,6 +11,11 @@
  * ADR-001 is respected: `getClientId()` keeps reading the LAST
  * `x-forwarded-for` entry (the one appended by the trusted edge), never the
  * first (client-spoofable).
+ *
+ * Every route must prefix the identifier with its own namespace
+ * (`contact:<ip>`, `ask-ai:<ip>`, `panel-login:<ip>`, …): the counter is
+ * shared per identifier, so two routes without a prefix would consume each
+ * other's quota (e.g. the 60/min feed polling blocking the 5/min contact form).
  */
 
 interface MemoryEntry {

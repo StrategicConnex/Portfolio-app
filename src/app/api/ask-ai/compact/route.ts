@@ -100,7 +100,7 @@ export async function POST(req: Request) {
     const messages = parsedBody.messages;
 
     const clientId = getClientId(req);
-    const rateLimit = await checkRateLimit(clientId, 6, 60_000);
+    const rateLimit = await checkRateLimit(`ask-ai-compact:${clientId}`, 6, 60_000);
     if (!rateLimit.allowed) {
       return NextResponse.json(
         {

@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
   // Rate limit por cliente (última entrada de x-forwarded-for, la que añade
   // el edge confiable). Fail-open: si Redis cae, la descarga pasa igual.
   // Un humano no descarga 30 documentos/minuto; un scraper sí.
-  const limit = await checkRateLimit(getClientId(req), DOWNLOADS_PER_MIN)
+  const limit = await checkRateLimit(`track-download:${getClientId(req)}`, DOWNLOADS_PER_MIN)
   if (!limit.allowed) {
     return new NextResponse('Too many requests', {
       status: 429,

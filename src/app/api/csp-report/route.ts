@@ -30,7 +30,7 @@ const noContent = () => new NextResponse(null, { status: 204 })
 
 export async function POST(request: Request) {
   try {
-    const limit = await checkRateLimit(getClientId(request), RATE_LIMIT_PER_MIN)
+    const limit = await checkRateLimit(`csp-report:${getClientId(request)}`, RATE_LIMIT_PER_MIN)
     if (!limit.allowed) return noContent()
 
     const contentType = (request.headers.get('content-type') ?? '').toLowerCase()

@@ -121,7 +121,7 @@ export async function POST(req: Request) {
 
     // Rate limiting via the unified seam (Upstash Redis with in-memory fallback)
     const clientId = getClientId(req);
-    const rateLimit = await checkRateLimit(clientId, 10, 60_000);
+    const rateLimit = await checkRateLimit(`ask-ai:${clientId}`, 10, 60_000);
 
     if (!rateLimit.allowed) {
       return NextResponse.json(

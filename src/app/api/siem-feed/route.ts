@@ -39,7 +39,7 @@ function degraded() {
 }
 
 export async function GET(request: Request) {
-  const limit = await checkRateLimit(getClientId(request), RATE_LIMIT_PER_MIN)
+  const limit = await checkRateLimit(`siem-feed:${getClientId(request)}`, RATE_LIMIT_PER_MIN)
   if (!limit.allowed) {
     return NextResponse.json(
       { error: 'Too many requests' },
