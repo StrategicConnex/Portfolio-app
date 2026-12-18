@@ -22,7 +22,7 @@
 | 1 · Security P1 | T6–T8 | **Done + verified** | `b66717c`, `1b1bb6b`, `671ad41` |
 | 2 · Truthful docs & quality | T9–T11 | **Done + verified** | `e523232` (T10), `15fbacd` (T9), `feeb175` (T11) |
 | 3 · Spec prep | T12–T14 | **Done + verified** | `7b3da83` (T13), `2918c70` (T14), `e7e73a8` (T12) |
-| 4 · Owner inputs | T15 | Blocked by user (NAP/GBP/LinkedIn) | — |
+| 4 · Owner inputs | T15 | **Partially done** — invented SEO data removed + honesty guard; owner confirmed service-area / verified LinkedIn / no phone; GBP+Bing still pending owner | `f858f66`, `59fc537` |
 
 Measured this session (this checkout, not CI): `tsc --noEmit` → 0 errors; `eslint src` → 0 warnings; `vitest run` → **95 files / 869 tests passed**; production build OK; `e2e/accessibility.spec.ts` → **8 passed, 0 axe advisories** (heading-order 2→0, image-redundant-alt 61→0, login region/skip-link→0). `server/src` still has 5 ESLint warnings (frozen, debt #13 — untouched per D1). The `configLoader` ESM warning is gone (`vitest.config.ts` → `.mts` + `import.meta.dirname`).
 
@@ -602,7 +602,9 @@ Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli col
 
 ## Phase 4 — Owner inputs for local SEO (blocked by user, R-28…R-30)
 
-- [ ] **Task 15:** Collect real NAP data (service area: Neuquén / Vaca Muerta; no street address needed for a service-area business), verified phone (optional), LinkedIn URL, Google Business Profile link once created (free), Bing Places. **Never** add invented coordinates, phone numbers, ratings or reviews. Then the spec's Phase 3 can emit `ProfessionalService` JSON-LD with `addressLocality`, `addressRegion`, `addressCountry: AR`, `areaServed` and `sameAs`.
+- [~] **Task 15 (owner inputs — 2026-12-18):** Owner confirmed: **service-area only** (no public office → no `streetAddress`/`geo`), **LinkedIn `linkedin.com/in/juanfpalacios` verified correct**, **no public phone**, **GBP/Bing Places not created yet**.
+  - Done now: removed the previously invented `streetAddress: 'Neuquén, Argentina'` and `geo (-38.9516, -68.0591)` from the root `ProfessionalService` JSON-LD; added `sameAs` (LinkedIn/GitHub/Twitter); added a source-grep honesty guard in `src/lib/seo.test.ts` (fails if geo/streetAddress/ratings/telephone reappear). Commits `f858f66`, `59fc537`.
+  - **Still pending owner:** Google Business Profile link + Bing Places URL → append to `sameAs` once created. **Never** add invented coordinates/phone/ratings.
 
 ---
 
