@@ -102,8 +102,9 @@ Domain code lives in **feature modules**, not in the shared roots:
   hydration (no flash for returning visitors), non-modal bottom-left region
   with both options always visible. Do not turn it into a blocking modal or
   pre-check consent.
-- **Gated loaders**: `ObservabilityProvider` initializes Sentry always
-  (essential error reporting) but `initPosthog()` only on `granted`; RUM goes
+- **Gated loaders**: `ObservabilityProvider` calls `initPosthog()` only on
+  `granted` (there is no third-party error SDK since ADR-002 was applied on
+  2026-12-18 — route errors go to structured stdout/stderr logs); RUM goes
   through `RumScript` (`src/components/observability/RumScript.tsx`), which
   renders nothing before consent and injects `next/script` with **SRI**
   (`sha384`, from `SITE.scaudit.integrity`) once granted. If the remote
@@ -156,7 +157,7 @@ Domain code lives in **feature modules**, not in the shared roots:
   `text-slate-*` / `bg-slate-*`, no inline hex colors, `.console-bg` for
   fixed dark panels and `.console` for dark-in-both-themes scopes.
 
-## RAG / Ask Juan AI
+## RAG / Tanos AI
 
 - **Retrieval seam** (`src/features/ask-ai/lib/rag/retriever.ts`): the single module
   that owns retrieval for the copilot (candidate C1, now closed). One public
@@ -368,16 +369,11 @@ Domain code lives in **feature modules**, not in the shared roots:
   copy of the window logic; the former `rate-limit-upstash.ts` duplicate is
   deleted). `getClientId()` keeps the ADR-001 contract: it reads the LAST
   `x-forwarded-for` entry (trusted edge), never the first (client-spoofable).
-  The legacy fallback `/api/chat` propagates the edge-delivered
-  `x-forwarded-for`/`x-real-ip` verbatim to `/api/ask-ai` (H2), so the fallback
-  path is rate-limited per client too instead of collapsing into the global
-  `internal` bucket — the ADR-001 "do not forward" clause was superseded by the
-  last-entry contract (see the supersession note in ADR-001).
   Both API routes (`/api/contact` with 5 req/min, `/api/ask-ai` with 10
   req/min) call this seam and must not re-derive their own counters. Do not
   re-suggest splitting the local and distributed paths.
 
-## Ask Juan AI — orchestration (candidate C5, closed)
+## Tanos AI — orchestration (candidate C5, closed)
 
 - **Prompt builder** (`src/features/ask-ai/lib/prompt/system-prompt.ts`): the single
   home for the copilot system-prompt assembly. `buildSystemPrompt()` composes
@@ -385,6 +381,13 @@ Domain code lives in **feature modules**, not in the shared roots:
   the behavior rules and the passive-analysis tool guide;
   `buildToolDescriptions()` renders the six-tool guide per locale. The route
   must not inline prompt templates anymore.
+- **Response persona** (`src/features/ask-ai/lib/prompt/persona.ts`): owns the
+  `general | ciso | soc | redteam` vocabulary, its labels and the bilingual
+  persona directives. The persona is orthogonal to `mode` (topic) and travels
+  as its own validated query param; the builder appends the persona block
+  **after** the evidence rules and both sides state that those rules win.
+  `general` adds no block. The red-team persona stays conceptual and refuses
+  weaponized exploits; do not re-suggest loosening it.
 - **Model pool** (`src/features/ask-ai/lib/model-pool.ts`): the only place that
   decides which model serves a request — and it is **free-only by code
   invariant**: `buildFreeModelPool()` drops any configured entry that is not
@@ -427,11 +430,26 @@ Domain code lives in **feature modules**, not in the shared roots:
   the pre-formatted block verbatim in the system prompt (`buildSystemPrompt`
   `memoryContext` option). Do not resurrect the server-side summarization
   call; memory is a client-seam feature.
+- **History compaction** (`src/features/ask-ai/lib/memory/compaction.ts` +
+  `use-history-compaction.ts` + `POST /api/ask-ai/compact`): long conversations
+  are folded, not truncated. Once 15 unfolded messages accumulate, the hook
+  asks the route for a model summary of the oldest turns (`generateText`, the
+  same free-only pool), keeps ≥ 6 messages verbatim, and reports
+  `{ summary, sources, coveredCount }`. The transport's
+  `prepareSendMessagesRequest` then uploads `messages.slice(coveredCount)` plus
+  `historySummary`/`historySources`; the route validates both caps and the
+  prompt builder renders the compacted block (summary, its sources, and rules
+  that it is context, not a new source) before the evidence rules. Source
+  titles are carried deterministically from `metadata.sources` so citations
+  survive; a stale `coveredCount` is discarded, never used to trim live turns.
+  Do not "fix" this by dropping old messages from the visible thread — the
+  panel must keep showing the full conversation.
 - **Telemetry seam** (`src/features/ask-ai/lib/telemetry.ts`): the single home for the
   copilot telemetry event vocabulary (`ask_ai_*`, Fase 5 enterprise). One
   entry point `emitAskAiEvent()` with an injectable transport (tests) and a
-  default serverless transport: structured JSON line to stdout + Sentry
-  capture for `ask_ai_error` events. Events are emitted at the orchestration
+  default serverless transport: structured JSON line to stdout, plus one
+  structured JSON line to stderr for `ask_ai_error` events (no third-party
+  error SaaS). Events are emitted at the orchestration
   boundary — the route emits `ask_ai_rag_retrieved`, `ask_ai_stream_started`,
   `ask_ai_stream_completed`, `ask_ai_tool_called` (via the `withToolTelemetry`
   wrapper) and `ask_ai_error`; the pure seams (retriever, model pool, tools)

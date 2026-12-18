@@ -26,7 +26,7 @@ La aplicación es una SPA de alto rendimiento (App Router con secciones SSR + la
 - Dashboard SIEM simulado en tiempo real.
 - Visualización interactiva del modelo Purdue IT/OT.
 - Hub de governance/compliance (AuditHub) y producto SaaS (StrategicAudit Pro).
-- **Ask Juan AI**: copiloto conversacional con streaming, RAG, herramientas pasivas y memoria de conversación.
+- **Tanos AI**: copiloto conversacional con streaming, RAG, herramientas pasivas y memoria de conversación.
 - Sistema de internacionalización (ES/EN) sin recarga de página ni flash de idioma.
 - Tema claro/oscuro/sistema sin flash de tema.
 - Biblioteca descargable de recursos (`/recursos`) con registro de descargas.
@@ -80,7 +80,7 @@ El producto comunica autoridad técnica con elementos visuales premium (glassmor
 - Simulación de incidente industrial; zonas Purdue con disponibilidad.
 - El badge y la descripción **distinguen lo real de lo simulado**: el mapa 3D embebido consume inteligencia de amenazas real; el resto del panel (stream, KPIs, zonas) es simulado en el navegador.
 
-### RF-04 · Ask Juan AI (Copilot)
+### RF-04 · Tanos AI (Copilot)
 **Descripción:** Agente conversacional bilingüe con RAG, tools y memoria.
 **Criterios de aceptación:**
 - Streaming de respuestas (UIMessage stream) con Markdown, código y tablas.
@@ -91,7 +91,7 @@ El producto comunica autoridad técnica con elementos visuales premium (glassmor
 - **Model pool free-only**: si un modelo free falla al arrancar el stream, pasa al siguiente; todo el pool fallido → **503** (nunca se contrata un modelo pago).
 - **Resiliencia**: un 429 al arrancar entra en cola de reintento con backoff (600ms→1200ms, ±50% de jitter, máx. 2 reintentos, presupuesto global 5s) antes de avanzar al siguiente modelo.
 - **Memoria**: resume conversaciones completadas en el cliente y las inyecta como contexto (cap 3000 chars) en requests futuros.
-- **Telemetría**: eventos `ask_ai_*` (JSON estructurado a stdout + Sentry para errores).
+- **Telemetría**: eventos `ask_ai_*` (JSON estructurado a stdout + línea JSON a stderr para errores; sin SaaS de errores).
 
 ### RF-05 · Visualización Purdue (Arquitectura)
 **Descripción:** Representación visual del modelo de referencia de redes industriales (niveles 0–4/5, DMZ, zonas IT/OT).
@@ -165,7 +165,7 @@ El producto comunica autoridad técnica con elementos visuales premium (glassmor
 - CSP estricta y headers de seguridad en `next.config.ts` (HSTS preload, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, `frame-ancestors 'self'`, receptor `/api/csp-report`).
 - Rate limiting distribuido (Upstash) con fallback in-memory; `getClientId` anti-spoofing (última IP de XFF).
 - Validación Zod en todas las APIs; escape HTML en emails; protección SSRF en tools (bloqueo de IPs privadas + re-chequeo de cada IP resuelta).
-- `/api/chat` (fallback legacy) propaga `x-forwarded-for`/`x-real-ip` **verbatim** (los del edge), nunca construidos desde input del cliente.
+- `getClientId()` lee la **última** IP de `x-forwarded-for` (la que agrega el edge confiable), nunca la primera.
 
 ### RNF-05 · Testing y CI
 - Vitest: **60 archivos · 624 tests** (unit/integración, jsdom).
@@ -191,7 +191,7 @@ El producto comunica autoridad técnica con elementos visuales premium (glassmor
 | **State** | Zustand (UI), Context API (i18n), localStorage (persistencia) |
 | **Email** | Resend |
 | **Rate limit** | Upstash Redis + fallback in-memory |
-| **Observabilidad** | PostHog, Sentry, SCAudit RUM, telemetría propia del copilot |
+| **Observabilidad** | PostHog (consent-gated), SCAudit RUM, telemetría propia del copilot (logs JSON; sin Sentry) |
 | **Testing** | Vitest, Testing Library, axe-core, Playwright, Lighthouse CI |
 | **Despliegue** | Vercel (Next.js 16, `vercel build --prebuilt` en el runner de Actions) |
 
@@ -219,8 +219,9 @@ src/
 │       ├── contact/route.ts      # Email (Resend), rate limit 5/min
 │       ├── threat-intel/route.ts # Inteligencia de amenazas (DShield + CISA KEV)
 │       ├── track/download/route.ts # Registro de descargas (30/min) + 307
-│       ├── csp-report/route.ts   # Reportes CSP (POST) + health (GET)
-│       └── chat/route.ts         # Fallback legacy → reenvía a /api/ask-ai
+│       ├── siem-feed/route.ts    # Feed SIEM real (Feodo + DShield)
+│       ├── rum/route.ts          # Proxy same-origin del RUM SCAudit
+│       └── csp-report/route.ts   # Reportes CSP (POST) + health (GET)
 ├── features/                     # Módulos por dominio (la lógica vive aquí)
 │   ├── ask-ai/
 │   │   ├── ask-ai-store.ts       # Zustand: isOpen, mode, pendingPrompt

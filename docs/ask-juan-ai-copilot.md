@@ -1,4 +1,4 @@
-# Ask Juan AI — AI Cybersecurity Copilot
+# Tanos AI — AI Cybersecurity Copilot
 
 > Documento técnico del copilot integrado en el portfolio. Fuente de verdad de la arquitectura vigente: `README.md` (visión general) y `CONTEXT.md` (glosario de seams). Este doc profundiza en **el prompt, las tools y los tests golden** — las tres piezas que definen qué sabe y qué puede hacer el copilot.
 
@@ -9,24 +9,27 @@
 ## 1. Visión General del Pipeline
 
 ```
-POST /api/ask-ai?lang={es|en}&mode={ask|analyze|osint|services|contact}
+POST /api/ask-ai?lang={es|en}&mode={ask|analyze|osint|services|contact}&persona={general|ciso|soc|redteam}
   │
   ├─ 1. Validación Zod        → messages ≤ 50 · memoryContext ≤ 3000 · skipModels ≤ 5
   ├─ 2. Rate limit            → checkRateLimit(clientId, 10/60s)  [429 + Retry-After]
   ├─ 3. RAG                   → buildRagContext(query, lang, topK=5)
-  ├─ 4. Prompt                → buildSystemPrompt({ language, mode, ragContext, sources, memoryContext })
+  ├─ 4. Prompt                → buildSystemPrompt({ language, mode, persona, ragContext, sources,
+  │                              memoryContext, historySummary, historySources })
   ├─ 5. Model pool            → streamWithFallback(pool free-only → 503 si todo falla)
   └─ 6. Stream (SSE)          → UIMessage stream → render Markdown incremental
                                 └─ onFinish → summarizeConversation → addSummary (memoria)
+                                             → maybeCompact() cada 15 mensajes sin plegar
 ```
 
-Tres seams del server hacen todo el trabajo pesado:
+Estos seams hacen todo el trabajo pesado:
 
 | Pieza | Módulo | Rol |
 |---|---|---|
 | **Prompt** | `src/features/ask-ai/lib/prompt/system-prompt.ts` | Ensambla el system prompt bilingüe: headers, bloque RAG, memoria, reglas de comportamiento y guía de tools |
 | **Tools** | `src/features/ask-ai/lib/tools/` | 6 herramientas pasivas con Zod schema + `safe-fetch` anti-SSRF |
 | **RAG + corpus** | `src/features/ask-ai/lib/rag/` | Retrieval fusionado (keyword + TF-IDF) sobre el corpus proyectado per-locale |
+| **Compactación** | `src/features/ask-ai/lib/memory/compaction.ts` + `src/app/api/ask-ai/compact/route.ts` | Pliega el historial antiguo en un resumen de modelo y conserva las fuentes citadas |
 
 ### 1.1 Resiliencia del pool (free-only, con jitter)
 
@@ -50,6 +53,7 @@ Dos funciones puras (sin red, testeables):
 interface BuildSystemPromptOptions {
   language: 'es' | 'en';
   mode: string;                    // ask | analyze | osint | services | contact
+  persona?: 'general' | 'ciso' | 'soc' | 'redteam';  // default: general
   ragContext: string;              // bloque RAG pre-formateado (o '')
   sources: { title: string }[];    // fuentes para la línea "fuentes disponibles"
   memoryContext?: string;          // bloque de memoria pre-localizado (o '')
@@ -59,9 +63,10 @@ interface BuildSystemPromptOptions {
 **Estructura del prompt resultante (en orden):**
 
 ```
-You are Ask Juan AI, an enterprise-grade Infrastructure & Cybersecurity Copilot…
+You are Tanos AI, an enterprise-grade Infrastructure & Cybersecurity Copilot…
 EL USUARIO ESTÁ NAVEGANDO EN: ES|EN. Responde preferentemente en este idioma…
 MODO ACTIVO: {MODE}
+PERSONA ACTIVA: {GENERAL|CISO|SOC|REDTEAM}
 
 Role:
 - AI Infrastructure & Cybersecurity Copilot
@@ -86,6 +91,16 @@ Behavior:
 [Memory block — solo si memoryContext viene del cliente]
 {memoryContext}   ← embebido verbatim, ya pre-localizado por el seam de memoria
 
+[Evidence and honesty rules — siempre]
+- Toda afirmación factual se respalda en una fuente o en el resultado de una tool.
+- No inventar métricas, eventos, países, KEVs, empleadores ni fechas.
+- El panel SIEM es inteligencia global real, no telemetría privada del usuario.
+
+[Persona block — buildPersonaDirectives(language, persona); vacío en `general`]
+PERSONA ACTIVA — CISO EJECUTIVO / ANALISTA SOC / RED TEAM EDUCATIVO
+- Reglas de audiencia, estructura y longitud.
+- "Las reglas de evidencia y honestidad de arriba siempre ganan."
+
 [Tool guide — buildToolDescriptions(language)]
 Guía de Selección de Herramientas / Tool Selection Guide
 Lista de herramientas / Tool list
@@ -101,7 +116,40 @@ Fuentes disponibles para esta consulta: {títulos, separados por coma}.
 - Priorizar las fuentes recuperadas para preguntas de perfil/servicios/experiencia.
 - Contactos → LinkedIn o sección de contacto del sitio.
 
-### 2.2 `buildToolDescriptions(language)`
+### 2.2 Personas (`persona.ts`)
+
+El `mode` describe el **tema** de la conversación; la persona describe la **audiencia** y el formato. Son ortogonales y viajan en parámetros distintos. `COPILOT_PERSONAS` es la única fuente del vocabulario; la ruta valida el param con `isCopilotPersona()` (desconocido → **400**) y el builder falla cerrado con `normalizePersona()` (desconocido → `general`).
+
+| Persona | Regla que impone el prompt |
+|---|---|
+| `general` | Sin bloque extra: comportamiento equilibrado del prompt base |
+| `ciso` | ≤180 palabras · veredicto → impacto de negocio → 2–3 decisiones con esfuerzo y responsable · control IEC 62443 / NIST CSF 2.0 / ISO 27001 · riesgo residual · sin volcados de comandos |
+| `soc` | Veredicto de triage con confianza → IOCs tal como los devolvieron las tools → detección (fuente de log) → contención → criterio de escalado · comandos en bloques marcados solo lectura |
+| `redteam` | Concepto → por qué funciona → control defensivo → telemetría que lo revela · sin exploits weaponizados, payloads ni evasión · sin pruebas contra terceros sin autorización escrita |
+
+Cada bloque cierra con la precedencia explícita: la persona cambia tono, extensión y estructura, **nunca** las reglas de evidencia. Así el CISO no puede «resumir» una cifra que la tool no devolvió ni el Red Team puede convertir una explicación en una receta ofensiva.
+
+### 2.3 Contexto compactado (`historySummary`)
+
+Cuando la conversación acumula **15 mensajes sin plegar**, el panel pide a `POST /api/ask-ai/compact` un resumen del tramo más antiguo (modelo free del mismo pool, `generateText`, 500 tokens) y guarda `{ summary, sources, coveredCount }`. A partir de ahí el transport envía `messages.slice(coveredCount)` + `historySummary` + `historySources` en vez del historial completo; la ventana viva conserva **≥ 6 mensajes** y empieza siempre en un turno de usuario, para que el request no arranque con un mensaje del asistente.
+
+`buildSystemPrompt({ historySummary, historySources })` inserta el bloque **antes** de las reglas de evidencia:
+
+```
+Contexto compactado de ESTA conversación (los mensajes más antiguos…):
+{summary}
+
+Fuentes citadas en esa parte: {títulos}.
+
+Reglas del contexto compactado:
+- Es contexto de la conversación, no una fuente nueva…
+- Mantené los nombres de fuentes, ids CVE/KEV, IOCs y cifras…
+- Si el usuario retoma un tema, podés citar la fuente allí indicada…
+```
+
+Las fuentes **no dependen del modelo**: el cliente las extrae de `metadata.sources` de los mensajes plegados, las deduplica y las conserva, así una respuesta posterior puede citarlas por nombre aunque el mensaje original ya no viaje. El endpoint también recibe `previousSummary` para plegar resúmenes sucesivos en lugar de descartar el contexto anterior. Un `coveredCount` que no encaja con el hilo restaurado se descarta: nunca recorta turnos vivos.
+
+### 2.4 `buildToolDescriptions(language)`
 
 Genera la guía de tools en el idioma pedido. Contiene tres bloques:
 
@@ -178,9 +226,14 @@ Los golden tests son la red de seguridad del copilot: definen **qué debe rankea
 | `rag/tokenizer.test.ts` | Tokenización y stop-words (incluidos interrogativos ES/EN acentuados) |
 | `rag/sources.test.ts` | El corpus **proyectado** no drift: vectores SIEM verbatim, progresos de compliance, todos los jobs/posts, "20 años" del perfil, y la regla estructural (cero `both`, cada id `es` con su hermano `-en`) |
 | `prompt/system-prompt.test.ts` | Guías ES/EN, las 6 tools en ambos idiomas, bloque RAG, línea de fuentes y `memoryContext` verbatim |
+| `prompt/persona.test.ts` | Vocabulario de personas, normalización, etiquetas ES/EN y directivas bilingües (incluida la precedencia de las reglas de evidencia y los guardrails del Red Team) |
+| `components/ask-ai/AskAIHeader.test.tsx` | Selector de persona accesible: valor activo, 4 opciones y cambio reportado al store |
 | `model-pool.test.ts` | Fallback real (read rechazado, SSE `{"type":"error"}`, stream vacío, `ModelPoolError`) + invariante free-only (`sanitizeFreePool`, pool vacío → throw) + metadata del modelo ganador con índice de intento (badge de fallback) + **cola de rate-limit** (429 → backoff 600ms→1200ms con jitter, máx. 2 reintentos, avance al agotarlos) + **regresión del modelo muerto** (el error llega tras los eventos sintéticos `start` → el pool cae al siguiente) |
 | `api/ask-ai/route.test.ts` | Payload RAG en el system prompt (ES/EN), mode+tools, cap de `memoryContext` (3000), 400/429/503 |
 | `memory/*.test.ts` | `summarizeConversation`, hook conector, persistencia y refresh de contexto |
+| `memory/compaction.test.ts` | Umbral de 15, ventana recortada al turno de usuario, límites de resumen/fuentes, fuentes citadas deduplicadas, payload recortado y persistencia |
+| `memory/use-history-compaction.test.ts` | Endpoint, plegado sucesivo con `previousSummary`, fallo no destructivo, offset obsoleto descartado y reset |
+| `api/ask-ai/compact/route.test.ts` | Transcript bilingüe, `previousSummary`, cap de 2000, fallback entre modelos free, pool pago → 503, 400/429 y telemetría |
 
 ---
 
@@ -294,7 +347,7 @@ Todas las tools son **pasivas** (solo lectura de datos públicos): no escanean a
 
 ## 7. Telemetría (Fase 5 — enterprise hardening)
 
-**Seam:** `src/features/ask-ai/lib/telemetry.ts` — el único lugar que define el vocabulario de eventos del copilot (`ask_ai_*`). Un solo punto de entrada `emitAskAiEvent(name, props)` con **transporte inyectable** (tests) y un transporte default serverless: **línea JSON estructurada a stdout** (el host la drena a su pipeline de logs) + **captura a Sentry** de los eventos `ask_ai_error` cuando hay DSN.
+**Seam:** `src/features/ask-ai/lib/telemetry.ts` — el único lugar que define el vocabulario de eventos del copilot (`ask_ai_*`). Un solo punto de entrada `emitAskAiEvent(name, props)` con **transporte inyectable** (tests) y un transporte default serverless: **línea JSON estructurada a stdout** (el host la drena a su pipeline de logs) + **línea JSON estructurada a stderr** para los eventos `ask_ai_error` (sin SaaS de errores; ADR-002 aplicado).
 
 Los eventos se emiten en la **orquesta** (la ruta `/api/ask-ai`), nunca dentro de los seams puros: retriever, pool y tools siguen libres de side effects. El pool solo *reenvía* el hook `onFinish` (datos que solo él observa: modelo ganador, usage, finishReason).
 
@@ -302,11 +355,12 @@ Los eventos se emiten en la **orquesta** (la ruta `/api/ask-ai`), nunca dentro d
 
 | Evento | Campos | Cuándo |
 |---|---|---|
-| `ask_ai_rag_retrieved` | queryHash, topK, matched, sourceTypes, latencyMs, locale, mode | Tras `buildRagContext` |
-| `ask_ai_stream_started` | modelId, attemptIndex, retrievalMs, locale, mode | Cuando el pool se compromete con un modelo |
-| `ask_ai_stream_completed` | modelId, attemptIndex, tokensIn, tokensOut, totalTokens, finishReason, totalMs, locale, mode | Cuando el stream termina (vía `onFinish` del pool) |
+| `ask_ai_rag_retrieved` | queryHash, topK, matched, sourceTypes, latencyMs, locale, mode, persona | Tras `buildRagContext` |
+| `ask_ai_history_compacted` | modelId, messages, summaryChars, hadPreviousSummary, latencyMs, locale | Cuando `POST /api/ask-ai/compact` produce un resumen |
+| `ask_ai_stream_started` | modelId, attemptIndex, retrievalMs, locale, mode, persona | Cuando el pool se compromete con un modelo |
+| `ask_ai_stream_completed` | modelId, attemptIndex, tokensIn, tokensOut, totalTokens, finishReason, totalMs, locale, mode, persona | Cuando el stream termina (vía `onFinish` del pool) |
 | `ask_ai_tool_called` | toolName, status (`ok`/`error`), latencyMs, errorCode | Cada ejecución de tool (wrapper `withToolTelemetry`; un resultado `{ error }` cuenta como fallo) |
-| `ask_ai_error` | stage (`model-pool`/`route`), status, providerError, locale, mode | 503 de pool agotado o 500 interno |
+| `ask_ai_error` | stage (`model-pool`/`route`/`compaction`), status, providerError, locale, mode, persona | 503 de pool agotado, 503 de compactación o 500 interno |
 
 `queryHash` es un hash FNV-1a de la query normalizada — correlación sin loguear texto del usuario.
 

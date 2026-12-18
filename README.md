@@ -21,7 +21,7 @@ Portfolio de consultoría en **ciberseguridad industrial, IT/OT y redes para Oil
 | State | Zustand (UI), Context API (i18n), localStorage (persistencia) |
 | Datos | Zod (validación), Resend (email) |
 | Rate limiting | Upstash Redis + fallback in-memory |
-| Observabilidad | PostHog (analytics), Sentry (errores), StrategicAudit RUM, telemetría del copilot (`ask_ai_*`: JSON a stdout + Sentry) |
+| Observabilidad | PostHog (analytics consent-gated), StrategicAudit RUM, telemetría del copilot (`ask_ai_*`: JSON a stdout/stderr; sin SaaS de errores) |
 | Testing | Vitest + Testing Library + axe-core (unit), Playwright (e2e), Lighthouse CI (perf · a11y · best-practices · SEO) |
 | CI/CD | GitHub Actions (`validate` → `lighthouse` → `e2e` → `deploy`), Husky + lint-staged |
 
@@ -53,19 +53,19 @@ Portfolio de consultoría en **ciberseguridad industrial, IT/OT y redes para Oil
 │  │ src/proxy.ts │   │ API routes                                  │  │
 │  │ (Next Proxy) │   │  /api/ask-ai  (copilot, streaming)         │  │
 │  │  - fija las  │   │  /api/contact (email vía Resend)           │  │
-│  │    cookies   │   │  /api/chat   (fallback legacy → ask-ai)    │  │
+│  │    cookies   │   │  /api/siem-feed (feeds reales)              │  │
 │  │    de idioma │   └───────────────┬────────────────────────────┘  │
 │  │    y tema    │                   │                               │
 │  └──────┬───────┘                   ▼                               │
 │         │                           │                               │
 │  ┌──────┴──────────────┐  ┌─────────────────────────────────────┐  │
-│  │ seams de UI         │  │ Ask Juan AI seams (server)          │  │
+│  │ seams de UI         │  │ Tanos AI seams (server)             │  │
 │  │ src/lib/language.ts │  │  rag/retriever.ts  (RAG unificado)  │  │
 │  │ src/lib/theme.ts    │  │  rag/sources.ts    (corpus derivado)│  │
 │  │ idioma · tema       │  │  rag/tokenizer.ts  (stop-words)     │  │
 │  │ cookie → header →   │  │  prompt/system-prompt.ts (prompt)   │  │
 │  │ default (ES/EN)     │  │  model-pool.ts       (fallback real) │  │
-│  └─────────────────────┘  │  tools/registry.ts   (6 tools)      │  │
+│  └─────────────────────┘  │  tools/registry.ts   (12 tools)     │  │
 │                           │  rate-limit.ts       (Upstash+mem)  │  │
 │                           └─────────────────────────────────────┘  │
 └──────────────────────────────────────────────────────────────────────┘
@@ -93,8 +93,7 @@ flowchart TD
         Theme["theme seam<br/>src/lib/theme.ts"]
         AskAI["/api/ask-ai (copilot, streaming)"]
         Contact["/api/contact (email vía Resend)"]
-        Chat["/api/chat (fallback legacy)"]
-        Seams["Ask Juan AI seams (server)<br/>rag · prompt · model-pool · tools · rate-limit"]
+        Seams["Tanos AI seams (server)<br/>rag · prompt · model-pool · tools · rate-limit"]
     end
 
     Portfolio --> Proxy
@@ -110,7 +109,6 @@ flowchart TD
     Proxy --> Theme
     AskAI --> Seams
     Contact --> Seams
-    Chat --> AskAI
 ```
 
 ### Seams (módulos profundos — ver `CONTEXT.md`)
@@ -126,6 +124,7 @@ flowchart TD
 | **Prompt builder** | `src/features/ask-ai/lib/prompt/system-prompt.ts` | `buildSystemPrompt()` + `buildToolDescriptions()` (templates bilingües, opción `memoryContext`) |
 | **Model pool** | `src/features/ask-ai/lib/model-pool.ts` | `streamWithFallback()`: lee el primer chunk del stream antes de comprometerse (fallback real — `streamText` no lanza en la llamada); todo el pool falla → 503 |
 | **Memoria** | `src/features/ask-ai/lib/memory/` | Client-side: `summarizeConversation` → `addSummary` en `onFinish`; `buildMemoryContext()` viaja en el body (cap 3000) y se embebe en el system prompt |
+| **Compactación de historial** | `src/features/ask-ai/lib/memory/compaction.ts` + `use-history-compaction.ts` + `src/app/api/ask-ai/compact/route.ts` | Cada **15 mensajes sin plegar**, el tramo más antiguo se resume con un modelo free (`POST /api/ask-ai/compact`) y viaja como `historySummary` (cap 2000) + `historySources` (cap 20); el navegador sube solo `messages.slice(coveredCount)` y las fuentes citadas se conservan por nombre |
 | **Panel privado** | `src/features/stats/panel-auth.ts` | Cookie de sesión HMAC-SHA256 (`panel_auth`, httpOnly, 30 días) emitida por `/estadisticas-privadas/sesion`; la clave de firma **es** `DOWNLOAD_STATS_TOKEN` (sin env configurada el panel responde 404) |
 | **Registro de descargas** | `src/features/stats/download-stats.ts` | Backends Upstash Redis REST (durable en Vercel) o NDJSON local (`.data/descargas.ndjson`); log acotado a los últimos 10.000 eventos |
 | **Biblioteca / recursos** | `src/features/recursos/recursos-volumes.ts` + `src/data/recursos.ts` | 61 documentos en 7 categorías: **5 volúmenes** con página de detalle (`/recursos/[volumen]`) + 2 colecciones sin volumen (estándares, proyecto). El texto se extrae con `scripts/extract-recursos-text.mjs` → `src/data/recursos-text.json` y alimenta el corpus del copilot |
@@ -248,6 +247,10 @@ a diario).
 
 `controlMapView` y `controlSiemView` no describen el panel: lo controlan. La tool valida el comando, el chat lo entrega por un canal con deduplicación (`ask-ai:map-command`, `ask-ai:siem-command`) y el mapa o el SIEM lo aplica sobre datos reales; si el panel no está montado, el comando espera al montaje. En el mismo flujo, `generateReport` se renderiza como `ReportViewer` (export Markdown/JSON, PDF deshabilitado) y `getThreatIntel` como `ThreatIntelCard` con procedencia, estado de cada fuente y enlaces de solo lectura a VirusTotal. Ambos validan el payload antes de dibujarse: nunca inventan eventos, países ni conteos.
 
+### Personas de respuesta
+
+El selector `PERSONA` del header cambia el «sombrero» del copilot sin cambiar sus herramientas ni sus límites: **General** (equilibrado), **CISO ejecutivo** (≤180 palabras, riesgo de negocio, ROI y control IEC 62443/NIST/ISO), **Analista SOC** (IOC, detección, contención, escalado) y **Red Team educativo** (cómo funciona la técnica, siempre con su control defensivo y sin exploits weaponizados). Las reglas de evidencia del prompt base siguen ganando sobre cualquier persona.
+
 ---
 
 ## Skeleton del Proyecto
@@ -269,11 +272,13 @@ src/
 │   ├── test-error/               # Solo con NEXT_PUBLIC_E2E_ERROR_ROUTE=1
 │   └── api/
 │       ├── ask-ai/route.ts       # Copilot (streaming + RAG + tools + pool)
+│       ├── ask-ai/compact/route.ts # Compactación del historial (modelo free)
 │       ├── contact/route.ts      # Formulario → Resend (rate limit 5/min)
 │       ├── threat-intel/route.ts # Inteligencia de amenazas (DShield + CISA KEV)
+│       ├── siem-feed/route.ts    # Feed SIEM real (Feodo + DShield; degradado honesto)
+│       ├── rum/route.ts          # Proxy same-origin del RUM SCAudit
 │       ├── track/download/route.ts # Registra descargas (rate limit 30/min) + 307
-│       ├── csp-report/route.ts   # Reportes CSP (POST) + health (GET)
-│       └── chat/route.ts         # Fallback legacy → reenvía a /api/ask-ai
+│       └── csp-report/route.ts   # Reportes CSP (POST) + health (GET)
 ├── features/                     # Módulos por dominio (la lógica vive aquí)
 │   ├── ask-ai/
 │   │   ├── ask-ai-store.ts       # Zustand: isOpen, mode, pendingPrompt
@@ -296,7 +301,7 @@ src/
 │                                 #   CyberAttackMapFlat (vista plana equirectangular),
 │                                 #   mapControls + flatProjection (controles y proyección 2D)
 ├── components/                   # Kernel compartido
-│   ├── observability/            # ObservabilityProvider (PostHog + Sentry)
+│   ├── observability/            # ObservabilityProvider (PostHog consent-gated)
 │   └── ui/                       # shadcn/ui primitives + SectionHeader/FadeIn/Icon
 ├── context/
 │   ├── LanguageContext.tsx       # Proveedor i18n (usa el seam de idioma)
@@ -319,8 +324,8 @@ public/
     ├── earth-water.jpg           #   máscara de océanos / specularMap
     └── NOTICE.md                 #   procedencia y licencia
 
-server/                        # Paquete hermano autocontenido: API Express 5 + TS
-│                              #   (Zod + JWT + helmet; propios tests: `cd server && npm test`)
+server/                        # Paquete hermano CONGELADO (2026-12-18): API Express 5 + TS
+│                              #   experimental, no desplegada ni en CI (propios tests: `cd server && npm test`)
 recursos/                      # Fuentes de autoría de la biblioteca (.docx, plantillas,
                                #   index.html + styles.css). La copia canónica que se sirve
                                #   vive en public/recursos/ — hoy difieren en un .xlsx)
@@ -535,10 +540,12 @@ flowchart LR
 
 | Ruta | Método | Descripción | Protección |
 |---|---|---|---|
-| `/api/ask-ai` | POST | Streaming del copilot con RAG + tools + model pool | Rate limit 10/min, Zod (messages ≤ 50, `memoryContext` ≤ 3000, `skipModels` ≤ 5) |
+| `/api/ask-ai` | POST | Streaming del copilot con RAG + tools + model pool | Rate limit 10/min, Zod (messages ≤ 50, `memoryContext` ≤ 3000, `historySummary` ≤ 2000, `skipModels` ≤ 5) |
+| `/api/ask-ai/compact` | POST | Resumen del tramo plegado del historial (modelo free del pool) | Rate limit 6/min, Zod (messages 1–40, `previousSummary` ≤ 2000) |
 | `/api/contact` | POST | Envía el formulario de contacto por email (Resend) | Rate limit 5/min, Zod (`contactSchema`), escape HTML |
 | `/api/threat-intel` | GET | Inteligencia de amenazas: DShield + CISA KEV + geolocalización, con estado por fuente y TTLs | Caché de Next (300 s / 3600 s), coalesce de peticiones concurrentes, timeout 8 s por proveedor |
-| `/api/chat` | POST/GET | Fallback legacy que reenvía a `/api/ask-ai` propagando el XFF/x-real-ip del edge (H2) | Rate limit heredado del destino |
+| `/api/siem-feed` | GET | Feed SIEM real agregado (Feodo Tracker + DShield/SANS ISC) con estado por feed y `degraded()` honesto si todo cae | Caché de Next (`siem-feed:v1`, revalidate 30 s), presupuesto 10 s |
+| `/api/rum` | POST | Proxy same-origin del RUM de SCAudit (envelope v2, `projectId` fijado) | Rate limit 60/min, body ≤ 32 KB, Zod, timeout 8 s |
 | `/api/track/download` | GET | Registra la descarga de un documento de `/recursos/**` y redirige (307) al archivo estático | Rate limit 30/min, `isTrackableFile()` (solo rutas saneables bajo `/recursos/`) |
 | `/api/csp-report` | POST / GET | Receptor de reportes de violación de CSP (`report-uri` / `report-to`) | — |
 
@@ -581,7 +588,7 @@ npm run dev
 | `npm run test:e2e` | Playwright e2e (11 specs · 45 tests) |
 | `npm run extract:recursos` | Regenera `src/data/recursos-text.json` desde los documentos de `public/recursos/` |
 | `npx lhci autorun` | Lighthouse CI: budgets de perf / a11y / best-practices / SEO (ver `lighthouserc.json`) |
-| `cd server && npm test` | Tests del paquete hermano `server/` (API Express autocontenida, 29 tests) |
+| `cd server && npm test` | Tests del paquete hermano `server/` congelado (API Express experimental; fuera de CI y del deploy) |
 
 ### Variables de Entorno
 
@@ -597,7 +604,6 @@ Plantilla en `.env.example`. Las principales:
 | `DOWNLOAD_STATS_TOKEN` | ✅ (panel) | Clave de acceso **y** clave de firma HMAC del panel privado (mín. 8 caracteres). Sin ella `/estadisticas-privadas` responde 404 |
 | `DOWNLOAD_STATS_FILE` | ❌ | Ruta alterna del log NDJSON local (default `.data/descargas.ndjson`) |
 | `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | ❌ | Analytics PostHog |
-| `SENTRY_DSN` | ❌ | Error tracking Sentry |
 | `NEXT_PUBLIC_VERCEL_URL` | ❌ | Dominio desplegado (default `juanpalacios.vercel.app`) |
 | `NEXT_PUBLIC_E2E_ERROR_ROUTE` | ❌ | Arma `/test-error` solo para el e2e del error boundary (CI) |
 
@@ -631,6 +637,7 @@ Cobertura por área (los seams son el test surface):
 | Rate limit | Ventana in-memory, adaptador Upstash, fallback, contrato ADR-001 |
 | Prompt builder / Model pool | Prompts ES/EN, memoryContext, fallback real sobre primer chunk, cola 429 |
 | Memoria | `summarizeConversation`, hook conector, persistencia |
+| Compactación | Umbral de 15, ventana recortada al turno de usuario, fuentes conservadas, offset obsoleto descartado, endpoint y fallback entre modelos free |
 | Health-check del pool | Persistencia en localStorage, TTL 24h, auto-cura |
 | Telemetría | Vocabulario `ask_ai_*`, transporte inyectable, `withToolTelemetry` |
 | Ruta ask-ai | Payload RAG en system prompt, mode/tools, cap memoryContext, 400/429/503 |
@@ -741,11 +748,11 @@ flowchart TD
 
 ## Producción y Seguridad
 
-- **CSP estricta** en `next.config.ts` (`default-src 'self'`; solo Vercel, SCAudit, PostHog, Sentry, OpenRouter; `frame-ancestors 'self'`).
+- **CSP estricta** en `next.config.ts` (`default-src 'self'`; solo Vercel, SCAudit, PostHog, OpenRouter; `frame-ancestors 'self'`).
 - **Headers**: HSTS (preload), X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy.
 - **SSRF protection**: `src/features/ask-ai/lib/tools/safe-fetch.ts` valida URLs y bloquea IPs privadas en las tools.
 - **Rate limiting**: seam único (Upstash + fallback in-memory), `getClientId` anti-spoofing (última IP de XFF — ADR-001).
-- **Anti-spoofing de IP**: `/api/chat` reenvía `x-forwarded-for`/`x-real-ip` **verbatim** (los que entregó el edge, nunca construidos desde input del cliente). Con `getClientId` leyendo la **última** entrada, el fallback no expone un vector nuevo y evita que todo el tráfico colapse en el bucket global `internal` (supersesión documentada en ADR-001).
+- **Anti-spoofing de IP**: `getClientId()` lee la **última** entrada de `x-forwarded-for` (la que agrega el edge confiable), nunca la primera (controlable por el cliente).
 - **Validación**: Zod en todas las APIs y formularios; escape HTML en el email.
 - **Accesibilidad**: `prefers-reduced-motion`, tests con axe-core, ARIA labels.
 - **Resiliencia**: ErrorBoundary del copilot, model pool con fallback real, 503 cuando todo el pool falla.
@@ -825,7 +832,7 @@ npm run test:e2e          # opcional, contra build de producción
 | `docs/ask-juan-ai-copilot.md` | Detalle del copilot: prompt, tools, scoring RAG y tests golden | **Vigente** |
 | `docs/cyber-attack-map.md` | Detalle del mapa 3D: fuentes de datos, regla de honestidad, geometría del arco, seams | **Vigente** |
 | `docs/adr/ADR-001-production-hardening.md` | Decisión de hardening: seguridad, testing, performance | **Vigente** (con nota de audit actualizada) |
-| `docs/adr/ADR-002-remove-sentry-distributed-contact-rate-limit.md` | Propuesta de retirar Sentry, distribuir el rate limit de `/api/contact` y borrar `/api/chat` | **Histórico** — no aplicado tal cual; ver la nota de «Estado real» dentro del ADR |
+| `docs/adr/ADR-002-remove-sentry-distributed-contact-rate-limit.md` | Propuesta de retirar Sentry, distribuir el rate limit de `/api/contact` y borrar `/api/chat` | **Aplicado (2026-12-18)** — Sentry retirado (logs JSON a stdout/stderr), `/api/chat` eliminado; el rate limit de contacto ya era distribuido vía Upstash |
 | `srs_document.md` | Especificación de requerimientos del sistema | **Vigente** (arquitectura real) |
 | `AGENTS.md` / `CLAUDE.md` | Reglas y contexto para agentes de IA | Vigente |
 | `ASK_AI_ENTERPRISE_IMPLEMENTATION_PLAN.md` | Plan operativo original del copilot | **Histórico** — el estado real está en `README.md` / `CONTEXT.md` |
