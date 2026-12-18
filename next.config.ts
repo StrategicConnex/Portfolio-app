@@ -17,6 +17,19 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=()',
   },
+  // COOP aisla el browsing context (mitiga ataques tipo XS-Leaks por
+  // cross-origin window reference). Deliberadamente NO se añade
+  // Cross-Origin-Embedder-Policy: require-corp, porque rompería la carga
+  // cross-origin de PostHog y del RUM de SCAudit (sin cabecera CORP en esas
+  // respuestas). Ver docs/superpowers/specs/2026-12-18-csp-nonce-spike.md.
+  {
+    key: 'Cross-Origin-Opener-Policy',
+    value: 'same-origin',
+  },
+  {
+    key: 'X-DNS-Prefetch-Control',
+    value: 'off',
+  },
   {
     key: 'Strict-Transport-Security',
     value: 'max-age=31536000; includeSubDomains; preload',
@@ -29,7 +42,7 @@ const securityHeaders = [
     // directiva, `worker-src` permite crear el worker pero el módulo que
     // importa dentro queda bloqueado, el worker no inicializa y la
     // excepción tumba el <Canvas> entero.
-    value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://*.vercel-scripts.com https://scaudit.vercel.app https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://*.vercel-scripts.com https://vitals.vercel-insights.com https://openrouter.ai https://*.posthog.com wss://*.posthog.com; worker-src 'self' blob:; frame-ancestors 'self'; report-uri /api/csp-report; report-to csp-endpoint;",
+    value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://*.vercel-scripts.com https://scaudit.vercel.app https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://*.vercel-scripts.com https://vitals.vercel-insights.com https://openrouter.ai https://*.posthog.com wss://*.posthog.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;",
   },
   {
     key: 'Report-To',

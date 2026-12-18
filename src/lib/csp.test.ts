@@ -78,6 +78,33 @@ describe('Content-Security-Policy', () => {
     // …pero el navegador ya no lo llama para enviar métricas: `/api/rum` es 'self'.
     expect(directive(policy, 'connect-src')).not.toContain('scaudit.vercel.app')
   })
+
+  it('pins base-uri and form-action to self', () => {
+    // base-uri evita <base href> malicioso; form-action limita a dónde pueden
+    // posteear los formularios de la página (mitiga robo de datos a un host
+    // del atacante vía form hijacking).
+    expect(directive(cspValue(), 'base-uri')).toBe("base-uri 'self'")
+    expect(directive(cspValue(), 'form-action')).toBe("form-action 'self'")
+  })
+})
+
+describe('security response headers', () => {
+  it('sets Cross-Origin-Opener-Policy to same-origin', () => {
+    expect(configSource).toMatch(/key:\s*'Cross-Origin-Opener-Policy'[\s\S]*?value:\s*'same-origin'/)
+  })
+
+  it('disables DNS prefetching', () => {
+    expect(configSource).toMatch(/key:\s*'X-DNS-Prefetch-Control'[\s\S]*?value:\s*'off'/)
+  })
+
+  it('does NOT add Cross-Origin-Embedder-Policy: require-corp (would break PostHog/RUM)', () => {
+    // COEP require-corp exigiría CORP/COOP en las respuestas cross-origin de
+    // PostHog y del RUM de SCAudit, que no lo envían: la página quedaría
+    // sin analytics ni telemetría. Cualquier reintroducción debe ser una
+    // decisión revisada (ver el spike de CSP-nonce). Se comprueba la
+    // DEFINICIÓN del header (no una mención en un comentario).
+    expect(configSource).not.toMatch(/key:\s*'Cross-Origin-Embedder-Policy'/)
+  })
 })
 
 describe('recursos estáticos del mapa', () => {
