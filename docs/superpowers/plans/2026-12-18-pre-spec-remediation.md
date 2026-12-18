@@ -21,12 +21,14 @@
 | 0 · Consolidation | T1–T5 | Done, **Step 6 push blocked** (read-only GitHub token) | `5055590`…`e5692a2` |
 | 1 · Security P1 | T6–T8 | **Done + verified** | `b66717c`, `1b1bb6b`, `671ad41` |
 | 2 · Truthful docs & quality | T9–T11 | **Done + verified** | `e523232` (T10), `15fbacd` (T9), `feeb175` (T11) |
-| 3 · Spec prep | T12–T14 | **Not started** | — |
+| 3 · Spec prep | T12–T14 | **Done + verified** | `7b3da83` (T13), `2918c70` (T14), `e7e73a8` (T12) |
 | 4 · Owner inputs | T15 | Blocked by user (NAP/GBP/LinkedIn) | — |
 
 Measured this session (this checkout, not CI): `tsc --noEmit` → 0 errors; `eslint src` → 0 warnings; `vitest run` → **95 files / 869 tests passed**; production build OK; `e2e/accessibility.spec.ts` → **8 passed, 0 axe advisories** (heading-order 2→0, image-redundant-alt 61→0, login region/skip-link→0). `server/src` still has 5 ESLint warnings (frozen, debt #13 — untouched per D1). The `configLoader` ESM warning is gone (`vitest.config.ts` → `.mts` + `import.meta.dirname`).
 
-**Pending before the spec:** push the 6 unpushed commits to `main` (needs write access + `gh` auth to watch CI/deploy), then Phase 3 (T12 Lighthouse baseline, T13 headers + CSP-nonce spike, T14 aesthetic inventory).
+Phase 3 measured this session: Lighthouse (local `next start` via `@lhci/cli collect`, Chromium `--headless=new`) → **/ perf 0.38, /recursos 0.57, /estadisticas 0.64; a11y/bp/seo 1.00**. Perf budget kept at **0.35** = worst-case (home 0.38) − 0.03; NOT raised to 0.85 because the home page does not reach it (that gap is the spec's performance phase). Local scores may run pessimistic vs CI's calibrated hardware — CI is authoritative. New headers (`base-uri`, `form-action`, COOP `same-origin`, `X-DNS-Prefetch-Control off`) added and pinned in `src/lib/csp.test.ts`; COEP `require-corp` deliberately excluded (would break PostHog/RUM). CSP-nonce spike + aesthetic inventory written under `docs/superpowers/specs/`.
+
+**Pending before the spec:** push the 10 unpushed commits to `main` (needs write access + `gh` auth to watch CI/deploy). After CI: confirm the `lighthouse` job's perf score for `/` (the authoritative number) and only then consider raising the floor. Then Phase 4 (T15) owner inputs.
 
 ---
 
