@@ -175,7 +175,7 @@ const SCAudit = () => {
                 aria-hidden="true"
               />
               {/* Status bar */}
-              <div className="absolute top-3 left-3 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-sm rounded-md px-2.5 py-1.5 border border-[var(--surface-border)]">
+              <div className="absolute top-3 left-3 z-20 flex items-center gap-2 bg-[var(--surface-overlay)] backdrop-blur-sm rounded-md px-2.5 py-1.5 border border-[var(--surface-border)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-[0.6rem] font-mono font-bold text-[var(--ok)] uppercase tracking-widest">
                   {t('scaudit.status.live')}
@@ -239,7 +239,7 @@ const SCAudit = () => {
             <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--surface-border)] bg-[var(--surface-fill)]">
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-                <span className="text-[0.6rem] font-mono font-bold text-blue-400 uppercase tracking-[2px]">
+                <span className="text-[0.6rem] font-mono font-bold text-[var(--blue)] uppercase tracking-[2px]">
                   {t('scaudit.metrics.title')}
                 </span>
               </div>
@@ -268,7 +268,7 @@ const SCAudit = () => {
             {/* Left copy */}
             <div className="max-w-lg">
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-[0.58rem] font-extrabold uppercase tracking-[3px] text-blue-400">
+                <span className="text-[0.58rem] font-extrabold uppercase tracking-[3px] text-[var(--blue)]">
                   {t('scaudit.cta.badge')}
                 </span>
               </div>
@@ -344,7 +344,7 @@ const SCAudit = () => {
           {/* Left: architecture flow panel */}
           <FadeIn direction="left" delay={0.1}>
             <div className="relative rounded-2xl overflow-hidden border border-[var(--surface-border)] shadow-[0_30px_80px_rgba(0,0,0,0.6)] p-6 sm:p-8 bg-[var(--surface-fill)]">
-              <div className="absolute top-3 left-3 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-sm rounded-md px-2.5 py-1.5 border border-[var(--surface-border)]">
+              <div className="absolute top-3 left-3 z-20 flex items-center gap-2 bg-[var(--surface-overlay)] backdrop-blur-sm rounded-md px-2.5 py-1.5 border border-[var(--surface-border)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-[0.6rem] font-mono font-bold text-[var(--ok)] uppercase tracking-widest">
                   {t('sentinel.status.live')}
@@ -352,7 +352,7 @@ const SCAudit = () => {
               </div>
 
               <div className="pt-10">
-                <div className="text-[0.6rem] font-mono font-bold text-blue-400 uppercase tracking-[2px] mb-6">
+                <div className="text-[0.6rem] font-mono font-bold text-[var(--blue)] uppercase tracking-[2px] mb-6">
                   {t('sentinel.flow.title')}
                 </div>
 
@@ -454,7 +454,7 @@ const SCAudit = () => {
             <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--surface-border)] bg-[var(--surface-fill)]">
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-                <span className="text-[0.6rem] font-mono font-bold text-blue-400 uppercase tracking-[2px]">
+                <span className="text-[0.6rem] font-mono font-bold text-[var(--blue)] uppercase tracking-[2px]">
                   {t('sentinel.metrics.title')}
                 </span>
               </div>
@@ -481,7 +481,7 @@ const SCAudit = () => {
           >
             <div className="max-w-lg">
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-[0.58rem] font-extrabold uppercase tracking-[3px] text-emerald-400">
+                <span className="text-[0.58rem] font-extrabold uppercase tracking-[3px] text-[var(--ok)]">
                   {t('sentinel.cta.badge')}
                 </span>
               </div>
