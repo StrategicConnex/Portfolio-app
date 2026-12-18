@@ -8,9 +8,9 @@ import { countryNameFromIso } from '@/data/countryCoords'
  * tocar la red. `cachedData` degrada a llamada directa fuera del contexto
  * de Next, así que el builder corre completo en cada `callGet`.
  */
-async function callGet(): Promise<Response> {
+async function callGet(headers: Record<string, string> = {}): Promise<Response> {
   const { GET } = await import('./route')
-  return GET()
+  return GET(new Request('http://localhost/api/siem-feed', { headers }))
 }
 
 const json = (body: unknown, status = 200) =>
@@ -41,9 +41,13 @@ const topPorts = (rows: Record<string, unknown>) =>
 const topIps = (items: Array<{ source: string; reports: number; targets?: number }>) =>
   on((url) => url.includes('/topips/records/'), () => json(items))
 
-beforeEach(() => {
+beforeEach(async () => {
   handlers = []
   vi.resetModules()
+  vi.stubEnv('UPSTASH_REDIS_REST_URL', '')
+  vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', '')
+  const { resetRateLimit } = await import('@/lib/rate-limit')
+  resetRateLimit()
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
@@ -57,6 +61,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 describe('GET /api/siem-feed', () => {
@@ -191,5 +196,23 @@ describe('GET /api/siem-feed', () => {
     const body = await (await callGet()).json()
 
     expect(body.cacheTtlSeconds).toEqual({ feodo: 60, dshield: 300, payload: 30 })
+  })
+
+  it('rate-limits at 60 requests per minute per client', async () => {
+    feodo([])
+    topPorts({})
+    topIps([])
+    for (let i = 0; i < 60; i++) {
+      const res = await callGet()
+      expect(res.status, `iter ${i}`).toBe(200)
+    }
+    const blocked = await callGet()
+    expect(blocked.status).toBe(429)
+    expect(blocked.headers.get('Retry-After')).toBeTruthy()
+    expect(blocked.headers.get('Cache-Control')).toBe('no-store')
+
+    // Otro cliente (último salto de x-forwarded-for) tiene su propia ventana.
+    const other = await callGet({ 'x-forwarded-for': '203.0.113.5, 198.51.100.9' })
+    expect(other.status).toBe(200)
   })
 })

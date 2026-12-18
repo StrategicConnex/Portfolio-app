@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getSiemFeedData } from '@/lib/siem-feed'
+import { checkRateLimit, getClientId } from '@/lib/rate-limit'
 
 /**
  * Feed SIEM agregado en tiempo real (Abuse.ch Feodo Tracker + DShield/SANS ISC).
@@ -18,6 +19,9 @@ import { getSiemFeedData } from '@/lib/siem-feed'
 /** Presupuesto total de la ruta: si los feeds no responden a tiempo se degrada rápido. */
 const TOTAL_BUDGET_MS = 10_000
 
+/** Solicitudes por minuto y cliente (el dashboard sondea cada 10 s). */
+const RATE_LIMIT_PER_MIN = 60
+
 function degraded() {
   return NextResponse.json({
     logs: [],
@@ -34,7 +38,21 @@ function degraded() {
   })
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const limit = await checkRateLimit(getClientId(request), RATE_LIMIT_PER_MIN)
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests' },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(Math.ceil(limit.resetIn / 1000)),
+          'Cache-Control': 'no-store',
+        },
+      },
+    )
+  }
+
   let budgetTimer: ReturnType<typeof setTimeout> | undefined
   const budget = new Promise<never>((_, reject) => {
     budgetTimer = setTimeout(
