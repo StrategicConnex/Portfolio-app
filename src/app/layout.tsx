@@ -92,6 +92,9 @@ const jsonLd = {
       serviceType: 'Ciberseguridad para Oil & Gas en Vaca Muerta',
       description: 'Servicios de consultoría en ciberseguridad industrial, arquitectura de redes IT/OT y gestión de infraestructura crítica para el sector Oil & Gas en Vaca Muerta.',
       url: SITE.url,
+      // Perfiles verificados del dueño (LinkedIn confirmado 2026-12-18). GBP /
+      // Bing Places se sumarán aquí cuando el dueño los cree (Fase 4 / T15).
+      sameAs: [SITE.social.linkedin, SITE.social.github, SITE.social.twitter],
       areaServed: ['Neuquén', 'Argentina', 'Vaca Muerta'],
       // Servicio de área (service-area business): sin dirección postal calle
       // ni coordenadas geo, porque no hay un local público declarado y las
