@@ -11,6 +11,14 @@ import {
   detectThemeServer,
   isThemePreference,
 } from '@/lib/theme'
+import {
+  PANEL_COOKIE,
+  isPanelAuthConfigured,
+  matchesPanelToken,
+  verifyPanelCookie,
+} from '@/features/stats/panel-auth'
+
+const PANEL_PATH = '/estadisticas-privadas'
 
 /**
  * Proxy (Next 16 — formerly middleware): guarantees the language cookie exists
@@ -27,6 +35,33 @@ import {
  * API routes are excluded: their responses do not carry the language cookie.
  */
 export function proxy(request: NextRequest) {
+  // Private stats panel gate. Returning a real 404 before the streaming
+  // boundary (root loading.tsx) keeps unauthenticated requests from flushing
+  // a 200; the page-level notFound() stays as defense in depth.
+  const pathname = request.nextUrl.pathname
+  if (
+    (pathname === PANEL_PATH || pathname === `${PANEL_PATH}/`) &&
+    isPanelAuthConfigured()
+  ) {
+    const cookie = request.cookies.get(PANEL_COOKIE)?.value
+    if (!verifyPanelCookie(cookie)) {
+      const k = request.nextUrl.searchParams.get('k')
+      if (matchesPanelToken(k)) {
+        // Legacy `?k=` links exchange the token for a signed session cookie
+        // before the panel renders; redirecting here keeps the status a real
+        // 307 (the page-level redirect would flush a streamed 200).
+        const session = request.nextUrl.clone()
+        session.pathname = `${PANEL_PATH}/sesion`
+        session.search = `?k=${encodeURIComponent(String(k))}`
+        return NextResponse.redirect(session)
+      }
+      const missing = request.nextUrl.clone()
+      missing.pathname = '/__panel-no-existe'
+      missing.search = ''
+      return NextResponse.rewrite(missing)
+    }
+  }
+
   const existing = request.cookies.get(LANGUAGE_COOKIE)?.value
   const langParam = request.nextUrl.searchParams.get('lang')
   const requestedLang = isLanguage(langParam) ? langParam : null
