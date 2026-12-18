@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, cleanup } from '@testing-library/react'
 import SCAudit from './SCAudit'
 
 vi.mock('framer-motion', async () => {
@@ -18,7 +18,7 @@ vi.mock('next/image', async () => {
 
 const mockT = vi.fn((key: string) => {
   const m: Record<string, string> = {
-    'scaudit.label': 'SCAudit Pro',
+    'scaudit.label': 'Productos SaaS',
     'scaudit.title': 'Monitor',
     'scaudit.highlight': 'Inteligente',
     'scaudit.description': 'Descripción de SCAudit',
@@ -47,6 +47,51 @@ const mockT = vi.fn((key: string) => {
     'scaudit.cta.desc': 'Monitoreá tu sitio',
     'scaudit.cta.primary': 'Ir a SCAudit',
     'scaudit.cta.secondary': 'Más info',
+    'sentinel.label': 'Proyecto Personal',
+    'sentinel.title': 'SC-Sentinel',
+    'sentinel.highlight': 'Strategic Connex',
+    'sentinel.description': 'Descripción de SC-Sentinel',
+    'sentinel.status.live': 'SENTINEL LIVE',
+    'sentinel.flow.title': 'ARQUITECTURA',
+    'sentinel.flow.local.title': 'Agente local',
+    'sentinel.flow.local.desc': 'Rust + PCAP',
+    'sentinel.flow.cloud.title': 'Nube',
+    'sentinel.flow.cloud.desc': 'Solo agregados',
+    'sentinel.flow.note': 'Sin paquetes crudos',
+    'sentinel.feat.motor.name': 'Motor',
+    'sentinel.feat.motor.desc': '9 reglas',
+    'sentinel.feat.privacy.name': 'Privacidad',
+    'sentinel.feat.privacy.desc': 'Zero-Raw-Packet',
+    'sentinel.feat.anon.name': 'Anonimización',
+    'sentinel.feat.anon.desc': 'HMAC-SHA-256',
+    'sentinel.feat.ai.name': 'Copiloto',
+    'sentinel.feat.ai.desc': 'Fallback IA',
+    'sentinel.feat.flows.name': 'Flujos',
+    'sentinel.feat.flows.desc': 'NetFlow/IPFIX',
+    'sentinel.feat.ot.name': 'OT',
+    'sentinel.feat.ot.desc': 'Modbus, DNP3, IEC-104, S7',
+    'sentinel.feat.agent.name': 'Agente',
+    'sentinel.feat.agent.desc': 'Windows y Linux',
+    'sentinel.feat.dashboard.name': 'Dashboard',
+    'sentinel.feat.dashboard.desc': '10 vistas',
+    'sentinel.benefits.title': 'BENEFICIOS',
+    'sentinel.benefits.1': 'Beneficio 1',
+    'sentinel.benefits.2': 'Beneficio 2',
+    'sentinel.benefits.3': 'Beneficio 3',
+    'sentinel.benefits.4': 'Beneficio 4',
+    'sentinel.benefits.5': 'Beneficio 5',
+    'sentinel.benefits.6': 'Beneficio 6',
+    'sentinel.benefits.7': 'Beneficio 7',
+    'sentinel.benefits.8': 'Beneficio 8',
+    'sentinel.benefits.9': 'Beneficio 9',
+    'sentinel.benefits.10': 'Beneficio 10',
+    'sentinel.metrics.title': 'MÉTRICAS SENTINEL',
+    'sentinel.metrics.source': 'sc-sentinel.vercel.app',
+    'sentinel.cta.badge': 'DEMO PÚBLICA',
+    'sentinel.cta.title': 'Probá SC-Sentinel',
+    'sentinel.cta.desc': 'Demo en vivo',
+    'sentinel.cta.primary': 'Abrir demo',
+    'sentinel.cta.secondary': 'Ver SC-Sentinel',
   }
   return m[key] || key
 })
@@ -72,17 +117,20 @@ describe('SCAudit', () => {
     vi.clearAllMocks()
   })
 
+  afterEach(() => {
+    cleanup()
+  })
+
   it('should render the section with correct id and aria-label', () => {
     render(<SCAudit />)
     const section = document.querySelector('section#scaudit')
     expect(section).toBeDefined()
-    expect(section?.getAttribute('aria-label')).toBe('SCAudit Pro')
+    expect(section?.getAttribute('aria-label')).toBe('Productos SaaS')
   })
 
   it('should render the section header', () => {
     render(<SCAudit />)
-    expect(screen.getByTestId('section-header')).toBeDefined()
-    // Use getAllByText for 'Monitor' as it appears in header and feature descriptions
+    expect(screen.getAllByTestId('section-header').length).toBeGreaterThanOrEqual(2)
     const monitorTexts = screen.getAllByText(/Monitor/)
     expect(monitorTexts.length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText(/Inteligente/)).toBeDefined()
@@ -149,6 +197,7 @@ describe('SCAudit', () => {
     expect(screen.getByText('46')).toBeDefined()
     expect(screen.getByText('API REST')).toBeDefined()
     expect(screen.getByText('10')).toBeDefined()
+    expect(screen.getByText('Endpoints · OpenAPI 1.1.0')).toBeDefined()
     expect(screen.getByText('Rate limit')).toBeDefined()
     expect(screen.getByText('60/m')).toBeDefined()
     expect(screen.getByText('Estado')).toBeDefined()
@@ -189,5 +238,76 @@ describe('SCAudit', () => {
     render(<SCAudit />)
     const decorativeElements = document.querySelectorAll('[aria-hidden="true"]')
     expect(decorativeElements.length).toBeGreaterThanOrEqual(3)
+  })
+
+  /* ─── SC-Sentinel (proyecto personal) ─── */
+
+  it('should render the SC-Sentinel header, description and badges', () => {
+    render(<SCAudit />)
+    expect(screen.getAllByText(/Proyecto Personal/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText(/SC-Sentinel/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText(/Strategic Connex/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByText('Descripción de SC-Sentinel')).toBeDefined()
+    expect(screen.getByText('RUST')).toBeDefined()
+    expect(screen.getByText('IT + OT')).toBeDefined()
+    expect(screen.getByText('ZERO-RAW-PACKET')).toBeDefined()
+  })
+
+  it('should render the SC-Sentinel architecture flow and status', () => {
+    render(<SCAudit />)
+    expect(screen.getByText('SENTINEL LIVE')).toBeDefined()
+    expect(screen.getByText('ARQUITECTURA')).toBeDefined()
+    expect(screen.getByText('Agente local')).toBeDefined()
+    expect(screen.getByText('Nube')).toBeDefined()
+    expect(screen.getByText('Sin paquetes crudos')).toBeDefined()
+  })
+
+  it('should render all 8 SC-Sentinel feature cards', () => {
+    render(<SCAudit />)
+    expect(screen.getByText('Motor')).toBeDefined()
+    expect(screen.getByText('9 reglas')).toBeDefined()
+    expect(screen.getByText('Privacidad')).toBeDefined()
+    expect(screen.getByText('Zero-Raw-Packet')).toBeDefined()
+    expect(screen.getByText('Anonimización')).toBeDefined()
+    expect(screen.getByText('HMAC-SHA-256')).toBeDefined()
+    expect(screen.getByText('Copiloto')).toBeDefined()
+    expect(screen.getByText('Fallback IA')).toBeDefined()
+    expect(screen.getByText('Flujos')).toBeDefined()
+    expect(screen.getByText('NetFlow/IPFIX')).toBeDefined()
+    expect(screen.getByText('OT')).toBeDefined()
+    expect(screen.getByText('Modbus, DNP3, IEC-104, S7')).toBeDefined()
+    expect(screen.getByText('Agente')).toBeDefined()
+    expect(screen.getByText('Windows y Linux')).toBeDefined()
+    expect(screen.getByText('Dashboard')).toBeDefined()
+    expect(screen.getByText('10 vistas')).toBeDefined()
+  })
+
+  it('should render all 10 SC-Sentinel benefits', () => {
+    render(<SCAudit />)
+    expect(screen.getByText('BENEFICIOS')).toBeDefined()
+    for (let i = 1; i <= 10; i++) {
+      expect(screen.getByText(`Beneficio ${i}`)).toBeDefined()
+    }
+  })
+
+  it('should render the SC-Sentinel metrics', () => {
+    render(<SCAudit />)
+    expect(screen.getByText('MÉTRICAS SENTINEL')).toBeDefined()
+    expect(screen.getByText('9')).toBeDefined()
+    expect(screen.getByText('30s')).toBeDefined()
+    expect(screen.getByText('12')).toBeDefined()
+    expect(screen.getByText('v0.1.17')).toBeDefined()
+  })
+
+  it('should render SC-Sentinel CTA links to the demo and the site', () => {
+    render(<SCAudit />)
+    const demoLink = screen.getByText('Abrir demo')
+    expect(demoLink.getAttribute('href')).toBe('https://sc-sentinel.vercel.app/demo')
+    expect(demoLink.getAttribute('target')).toBe('_blank')
+    expect(demoLink.getAttribute('rel')).toContain('noopener')
+
+    const siteLink = screen.getByText('Ver SC-Sentinel')
+    expect(siteLink.getAttribute('href')).toBe('https://sc-sentinel.vercel.app')
+    expect(siteLink.getAttribute('target')).toBe('_blank')
   })
 })

@@ -23,7 +23,9 @@ interface Feature {
   icon: string
   color: string
   accent: string
-}const FEATURES: Feature[] = [
+}
+
+const FEATURES: Feature[] = [
   { key: 'discovery', icon: '⟳',  color: 'text-[var(--info)]',   accent: 'border-cyan-500/20 bg-cyan-500/5 hover:border-cyan-500/40' },
   { key: 'mitre',     icon: '◎',  color: 'text-[var(--teal)]',   accent: 'border-teal-500/20 bg-teal-500/5 hover:border-teal-500/40' },
   { key: 'api',       icon: '⊞',  color: 'text-[var(--indigo)]', accent: 'border-indigo-500/20 bg-indigo-500/5 hover:border-indigo-500/40' },
@@ -43,14 +45,14 @@ interface Metric {
 }
 
 /**
- * Cifras verificadas contra el producto en vivo (scaudit.vercel.app, 2026-10-21).
+ * Cifras verificadas contra el producto en vivo (scaudit.vercel.app, 2026-11-01).
  * Si cambian allá, este bloque y su test tienen que cambiar acá.
  */
 const METRICS: Metric[] = [
   { label: 'MITRE',        value: '23',   sub: 'Técnicas ATT&CK v15',      status: 'good' },
   { label: 'Tácticas',     value: '7/14', sub: 'Cobertura Enterprise',      status: 'info' },
   { label: 'Herramientas', value: '46',   sub: 'Escaneo mapeado a MITRE',   status: 'good' },
-  { label: 'API REST',     value: '10',   sub: 'Endpoints · v1.0.0',        status: 'info' },
+  { label: 'API REST',     value: '10',   sub: 'Endpoints · OpenAPI 1.1.0', status: 'info' },
   { label: 'Rate limit',   value: '60/m', sub: 'Por API key · ventana 60s', status: 'good' },
   { label: 'Estado',       value: 'Beta', sub: 'Roadmap público abierto',   status: 'warn' },
 ]
@@ -59,6 +61,46 @@ const statusColor = (s: Metric['status']) =>
   s === 'good' ? 'text-[var(--ok)] border-emerald-500/20 bg-emerald-500/5'
   : s === 'warn' ? 'text-[var(--warn)] border-amber-500/20 bg-amber-500/5'
   : 'text-[var(--info)] border-cyan-500/20 bg-cyan-500/5'
+
+/* ─── SC-Sentinel data ─── */
+type SentinelFeatureKey =
+  | 'motor'
+  | 'privacy'
+  | 'anon'
+  | 'ai'
+  | 'flows'
+  | 'ot'
+  | 'agent'
+  | 'dashboard'
+
+interface SentinelFeature {
+  key: SentinelFeatureKey
+  icon: string
+  color: string
+  accent: string
+}
+
+const SENTINEL_FEATURES: SentinelFeature[] = [
+  { key: 'motor',     icon: '⚙',  color: 'text-[var(--info)]',   accent: 'border-cyan-500/20 bg-cyan-500/5 hover:border-cyan-500/40' },
+  { key: 'privacy',   icon: '⬡',  color: 'text-[var(--ok)]',     accent: 'border-emerald-500/20 bg-emerald-500/5 hover:border-emerald-500/40' },
+  { key: 'anon',      icon: '◈',  color: 'text-[var(--violet)]', accent: 'border-violet-500/20 bg-violet-500/5 hover:border-violet-500/40' },
+  { key: 'ai',        icon: '✦',  color: 'text-[var(--rose)]',   accent: 'border-rose-500/20 bg-rose-500/5 hover:border-rose-500/40' },
+  { key: 'flows',     icon: '⇄',  color: 'text-[var(--teal)]',   accent: 'border-teal-500/20 bg-teal-500/5 hover:border-teal-500/40' },
+  { key: 'ot',        icon: '◎',  color: 'text-[var(--warn)]',   accent: 'border-amber-500/20 bg-amber-500/5 hover:border-amber-500/40' },
+  { key: 'agent',     icon: '⊞',  color: 'text-[var(--indigo)]', accent: 'border-indigo-500/20 bg-indigo-500/5 hover:border-indigo-500/40' },
+  { key: 'dashboard', icon: '◉',  color: 'text-[var(--blue)]',   accent: 'border-blue-500/20 bg-blue-500/5 hover:border-blue-500/40' },
+]
+
+const SENTINEL_METRICS: Metric[] = [
+  { label: 'Reglas',      value: '9',     sub: 'Deterministas y explicables', status: 'good' },
+  { label: 'Ventana',     value: '30s',   sub: 'Agregación continua',         status: 'info' },
+  { label: 'Protocolos',  value: '4',     sub: 'OT pasivos · Modbus, DNP3, IEC-104, S7', status: 'good' },
+  { label: 'Crates Rust', value: '12',    sub: 'Agente local modular',        status: 'info' },
+  { label: 'Modos',       value: '2',     sub: 'PCAP + NetFlow/IPFIX',        status: 'good' },
+  { label: 'Versión',     value: 'v0.1.17', sub: 'Windows · Linux',           status: 'info' },
+]
+
+const SENTINEL_BENEFITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
 
 /* ─── Component ─── */
 const SCAudit = () => {
@@ -84,6 +126,10 @@ const SCAudit = () => {
       />
 
       <div className="container px-4 mx-auto max-w-7xl">
+
+        {/* ════════════════════════════════════════════════════════════
+            Producto 1 · StrategicAudit Pro (SaaS)
+           ════════════════════════════════════════════════════════════ */}
 
         {/* ── Section header ── */}
         <FadeIn>
@@ -253,6 +299,218 @@ const SCAudit = () => {
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold tracking-tight text-[var(--text-secondary)] border border-[var(--border-interactive)] hover:border-[var(--surface-border-strong)] hover:text-[var(--text-primary)] transition-all duration-200 bg-[var(--surface-fill)] hover:bg-[var(--surface-fill-strong)]"
               >
                 {t('scaudit.cta.secondary')}
+              </a>
+            </div>
+          </div>
+        </FadeIn>
+
+        {/* ════════════════════════════════════════════════════════════
+            Producto 2 · SC-Sentinel (proyecto personal)
+           ════════════════════════════════════════════════════════════ */}
+
+        <div className="my-20 h-[1px] bg-gradient-to-r from-transparent via-[#1E90FF30] to-transparent" />
+
+        <FadeIn>
+          <SectionHeader
+            label={t('sentinel.label')}
+            title={t('sentinel.title')}
+            highlight={t('sentinel.highlight')}
+            center={false}
+          />
+        </FadeIn>
+
+        {/* ── Description + Badge row ── */}
+        <FadeIn delay={0.1}>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-14 -mt-4">
+            <p className="text-[var(--text-muted)] text-[0.9rem] leading-relaxed max-w-2xl">
+              {t('sentinel.description')}
+            </p>
+            <div className="flex flex-wrap gap-2 sm:ml-auto flex-shrink-0">
+              {['RUST', 'IT + OT', 'ZERO-RAW-PACKET'].map(badge => (
+                <span
+                  key={badge}
+                  className="text-[0.6rem] font-bold uppercase tracking-widest px-2.5 py-1 rounded border border-[var(--surface-border)] bg-[var(--surface-fill)] text-[var(--text-muted)]"
+                >
+                  {badge}
+                </span>
+              ))}
+            </div>
+          </div>
+        </FadeIn>
+
+        {/* ── Main grid: architecture flow left + features right ── */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-10 xl:gap-16 items-start mb-12">
+
+          {/* Left: architecture flow panel */}
+          <FadeIn direction="left" delay={0.1}>
+            <div className="relative rounded-2xl overflow-hidden border border-[var(--surface-border)] shadow-[0_30px_80px_rgba(0,0,0,0.6)] p-6 sm:p-8 bg-[var(--surface-fill)]">
+              <div className="absolute top-3 left-3 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-sm rounded-md px-2.5 py-1.5 border border-[var(--surface-border)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[0.6rem] font-mono font-bold text-[var(--ok)] uppercase tracking-widest">
+                  {t('sentinel.status.live')}
+                </span>
+              </div>
+
+              <div className="pt-10">
+                <div className="text-[0.6rem] font-mono font-bold text-blue-400 uppercase tracking-[2px] mb-6">
+                  {t('sentinel.flow.title')}
+                </div>
+
+                <div className="flex flex-col gap-4">
+                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
+                    <div className="text-[0.72rem] font-bold text-[var(--ok)] mb-1">
+                      {t('sentinel.flow.local.title')}
+                    </div>
+                    <p className="text-[0.68rem] text-[var(--text-muted)] leading-relaxed">
+                      {t('sentinel.flow.local.desc')}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-2 text-[var(--text-subtle)]" aria-hidden="true">
+                    <span className="h-[1px] flex-1 bg-[var(--surface-border)]" />
+                    <span className="text-[0.6rem] font-mono uppercase tracking-widest">solo agregados + HMAC</span>
+                    <span className="h-[1px] flex-1 bg-[var(--surface-border)]" />
+                  </div>
+
+                  <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
+                    <div className="text-[0.72rem] font-bold text-[var(--info)] mb-1">
+                      {t('sentinel.flow.cloud.title')}
+                    </div>
+                    <p className="text-[0.68rem] text-[var(--text-muted)] leading-relaxed">
+                      {t('sentinel.flow.cloud.desc')}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-6 text-[0.65rem] text-[var(--text-subtle)] leading-relaxed border-l-2 border-emerald-500/40 pl-3">
+                  {t('sentinel.flow.note')}
+                </p>
+              </div>
+            </div>
+          </FadeIn>
+
+          {/* Right: feature cards grid */}
+          <FadeIn direction="right" delay={0.2}>
+            <div className="grid grid-cols-2 gap-3">
+              {SENTINEL_FEATURES.map((f, i) => (
+                <motion.div
+                  key={f.key}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.45, delay: 0.05 * i }}
+                  className={`glass rounded-xl p-4 border transition-all duration-300 cursor-default group ${f.accent}`}
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={`text-xl leading-none mt-0.5 flex-shrink-0 ${f.color}`}
+                      aria-hidden="true"
+                    >
+                      {f.icon}
+                    </span>
+                    <div className="min-w-0">
+                      <div className={`text-[0.72rem] font-bold mb-0.5 transition-colors ${f.color}`}>
+                        {t(`sentinel.feat.${f.key}.name`)}
+                      </div>
+                      <div className="text-[0.65rem] text-[var(--text-subtle)] leading-relaxed line-clamp-2 group-hover:text-[var(--text-muted)] transition-colors">
+                        {t(`sentinel.feat.${f.key}.desc`)}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </FadeIn>
+        </div>
+
+        {/* ── Benefits panel ── */}
+        <FadeIn delay={0.25}>
+          <div className="glass rounded-2xl border border-[var(--surface-border)] overflow-hidden mb-10">
+            <div className="flex items-center gap-2 px-6 py-3 border-b border-[var(--surface-border)] bg-[var(--surface-fill)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[0.6rem] font-mono font-bold text-[var(--ok)] uppercase tracking-[2px]">
+                {t('sentinel.benefits.title')}
+              </span>
+            </div>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 p-6 list-none">
+              {SENTINEL_BENEFITS.map((n) => (
+                <li key={n} className="flex items-start gap-3 text-[0.78rem] text-[var(--text-muted)] leading-relaxed">
+                  <span
+                    className="mt-0.5 flex-shrink-0 w-4 h-4 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-[0.55rem] font-bold text-[var(--ok)]"
+                    aria-hidden="true"
+                  >
+                    ✓
+                  </span>
+                  {t(`sentinel.benefits.${n}`)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </FadeIn>
+
+        {/* ── Metrics bar ── */}
+        <FadeIn delay={0.3}>
+          <div className="glass scanline-container rounded-2xl border border-[var(--surface-border)] overflow-hidden mb-10">
+            <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--surface-border)] bg-[var(--surface-fill)]">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                <span className="text-[0.6rem] font-mono font-bold text-blue-400 uppercase tracking-[2px]">
+                  {t('sentinel.metrics.title')}
+                </span>
+              </div>
+              <span className="text-[0.58rem] text-[var(--text-faint)] font-mono">{t('sentinel.metrics.source')}</span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-[var(--surface-border)]">
+              {SENTINEL_METRICS.map((m) => (
+                <div key={m.label} className="px-5 py-4 flex flex-col gap-1 hover:bg-[var(--surface-fill)] transition-colors">
+                  <span className="text-[0.58rem] text-[var(--text-subtle)] uppercase tracking-widest font-bold">{m.label}</span>
+                  <span className={`text-xl font-black font-mono ${statusColor(m.status).split(' ')[0]}`}>{m.value}</span>
+                  <span className="text-[0.58rem] text-[var(--text-faint)] leading-tight">{m.sub}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </FadeIn>
+
+        {/* ── CTA block ── */}
+        <FadeIn delay={0.35}>
+          <div
+            className="relative rounded-2xl border border-[var(--surface-border)] overflow-hidden p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
+            style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.06) 0%, rgba(30,144,255,0.04) 100%)' }}
+          >
+            <div className="max-w-lg">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-[0.58rem] font-extrabold uppercase tracking-[3px] text-emerald-400">
+                  {t('sentinel.cta.badge')}
+                </span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] mb-1.5 tracking-tight">
+                {t('sentinel.cta.title')}
+              </h3>
+              <p className="text-[0.82rem] text-[var(--text-muted)] leading-relaxed">
+                {t('sentinel.cta.desc')}
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
+              <a
+                href="https://sc-sentinel.vercel.app/demo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold tracking-tight text-white transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+                style={{ background: `linear-gradient(135deg, var(--ok), color-mix(in srgb, var(--ok) 70%, black))`, boxShadow: `0 0 24px color-mix(in srgb, var(--ok) 30%, transparent)` }}
+              >
+                <span aria-hidden="true">→</span>
+                {t('sentinel.cta.primary')}
+              </a>
+              <a
+                href="https://sc-sentinel.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold tracking-tight text-[var(--text-secondary)] border border-[var(--border-interactive)] hover:border-[var(--surface-border-strong)] hover:text-[var(--text-primary)] transition-all duration-200 bg-[var(--surface-fill)] hover:bg-[var(--surface-fill-strong)]"
+              >
+                {t('sentinel.cta.secondary')}
               </a>
             </div>
           </div>
