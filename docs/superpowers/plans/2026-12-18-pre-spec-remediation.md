@@ -296,7 +296,7 @@
 
   If time allows locally: start `npm run start` with `E2E_PROD_SERVER=1` and run `npx playwright test --reporter=line`, otherwise let CI run it after push.
 
-- [x] **Step 6: Push directly to main (branch protection omitted — D5)**
+- [ ] **Step 6: Push directly to main (branch protection omitted - D5)**
 
   ```powershell
   git push origin main
@@ -304,6 +304,12 @@
   ```
 
   Watch for `validate`, `lighthouse`, `e2e` on this SHA; the `deploy` job runs on push to main.
+
+  > **Blocked 2026-12-18 (local commits ready):** `git push origin main` failed with
+  > HTTP 403 — the authenticated `gh` account (`Juan-Felipe-Palacios`) has only
+  > `pull` permission on `StrategicConnex/Portfolio-app`. Pending: grant write
+  > access or authenticate an account with push rights, then push the 7 local
+  > commits and verify CI/deploy.
 
 **Commit(s):** as above.
 
