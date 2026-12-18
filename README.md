@@ -747,8 +747,8 @@ flowchart TD
 
 ## Producción y Seguridad
 
-- **CSP estricta** en `next.config.ts` (`default-src 'self'`; solo Vercel, SCAudit, PostHog, OpenRouter; `frame-ancestors 'self'`).
-- **Headers**: HSTS (preload), X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy.
+- **CSP estricta** en `next.config.ts` (`default-src 'self'`; solo Vercel, SCAudit, PostHog, OpenRouter; `frame-ancestors 'self'`; `base-uri 'self'`; `form-action 'self'`).
+- **Headers**: HSTS (preload), X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, `Cross-Origin-Opener-Policy: same-origin`, `X-DNS-Prefetch-Control: off`. Deliberadamente **sin** `Cross-Origin-Embedder-Policy: require-corp` (rompería la carga cross-origin de PostHog y del RUM de SCAudit; ver `docs/superpowers/specs/2026-12-18-csp-nonce-spike.md`).
 - **SSRF protection**: `src/features/ask-ai/lib/tools/safe-fetch.ts` valida URLs y bloquea IPs privadas en las tools.
 - **Rate limiting**: seam único (Upstash + fallback in-memory), `getClientId` anti-spoofing (última IP de XFF — ADR-001).
 - **Anti-spoofing de IP**: `getClientId()` lee la **última** entrada de `x-forwarded-for` (la que agrega el edge confiable), nunca la primera (controlable por el cliente).
@@ -756,6 +756,20 @@ flowchart TD
 - **Accesibilidad**: `prefers-reduced-motion`, tests con axe-core, ARIA labels.
 - **Resiliencia**: ErrorBoundary del copilot, model pool con fallback real, 503 cuando todo el pool falla.
 - **`npm audit`**: **producción en cero** — `npm audit --omit=dev --audit-level=moderate` sale con código 0 (quedan 7 avisos **low** en la cadena `streamdown`/`katex`, que no bloquean). En el árbol completo persisten **1 high dev-only** (`braces@3.0.3` vía `shadcn → fast-glob → micromatch`; 3.0.3 es la última versión publicada, sin parche upstream) y **7 low de runtime** (la cadena `katex`, un solo advisory replicado, sin fix en el rango). Overrides, rangos y racional en [ADR-001](docs/adr/ADR-001-production-hardening.md).
+
+### Baseline Lighthouse (medido 2026-12-18, build de producción local)
+
+Corrido con `@lhci/cli collect` sobre `next start` (Chromium emparejado, `--headless=new`). Puntuaciones de categoría:
+
+| Ruta | Perf | A11y | Best-practices | SEO |
+|---|---|---|---|---|
+| `/` | **0.38** | 1.00 | 1.00 | 1.00 |
+| `/recursos` | 0.57 | 1.00 | 1.00 | 1.00 |
+| `/estadisticas` | 0.64 | 1.00 | 1.00 | 1.00 |
+
+- El **cuello de botella es la home (0.38)**: mapa 3D embebido en el panel SIEM, partículas y 88 elementos `motion.*`. Las rutas estáticas rinden mejor.
+- El presupuesto `categories:performance` en `lighthouserc.json` queda en **0.35** = `medido − 0.03` del peor caso (home 0.38). **No se sube** a 0.85 porque la home no llega: eso es trabajo de la fase de performance de la spec, no de esta remediación. El guard `src/lighthouse-budget.test.ts` fija el floor para que no se debilite en silencio.
+- Caveat de medición: el equipo local dispara el aviso de Lighthouse *"slower CPU than expected"* → los scores locales pueden ser **pesimistas** vs el job `lighthouse` de CI (ubuntu). CI es la fuente autoritativa del número que gatea el deploy.
 
 ---
 

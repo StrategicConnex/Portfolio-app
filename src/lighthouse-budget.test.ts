@@ -10,6 +10,14 @@ import { join } from 'node:path'
  * violations). This test makes it impossible to silently weaken those
  * thresholds: any change to the budget shows up as a failed unit test too,
  * so it must be an explicit, reviewed decision.
+ *
+ * Measured baseline (2026-12-18, local production build via LHCI):
+ *   / = 0.38 · /recursos = 0.57 · /estadisticas = 0.64 (a11y/bp/seo = 1.00).
+ * The perf floor of 0.35 = worst-case measured (home 0.38) − 0.03. It is NOT
+ * raised to 0.85 because the home page (embedded 3D map + particles + motion)
+ * does not reach it locally; closing that gap is the spec's performance phase,
+ * not a budget edit. Local scores can run pessimistic vs CI's calibrated
+ * hardware — CI remains the authoritative gate.
  */
 
 const config = JSON.parse(readFileSync(join(process.cwd(), 'lighthouserc.json'), 'utf8')) as {
