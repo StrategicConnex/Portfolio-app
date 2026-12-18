@@ -585,7 +585,7 @@ npm run dev
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest (unit/integration) |
 | `npm run test:watch` | Vitest en watch |
-| `npm run test:e2e` | Playwright e2e (13 specs · 38 tests) |
+| `npm run test:e2e` | Playwright e2e (13 specs · 47 tests) |
 | `npm run extract:recursos` | Regenera `src/data/recursos-text.json` desde los documentos de `public/recursos/` |
 | `npx lhci autorun` | Lighthouse CI: budgets de perf / a11y / best-practices / SEO (ver `lighthouserc.json`) |
 | `cd server && npm test` | Tests del paquete hermano `server/` congelado (API Express experimental; fuera de CI y del deploy) |
@@ -624,7 +624,7 @@ Plantilla en `.env.example`. Las principales:
 ### Unit / Integración (Vitest — jsdom)
 
 ```bash
-npm test            # 95 archivos · 869 tests
+npm test            # 95 archivos · 877 tests
 ```
 
 Cobertura por área (los seams son el test surface):
@@ -659,7 +659,7 @@ npm run test:e2e                    # contra dev server (reusa el puerto 3000)
 npm run build && PORT=3100 E2E_PROD_SERVER=1 npm run test:e2e   # contra build prod
 ```
 
-**13 specs · 38 tests**: `landing`, `nav`, `hero`, `app-shell` (loading/error/not-found), `ask-ai` (panel), `compaction` (plegado del historial en el copilot), `reports` (exportes de informe), `contact` (sección), `contact-api` (contrato de validación de `/api/contact`), `accessibility` (gate axe: falla ante violaciones critical/serious), `theme` (no-flash, persistencia de la cookie y ciclo light/dark/system), `consent` (banner y persistencia granular del consentimiento) y `rum-proxy` (contrato del proxy SCAudit vía `/api/rum`).
+**13 specs · 47 tests**: `landing`, `nav`, `hero`, `app-shell` (loading/error/not-found), `ask-ai` (panel), `compaction` (plegado del historial en el copilot), `reports` (exportes de informe), `contact` (sección), `contact-api` (contrato de validación de `/api/contact`), `accessibility` (gate axe: falla ante violaciones critical/serious), `theme` (no-flash, persistencia de la cookie y ciclo light/dark/system), `consent` (banner y persistencia granular del consentimiento) y `rum-proxy` (contrato del proxy SCAudit vía `/api/rum`).
 
 ### CI/CD (GitHub Actions — `.github/workflows/ci.yml`)
 
