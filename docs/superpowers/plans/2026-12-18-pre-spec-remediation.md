@@ -1,6 +1,6 @@
 # Pre-Spec Remediation (2026-12-18) — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Leave the repository in a trustworthy, clean, safe state before implementing the `2026-12-18` portfolio spec (premium aesthetics → security hardening → local SEO), at **zero cost** and on the **Vercel Hobby** plan.
 
@@ -62,7 +62,7 @@
 
 **Files:** none (git / ops only)
 
-- [ ] **Step 1: Inventory the worktree before deleting it**
+- [x] **Step 1: Inventory the worktree before deleting it**
 
   ```powershell
   git worktree list
@@ -71,7 +71,7 @@
 
   Confirm the only unique items are the untracked deliverables (`Informe-Ejecutivo-Portfolio-App.docx`, `.pdf`). Move them to `C:\Users\Juan\Documents\` (or any folder outside the repo) if they are still wanted. Do **not** commit them.
 
-- [ ] **Step 2: Remove the worktree**
+- [x] **Step 2: Remove the worktree**
 
   ```powershell
   git worktree remove --force "C:\Users\Juan\.local\share\opencode\worktree\32f01e\quiet-otter"
@@ -81,7 +81,7 @@
 
   Expected: only `D:\ProyectosWeb\portfolio-app` remains.
 
-- [ ] **Step 3: Confirm the canonical checkout state**
+- [x] **Step 3: Confirm the canonical checkout state**
 
   ```powershell
   git fetch origin
@@ -91,7 +91,7 @@
 
   Expected: `main` contains `8a20241` (spec) and `666d688` (SCAudit/SC-Sentinel); the working tree still shows the personas + compaction WIP (handled in Task 5).
 
-- [ ] **Step 4: Baseline verification**
+- [x] **Step 4: Baseline verification**
 
   ```powershell
   npm run typecheck
@@ -113,7 +113,7 @@
 - Modify: `package.json`, `package-lock.json` (root)
 - Modify: `server/README.md`, `README.md` (root mentions of `server:*`)
 
-- [ ] **Step 1: Revert the logger level regression**
+- [x] **Step 1: Revert the logger level regression**
 
   In `server/src/middleware/request-logger.ts` export a pure helper and use it in `pinoHttp` (pino-http calls `customLogLevel(req, res, err)`):
 
@@ -139,7 +139,7 @@
 
   Remove the incorrect comment «customLogLevel receives an object with req, res, and optional error».
 
-- [ ] **Step 2: Create `server/src/middleware/request-logger.test.ts`**
+- [x] **Step 2: Create `server/src/middleware/request-logger.test.ts`**
 
   ```ts
   import { describe, it, expect } from 'vitest'
@@ -155,7 +155,7 @@
   })
   ```
 
-- [ ] **Step 3: Remove the spurious root dependencies**
+- [x] **Step 3: Remove the spurious root dependencies**
 
   ```powershell
   node -e "const p=require('./package.json'); const b={...p.dependencies,...p.devDependencies}; console.log(['compression','pino-http','supertest','@types/compression','@types/supertest','@types/pino-http'].filter(d=>b[d]))"
@@ -164,7 +164,7 @@
 
   They stay in `server/package.json` (its own workspace). If `npm uninstall` complains about a package not in the root, pass only the ones present.
 
-- [ ] **Step 4: Mark the server as frozen**
+- [x] **Step 4: Mark the server as frozen**
 
   Prepend to `server/README.md`:
 
@@ -174,7 +174,7 @@
 
   In the root `README.md`: remove the `server:*` script references and note the frozen status in one line where the `server/` folder is mentioned.
 
-- [ ] **Step 5: Verify**
+- [x] **Step 5: Verify**
 
   ```powershell
   npm run typecheck
@@ -193,7 +193,7 @@
 - Delete: `src/lib/observability/sentry.ts`, `src/instrumentation.ts`, `src/app/api/chat/route.ts`, `src/app/api/chat/route.test.ts`
 - Modify: `src/components/observability/ObservabilityProvider.tsx`, `src/components/observability/ObservabilityProvider.test.tsx`, `src/features/ask-ai/lib/telemetry.ts`, `src/features/ask-ai/lib/telemetry.test.ts`, `src/lib/observability/route-errors.ts`, `src/lib/observability/route-errors.test.ts`, `next.config.ts`, `package.json`, `package-lock.json`, `docs/adr/ADR-002-remove-sentry-distributed-contact-rate-limit.md`, `CONTEXT.md`, `README.md`, `.env.example` (if it exists)
 
-- [ ] **Step 1: Remove the SDK and the dead route**
+- [x] **Step 1: Remove the SDK and the dead route**
 
   ```powershell
   npm uninstall @sentry/nextjs
@@ -201,21 +201,21 @@
   Remove-Item -LiteralPath src/app/api/chat -Recurse -Force
   ```
 
-- [ ] **Step 2: Keep structured logs instead of Sentry**
+- [x] **Step 2: Keep structured logs instead of Sentry**
 
   - `src/lib/observability/route-errors.ts`: drop the `./sentry` import; `reportRouteError` emits one JSON line: `console.error(JSON.stringify({ evt: 'route_error', route, message: normalized.message, ...context }))`. Keep the signature and the no-throw contract.
   - `src/features/ask-ai/lib/telemetry.ts`: replace `captureError(err, ctx)` with `console.error(JSON.stringify({ evt: 'ask_ai_error', message, ...ctx }))` (single line, no PII).
   - `src/components/observability/ObservabilityProvider.tsx`: remove `initSentry` and `captureError` imports/calls; the `unhandledrejection` listener can log `console.error` or be removed; PostHog consent logic stays untouched.
   - Update the affected tests/mocks (remove `vi.mock('@/lib/observability/sentry')`; assert the JSON line for `reportRouteError` and telemetry).
 
-- [ ] **Step 3: Remove every Sentry trace from config and docs**
+- [x] **Step 3: Remove every Sentry trace from config and docs**
 
   - `next.config.ts`: remove `https://*.sentry.io` from `connect-src`.
   - `.env*` examples and `README.md`: remove `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN`; remove the `/api/chat` row from the endpoint table and the `/api/chat` box from the diagrams.
   - `CONTEXT.md`: remove Sentry from the observability seams; note «error reporting = structured stdout logs (Vercel); no third-party error SaaS».
   - `docs/adr/ADR-002-remove-sentry-distributed-contact-rate-limit.md`: add a status line `**Status: Applied 2026-12-18** (Sentry removed, /api/chat deleted; contact rate limit already distributed via Upstash)`.
 
-- [ ] **Step 4: Verify zero references**
+- [x] **Step 4: Verify zero references**
 
   ```powershell
   Get-ChildItem -Recurse -File -Include *.ts,*.tsx,*.json,*.mjs,*.js -Path src,scripts | Select-String -Pattern '@sentry/|observability/sentry|SENTRY_DSN'
@@ -238,8 +238,8 @@
 
 **Files:** `docs/ask-juan-ai-copilot.md`, `README.md`, `CONTEXT.md`
 
-- [ ] **Step 1:** Replace «Ask Juan AI» with «Tanos AI» in the three docs (keep historical mentions in ADRs/specs untouched). Keep the UI section label «Ask AI» / «Preguntale a Tanos» as-is; only docs change.
-- [ ] **Step 2:** Confirm no user-visible string contradicts the name:
+- [x] **Step 1:** Replace «Ask Juan AI» with «Tanos AI» in the three docs (keep historical mentions in ADRs/specs untouched). Keep the UI section label «Ask AI» / «Preguntale a Tanos» as-is; only docs change.
+- [x] **Step 2:** Confirm no user-visible string contradicts the name:
 
   ```powershell
   Get-ChildItem -Recurse -File -Include *.ts,*.tsx,*.json -Path src | Select-String -Pattern 'Ask Juan'
@@ -255,13 +255,13 @@
 
 **Files (existing WIP):** see `git status` — personas (`persona.ts`, prompt, route, header, store, panel, telemetry, e2e/reports), compaction (`compaction.ts` + hook, `api/ask-ai/compact/`, `e2e/compaction.spec.ts`, tests), docs (`CONTEXT.md`, `README.md`, `docs/ask-juan-ai-copilot.md`).
 
-- [ ] **Step 1: Protect/handle artifacts**
+- [x] **Step 1: Protect/handle artifacts**
 
   - `screenshot-sentinel.mjs`: move it out of the repo (or add to `.gitignore` if it is a local tooling script you want to keep).
   - `git checkout -- test-results/.last-run.json` and confirm `test-results/` is ignored.
   - Stage nothing from `.serena/`, `.playwright-mcp/`, root reports.
 
-- [ ] **Step 2: Commit personas**
+- [x] **Step 2: Commit personas**
 
   ```powershell
   git add src/features/ask-ai/lib/prompt/persona.ts src/features/ask-ai/lib/prompt/persona.test.ts src/features/ask-ai/lib/prompt/system-prompt.ts src/features/ask-ai/lib/prompt/system-prompt.test.ts src/app/api/ask-ai/route.ts src/app/api/ask-ai/route.test.ts src/features/ask-ai/components/ask-ai/AskAIHeader.tsx src/features/ask-ai/components/ask-ai/AskAIHeader.test.tsx src/features/ask-ai/components/ask-ai/AskAIPanel.tsx src/features/ask-ai/ask-ai-store.ts src/features/ask-ai/ask-ai-store.test.ts e2e/reports.spec.ts
@@ -269,7 +269,7 @@
 
   If a file mixes persona + compaction edits (likely `useAskAIChat.ts`, `telemetry.ts`, `AskAIPanel.tsx`), use `git add -p` to stage only the persona hunks, or split the commit by file if simpler. Commit: `feat(ask-ai): add response personas to the copilot`.
 
-- [ ] **Step 3: Commit compaction**
+- [x] **Step 3: Commit compaction**
 
   ```powershell
   git add src/features/ask-ai/lib/memory/compaction.ts src/features/ask-ai/lib/memory/compaction.test.ts src/features/ask-ai/lib/memory/use-history-compaction.test.ts src/app/api/ask-ai/compact src/features/ask-ai/components/ask-ai/hooks/useAskAIChat.ts src/features/ask-ai/ask-ai-store.ts src/features/ask-ai/ask-ai-store.test.ts e2e/compaction.spec.ts
@@ -277,14 +277,14 @@
 
   Commit: `feat(ask-ai): compact long conversations into a rolling summary`.
 
-- [ ] **Step 4: Commit docs + remaining files after Tasks 2–4**
+- [x] **Step 4: Commit docs + remaining files after Tasks 2–4**
 
   ```powershell
   git add CONTEXT.md README.md docs/ server/package.json server/src server/README.md package.json package-lock.json docs/adr
   git commit -m "docs: document personas, compaction and ADR-002 application"
   ```
 
-- [ ] **Step 5: Final verification before push**
+- [x] **Step 5: Final verification before push**
 
   ```powershell
   npm run lint
@@ -296,7 +296,7 @@
 
   If time allows locally: start `npm run start` with `E2E_PROD_SERVER=1` and run `npx playwright test --reporter=line`, otherwise let CI run it after push.
 
-- [ ] **Step 6: Push directly to main (branch protection omitted — D5)**
+- [x] **Step 6: Push directly to main (branch protection omitted — D5)**
 
   ```powershell
   git push origin main
