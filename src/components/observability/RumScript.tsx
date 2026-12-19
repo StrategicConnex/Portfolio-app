@@ -14,6 +14,8 @@ interface RumScriptProps {
   apiUrl: string
   /** sha384 SRI hash of the deployed script (see CONTEXT.md → Consent seam). */
   integrity: string
+  /** CSP nonce (optional; inherited from the request when nonce flow is on). */
+  nonce?: string
 }
 
 /**
@@ -29,7 +31,7 @@ interface RumScriptProps {
  * endpoint: the server validates/rate-limits the payload and forwards it, so
  * the browser never needs `scaudit.vercel.app` in `connect-src`.
  */
-export function RumScript({ src, projectId, apiUrl, integrity }: RumScriptProps) {
+export function RumScript({ src, projectId, apiUrl, integrity, nonce }: RumScriptProps) {
   const [consent, setConsent] = useState<ConsentState>('unknown')
 
   useEffect(() => {
@@ -45,6 +47,7 @@ export function RumScript({ src, projectId, apiUrl, integrity }: RumScriptProps)
     <Script
       src={src}
       strategy="afterInteractive"
+      nonce={nonce}
       integrity={integrity}
       crossOrigin="anonymous"
       data-project-id={projectId}

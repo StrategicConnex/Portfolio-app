@@ -75,6 +75,7 @@ export default async function RootLayout({
 }) {
   const cookieStore = await cookies()
   const headersStore = await headers()
+  const nonce = headersStore.get('x-nonce') ?? undefined
   const langCookie = cookieStore.get(LANGUAGE_COOKIE)
   const themeCookie = cookieStore.get(THEME_COOKIE)
 
@@ -107,12 +108,13 @@ export default async function RootLayout({
             paint (cookie → prefers-color-scheme → light/dark). The meta is
             rendered without a value and updated by the script — the
             suppressHydrationWarning keeps React from diffing it. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <meta name="color-scheme" suppressHydrationWarning />
         {/* Canonical/hreflang are emitted by `metadata.alternates` (per page),
             so there is intentionally no hand-written <link rel="canonical">. */}
         <script
           type="application/ld+json"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
       </head>
@@ -141,6 +143,7 @@ export default async function RootLayout({
                   projectId={SITE.scaudit.projectId}
                   apiUrl={SITE.scaudit.proxyUrl}
                   integrity={SITE.scaudit.integrity}
+                  nonce={nonce}
                 />
               )}
             </ObservabilityProvider>

@@ -13,6 +13,11 @@ import {
 } from '@/lib/theme'
 import { shouldUseSecureCookies } from '@/lib/cookie-flags'
 import {
+  buildCspPolicy,
+  generateNonce,
+  isCspNonceReportOnlyEnabled,
+} from '@/lib/csp'
+import {
   PANEL_COOKIE,
   isPanelAuthConfigured,
   matchesPanelToken,
@@ -72,6 +77,17 @@ export function proxy(request: NextRequest) {
   // forwarded to THIS render as a request cookie, and also persisted for the
   // browser session (SSR and hydration then agree on the same language).
   const requestHeaders = new Headers(request.headers)
+
+  // CSP nonce (Report-Only, behind a flag). Generates a per-request nonce and
+  // exposes it to the layout via `x-nonce` so theme/JSON-LD scripts can carry
+  // it. When the flag is off this is a no-op and the enforced CSP from
+  // next.config.ts remains the only policy.
+  const nonceEnabled = isCspNonceReportOnlyEnabled()
+  const nonce = nonceEnabled ? generateNonce() : null
+  if (nonce) {
+    requestHeaders.set('x-nonce', nonce)
+  }
+
   if (requestedLang) {
     const cookieParts = (requestHeaders.get('cookie') ?? '')
       .split(';')
@@ -109,6 +125,12 @@ export function proxy(request: NextRequest) {
       sameSite: 'lax',
       secure: shouldUseSecureCookies(),
     })
+  }
+
+  if (nonceEnabled && nonce) {
+    const isDev = process.env.NODE_ENV === 'development'
+    const reportOnlyPolicy = buildCspPolicy({ nonce, isDev, reportOnly: true })
+    response.headers.set('Content-Security-Policy-Report-Only', reportOnlyPolicy)
   }
 
   return response

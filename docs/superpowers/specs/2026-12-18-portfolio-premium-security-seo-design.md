@@ -18,7 +18,7 @@ Esta revisión separa **lo aplicado**, **lo pendiente** y **lo que depende del d
 | Fase | Estado real al 2026-12-18 | Trabajo que queda |
 |---|---|---|
 | 1. Estética premium | Parcial: tokens, tema y accesibilidad base existen; el plan `2026-12-18-premium-aesthetics-phase1.md` sigue sin ejecutar | Motion governance, efectos, tipografía/espaciado, cards, Hero, Experiencia, Certificaciones, Contacto/Footer, imágenes y medición Lighthouse |
-| 2. Security hardening | Aplicado: CSP con `base-uri`/`form-action`, COOP, X-DNS-Prefetch, HSTS, Zod + rate limit en APIs, panel con 404 real, SRI, Sentry retirado, plus F-01..F-10 del reporte (XSS Streamdown, prompt injection, DNS rebinding, CSP unsafe-eval, caps, rate limiter hardening, daily caps, skipModels allowlist, output clamp, tool-error sanitization) | Cookies `Secure` en idioma/tema/consentimiento, rate limit de `threat-intel`, limpieza de `connect-src`, CSP nonce en Report-Only, política/retención del panel, cuota Redis del sondeo SIEM, logging estructurado y observabilidad |
+| 2. Security hardening | Aplicado: CSP con `base-uri`/`form-action`, COOP, X-DNS-Prefetch, HSTS, Zod + rate limit en APIs, panel con 404 real, SRI, Sentry retirado, plus F-01..F-10 del reporte (XSS Streamdown, prompt injection, DNS rebinding, CSP unsafe-eval, caps, rate limiter hardening, daily caps, skipModels allowlist, output clamp, tool-error sanitization) | Cookies `Secure` en idioma/tema/consentimiento, rate limit de `threat-intel`, limpieza de `connect-src`, política/retención del panel, cuota Redis del sondeo SIEM, logging estructurado y observabilidad |
 | 3. SEO local Neuquén | On-site casi completo (2026-12-19): schema service-area sin FAQ/Breadcrumb, NAP fail-closed, helper único de hreflang con `x-default`, sitemap limpio, `robots` con panel privado bloqueado y sección de servicios IT/OT en Neuquén con enlaces internos | Checklist off-site del dueño (GBP, Bing Places, directorios, backlinks, GSC) |
 
 **Regla transversal:** ninguna fase puede introducir datos inventados, servicios pagos, Sentry, COEP ni optimización de imágenes on-demand.
@@ -112,14 +112,14 @@ Cerrar los huecos reales que quedan después de la remediación pre-spec, sin co
 | Rate limit de `/api/threat-intel` | Aplicado: 60/min por cliente con 429, `Retry-After` y `Cache-Control: no-store`; test de agotamiento |
 | `connect-src` sin `openrouter.ai` | Aplicado en `next.config.ts`; pinneado en `csp.test.ts` |
 | Content-Type, body cap (32 KB) y rechazo de CR/LF en `contact` y `ask-ai` (y `compact`) | Aplicado en las tres rutas; Zod sigue siendo la fuente de verdad; tests focales pasan |
+| CSP nonce en Report-Only | Aplicado detrás de flag `CSP_NONCE_REPORT_ONLY` (acepta `CSP_NONCE_ENABLED`/`ENABLE_CSP_NONCE`); módulo tipado `src/lib/csp.ts`; `proxy.ts` emite `Content-Security-Policy-Report-Only` con nonce, `strict-dynamic` y `unsafe-eval` solo en dev; layout y RumScript consumen `x-nonce` |
 
 ### 3.3 Trabajo pendiente
 
-1. **CSP nonce en Report-Only:** implementar el flujo en `src/proxy.ts` detrás de un flag, desplegar primero `Content-Security-Policy-Report-Only`, revisar `/api/csp-report` durante una ventana acordada y solo después promover. Extraer la política a un módulo tipado importado por runtime y tests; verificar en navegador que `application/ld+json` y `next/script` reciben el nonce; separar `unsafe-eval` por entorno (dev mantiene HMR, producción no); activar con flag y documentar rollback. Aceptar que las páginas afectadas pasan a dinámicas y que eso consume invocaciones de Hobby.
-2. **Política del panel:** documentar y testear retención de eventos, no loggear IP cruda más de lo necesario, y definir rotación/fortaleza mínima de `DOWNLOAD_STATS_TOKEN`.
-3. **Eventos de seguridad estructurados:** unificar `security_event` (JSON) con los eventos `security_rate_limited`, `panel_login_failed`, `csp_violation`, `csp_report_dropped` y `storage_unavailable`, sin PII y con retención acotada. Corregir `Report-To` con URL absoluta o usar solo `report-uri` (sin cabecera `Reporting-Endpoints` no hay destino válido para `report-to`). El panel debe mostrar un estado explícito cuando Redis falle en lugar de “cero descargas”.
-4. **Auditoría de dependencias:** mantener el gate de CI; no “arreglar” advisories dev-only con overrides que rompan el árbol. Documentar los que no tienen fix upstream.
-5. **Cuota Redis por sondeo SIEM:** llevar `SIEMDashboard` a 30 s, pausar el sondeo con `document.hidden` y cuando el panel salga de viewport, y mover el rate limit a cache-miss si es viable; test de intervalo/pausa y de que una respuesta cacheada no ejecuta `checkRateLimit`.
+1. **Política del panel:** documentar y testear retención de eventos, no loggear IP cruda más de lo necesario, y definir rotación/fortaleza mínima de `DOWNLOAD_STATS_TOKEN`.
+2. **Eventos de seguridad estructurados:** unificar `security_event` (JSON) con los eventos `security_rate_limited`, `panel_login_failed`, `csp_violation`, `csp_report_dropped` y `storage_unavailable`, sin PII y con retención acotada. Corregir `Report-To` con URL absoluta o usar solo `report-uri` (sin cabecera `Reporting-Endpoints` no hay destino válido para `report-to`). El panel debe mostrar un estado explícito cuando Redis falle en lugar de “cero descargas”.
+3. **Auditoría de dependencias:** mantener el gate de CI; no “arreglar” advisories dev-only con overrides que rompan el árbol. Documentar los que no tienen fix upstream.
+4. **Cuota Redis por sondeo SIEM:** llevar `SIEMDashboard` a 30 s, pausar el sondeo con `document.hidden` y cuando el panel salga de viewport, y mover el rate limit a cache-miss si es viable; test de intervalo/pausa y de que una respuesta cacheada no ejecuta `checkRateLimit`.
 
 ### 3.4 Criterios de aceptación
 
