@@ -1,252 +1,288 @@
 # Portfolio Premium, Security Hardening & Local SEO — Design Spec
 
-**Date:** 2026-12-18
-**Project:** portfolio-app (Next.js 16, React 19, TS, Tailwind v4)
-**Goal:** Three-phase improvement: (1) premium aesthetics for HR recruiters, (2) full security hardening, (3) local SEO for Neuquén, Argentina.
+**Fecha:** 2026-12-18
+
+**Estado:** Revisado y corregido contra el repositorio (reemplaza la versión del commit `8a20241`)
+
+**Alcance:** tres fases independientes, ejecutables en orden, sin coste adicional y compatibles con Vercel Hobby.
+**Fuente de hallazgos:** `concepts_brief.md` (revisión Goldfish, 2026-12-18) y auditoría directa del checkout `D:\ProyectosWeb\portfolio-app`.
 
 ---
 
-## Phase 1 — Premium Aesthetics (HR-ready)
+## 0. Veredicto ejecutivo
 
-### Objective
-Make the portfolio look modern, premium and professional for recruiters, without rewriting the existing structure. Keep the "console/OT" identity but reduce excessive technical effects and improve visual hierarchy, spacing and readability.
+La versión anterior del spec no era ejecutable literalmente: mezclaba trabajo ya aplicado con trabajo pendiente, contradecía la decisión D4 (service-area business) y fijaba criterios que el código no controla (local pack, Core Web Vitals de campo, Lighthouse 90/95 sin medición).
 
-### Changes
+Esta revisión separa **lo aplicado**, **lo pendiente** y **lo que depende del dueño**. Las tres fases se mantienen, pero con criterios medibles y sin promesas que no puedan verificarse desde el repositorio.
 
-1. **Hero section (polish, not rewrite)**
-   - Keep existing hero structure (radar, photo, text, CTAs).
-   - Refine spacing between title, subtitle and CTAs.
-   - Improve title typography: larger, bolder, better line-height.
-   - Make CTAs more prominent (larger touch targets, clearer labels).
-   - Reduce radar opacity/glow so it does not compete with text.
+| Fase | Estado real al 2026-12-18 | Trabajo que queda |
+|---|---|---|
+| 1. Estética premium | Parcial: tokens, tema y accesibilidad base existen; el plan `2026-12-18-premium-aesthetics-phase1.md` sigue sin ejecutar | Motion governance, efectos, tipografía/espaciado, cards, Hero, Experiencia, Certificaciones, Contacto/Footer, imágenes y medición Lighthouse |
+| 2. Security hardening | Mayormente aplicado: CSP con `base-uri`/`form-action`, COOP, X-DNS-Prefetch, HSTS, Zod + rate limit en APIs, panel con 404 real, SRI, Sentry retirado | Cookies `Secure`, rate limit de `threat-intel`, content-type/CRLF/caps en `contact` y `ask-ai`, limpieza de `connect-src`, CSP nonce en Report-Only, política del panel y logging estructurado |
+| 3. SEO local Neuquén | Parcial: metadata local, canonical/hreflang, sitemap, `ProfessionalService`/`Person` y guard D4 existen | Reescritura service-area, schema condicionado a datos reales, FAQ/breadcrumbs solo si son visibles, contenido local, limpieza de sitemap y checklist off-site del dueño |
 
-2. **Reduce excessive technical effects**
-   - Scanlines: reduce opacity or gate to dark theme only.
-   - Night-vision card filter: keep gated to `.dark` (already done), verify no leak in light mode.
-   - Data-flow animations: reduce frequency or remove from non-critical sections.
-
-3. **Card consistency**
-   - Unify border radius, shadow, padding across all card components.
-   - Use design tokens (`--surface`, `--surface-border`) instead of hardcoded slate colors.
-   - Ensure all cards pass WCAG AA contrast in both themes.
-
-4. **Typography hierarchy**
-   - Establish clear scale: H1 > H2 > H3 > body > caption.
-   - Use `--text-primary` / `--text-secondary` / `--text-muted` consistently.
-   - Reduce font-weight noise (avoid too many bold levels).
-
-5. **Section spacing**
-   - Consistent vertical rhythm between sections (e.g., `py-20` or `py-24`).
-   - Consistent horizontal padding (`px-6` mobile, `px-8` desktop).
-
-6. **Experience section**
-   - Reduce visual clutter: fewer icons, cleaner bullet lists.
-   - Better date/role hierarchy.
-
-7. **Certifications section**
-   - Cleaner grid layout, consistent card size.
-   - Better filtering UX.
-
-8. **Contact section**
-   - Make contact CTA more prominent.
-   - Add clear email/LinkedIn/phone links.
-   - Ensure form (if any) has proper validation feedback.
-
-9. **Footer**
-   - Professional footer with links, copyright, and social icons.
-   - Remove debug/technical noise.
-
-10. **Images**
-    - Add descriptive `alt` text to all images.
-    - Optimize images (WebP, lazy loading, proper sizes).
-    - Add professional photo if missing.
-
-11. **Animations**
-    - Use Framer Motion `whileInView` with `once: true` and reduced-motion respect.
-    - Subtle fade/slide only; no excessive motion.
-
-### Files affected
-- `src/features/portfolio/*` (Hero, sections, cards)
-- `src/app/globals.css` (effect tuning)
-- `src/app/page.tsx` (section ordering/spacing)
-
-### Success criteria
-- Portfolio looks clean and premium in both light and dark themes.
-- No excessive technical effects competing with content.
-- WCAG AA contrast maintained (verified by existing contrast tests).
-- Lighthouse Performance score >= 90.
+**Regla transversal:** ninguna fase puede introducir datos inventados, servicios pagos, Sentry, COEP ni optimización de imágenes on-demand.
 
 ---
 
-## Phase 2 — Full Security Hardening
+## 1. Restricciones globales
 
-### Objective
-Harden the entire project: reduce attack surface, validate all inputs, protect API routes, audit dependencies, and improve security headers.
-
-### Changes
-
-1. **CSP tightening**
-   - Remove `'unsafe-eval'` where possible (audit usage).
-   - Reduce `'unsafe-inline'` by moving inline scripts to external files or nonces.
-   - Add `base-uri 'self'`, `form-action 'self'`.
-   - Review `connect-src` and `script-src` allowlists.
-
-2. **Security headers (next.config.ts)**
-   - Add `Cross-Origin-Opener-Policy: same-origin`.
-   - Add `Cross-Origin-Embedder-Policy: require-corp` (if compatible with 3D/external resources).
-   - Add `X-DNS-Prefetch-Control: off`.
-   - Review HSTS preload eligibility.
-
-3. **API route hardening**
-   - Validate all inputs with Zod on every API route.
-   - Add rate limiting (Upstash Redis already available) to `/api/ask-ai`, `/api/contact`, `/api/rum`.
-   - Sanitize outputs to prevent XSS in API responses.
-   - Return generic error messages (no stack traces or internal details).
-
-4. **Authentication/authorization**
-   - Review `/estadisticas-privadas` route protection.
-   - Ensure no sensitive data in client bundles.
-   - Verify cookie security flags (httpOnly, secure, sameSite).
-
-5. **Dependencies**
-   - Run `npm audit` and fix high/critical vulnerabilities.
-   - Remove unused dependencies.
-   - Pin versions where appropriate.
-
-6. **Input validation & sanitization**
-   - Sanitize all user inputs in forms and API routes.
-   - Prevent path traversal in file-serving routes.
-   - Validate content-type on API routes.
-
-7. **Error handling**
-   - Global error boundary without leaking details.
-   - Sentry configuration review (PII filtering).
-
-8. **Logging & monitoring**
-   - Ensure no secrets in logs.
-   - Add security event logging for suspicious activity.
-
-9. **Subresource Integrity**
-   - Verify SRI on all external scripts (RUM script already has SRI).
-   - Add SRI to any other external resources.
-
-10. **Cookie security**
-    - Review all cookies for secure flags.
-    - Ensure consent cookie is properly scoped.
-
-### Files affected
-- `next.config.ts` (headers)
-- `src/app/api/**` (validation, rate limiting)
-- `package.json` / `package-lock.json` (dependencies)
-- `src/middleware.ts` (if exists) or new middleware
-- `src/lib/` (validation utilities)
-
-### Success criteria
-- `npm audit` shows 0 high/critical vulnerabilities.
-- All API routes validate inputs with Zod.
-- Rate limiting active on public endpoints.
-- Security headers pass Mozilla Observatory / securityheaders.com with grade A.
-- No secrets or PII in client bundles or logs.
+1. **Coste cero:** Vercel Hobby, sin Supabase, sin base de datos paga, sin PDF de pago, sin WAF ni observabilidad paga. El pool de OpenRouter sigue siendo free-only.
+2. **Honestidad D4:** el negocio es **service-area**. No se publican calle, coordenadas, teléfono, horarios, ratings ni reseñas inventadas.
+3. **NAP con placeholders solo en configuración no renderizada:** los valores pendientes viven en un módulo de configuración con `status: 'pending'` y un validador que **falla cerrado**. El layout no emite `LocalBusiness` hasta que existan datos reales verificados. Los placeholders nunca llegan al HTML público.
+4. **Sin regresiones de seguridad:** no se reintroduce Sentry; no se aplica COEP `require-corp` (rompe PostHog/RUM); no se fuerza CSP nonce en producción sin una etapa Report-Only.
+5. **Imágenes pre-generadas:** se mantiene el pipeline con `sharp` y archivos WebP; no se activa el optimizador on-demand de Next/Vercel.
+6. **Accesibilidad no negociable:** WCAG 2.2 AA, foco visible, targets de 44 px en controles táctiles, `prefers-reduced-motion` respetado.
+7. **Presupuesto de rendimiento real:** la línea base medida es `/` 0.38, `/recursos` 0.57, `/estadisticas` 0.64; el CI exige 0.35. No se promete 0.90 sin volver a medir.
 
 ---
 
-## Phase 3 — Local SEO (Neuquén, Argentina)
+## 2. Fase 1 — Estética premium
 
-### Objective
-Optimize the site to rank for local search terms in Neuquén, Argentina, targeting recruiters and potential clients searching for IT/OT cybersecurity consulting.
+### 2.1 Objetivo
 
-### On-site changes
+Elevar la percepción de calidad sin rehacer la identidad visual: menos efectos técnicos gratuitos, jerarquía tipográfica clara, espaciado consistente, cards cohesionadas y movimiento que no distraiga. El resultado debe verse como un portfolio senior de infraestructura y ciberseguridad, no como una demo de efectos.
 
-1. **Metadata optimization**
-   - Title: include "Neuquén" and primary service keywords.
-   - Description: mention Neuquén, Vaca Muerta, Oil & Gas, ciberseguridad.
-   - Keywords: expand with long-tail local terms.
+### 2.2 Trabajo pendiente
 
-2. **Structured data (JSON-LD)**
-   - Add `LocalBusiness` schema with address, geo, opening hours.
-   - Add `Service` schema for each offered service.
-   - Improve `Person` schema with `jobTitle`, `knowsAbout`, `address`.
-   - Keep existing `FAQPage` and `ProfessionalService`.
+#### A. Gobierno del movimiento
 
-3. **Content optimization**
-   - Ensure H1 includes primary keyword + location.
-   - Add location-specific content sections (Neuquén, Vaca Muerta).
-   - Use semantic HTML (article, section, nav, aside).
+- Añadir un `MotionProvider` en `src/app/layout.tsx` con `MotionConfig reducedMotion="user"`.
+- Revisar los `whileInView`: `once: true` y sin animaciones de opacidad que oculten contenido si el observer no dispara.
+- Condicionar las animaciones infinitas (pulsos, radar, partículas) con `useReducedMotion`; si el usuario reduce movimiento, dejar una versión estática legible.
+- No animar `opacity` como único mecanismo de entrada: el contenido debe ser visible sin JS y con movimiento reducido.
 
-4. **Performance (Core Web Vitals)**
-   - Optimize images (already WebP, add responsive sizes).
-   - Reduce JS bundle size (code splitting, dynamic imports).
-   - Improve LCP, CLS, INP.
+**Archivos candidatos:** `src/app/layout.tsx`, `src/features/portfolio/Hero.tsx`, `CyberAttackMap3D.tsx`, `RadarSweep.tsx`, `ParticleCanvas.tsx`, `MindMap3D.tsx`, `AuditHub.tsx`, `TrustBadges.tsx`.
 
-5. **Internal linking**
-   - Link between sections with anchor text.
-   - Cross-link resources pages.
+#### B. Efectos técnicos
 
-6. **Sitemap & robots**
-   - Ensure all crawlable pages in sitemap.
-   - Proper hreflang for es-AR / en.
+- `night-vision-card` solo dentro de `.dark`; hoy el `::before` puede filtrarse fuera del tema.
+- Quitar scanlines de cards de contenido; conservarlas, si aportan, solo en el Hero o el mapa.
+- Eliminar `@keyframes data-flow` si no tiene consumidores.
+- Mantener el mapa 3D como pieza diferencial, pero sin cargarlo dos veces ni duplicar `priority`.
 
-7. **Alt text & accessibility**
-   - Descriptive alt text on all images (helps image search).
+#### C. Tipografía, espaciado y cards
 
-8. **Open Graph & Twitter Cards**
-   - Location-specific OG images.
-   - Proper locale tags.
+- Escala tipográfica única; mínimo **12 px** para texto legible (no 7–11 px).
+- Pesos permitidos y tokens de color; evitar `text-slate-*` y `opacity-*` para texto.
+- Ritmo de secciones: `py-20 sm:py-28` y `px-6 lg:px-8` como base, sin reordenar secciones.
+- Receta de card única basada en `--surface*`, `--surface-border` y radios existentes; migrar el chat de `slate-*` a tokens.
+- No hacer una migración masiva de los 190 hex literals: solo los que afectan contraste, tema o coherencia visual.
 
-### Off-site recommendations (external actions)
+#### D. Secciones concretas
 
-1. **Google Business Profile**
-   - Create/claim profile for "Juan Felipe Palacios — Consultoría IT/OT" in Neuquén.
-   - Add services, photos, business hours.
-   - Collect reviews from clients/colleagues.
+- **Hero:** un solo `priority` en la imagen LCP, CTAs con jerarquía primaria/secundaria, radar legible y sin saturación.
+- **Experiencia:** rol como heading, menos iconos decorativos, bullets legibles y métricas con su descargo.
+- **Certificaciones:** grid uniforme, filtros de 44 px, `aria-pressed` y foco visible.
+- **Contacto/Footer:** CTA claro, sin promesas de disponibilidad no verificadas, enlaces y textos legales consistentes.
+- **Imágenes:** conservar WebP pre-generados, `width`/`height`/`sizes`, `alt` útil; las texturas del globo mantienen el guard `<400 KB` y las 3 texturas; las OG siguen en JPG/PNG.
 
-2. **Local directories**
-   - Register in Argentine business directories.
-   - Industry-specific directories (cybersecurity, Oil & Gas).
+### 2.3 Criterios de aceptación
 
-3. **Backlinks**
-   - Publish articles on LinkedIn with links to portfolio.
-   - Guest posts on industry blogs.
-   - Participate in local tech communities.
-
-4. **Social signals**
-   - Consistent NAP (Name, Address, Phone) across all platforms.
-   - Regular LinkedIn activity linking to portfolio.
-
-### Target keywords (Neuquén)
-- "consultoría ciberseguridad Neuquén"
-- "ciberseguridad industrial Vaca Muerta"
-- "consultor IT/OT Neuquén Argentina"
-- "seguridad SCADA Oil & Gas Argentina"
-- "arquitecto redes industriales Neuquén"
-- "IEC 62443 consultor Argentina"
-- "SIEM Security Onion implementación"
-
-### Files affected
-- `src/app/layout.tsx` (metadata, JSON-LD)
-- `src/lib/constants.ts` (keywords, SITE)
-- `src/app/sitemap.ts` (entries)
-- `src/app/robots.ts` (rules)
-- `src/features/portfolio/*` (content, headings, alt text)
-
-### Success criteria
-- Google Search Console shows impressions for target keywords.
-- Lighthouse SEO score >= 95.
-- Page appears in Google Maps / local pack for Neuquén searches.
-- Core Web Vitals all green.
+- `npm run typecheck`, `npm run lint`, `npm run test` y `npm run build` pasan.
+- Axe: 0 violaciones `serious`/`critical` en home ES/EN y rutas principales.
+- Contraste AA en texto normal y grande; foco visible en todos los controles.
+- `prefers-reduced-motion: reduce`: no hay pulsos infinitos ni entradas que oculten contenido.
+- Lighthouse local: ninguna ruta baja de su línea base; `/` mejora al menos **+0.05 absoluto** (objetivo de salida ≥ 0.43). El umbral 0.90 queda fuera de esta fase hasta medir el coste real de las animaciones y el 3D.
+- No se añaden dependencias de animación ni servicios pagos.
 
 ---
 
-## Implementation order
+## 3. Fase 2 — Security hardening
 
-1. Phase 1 (Esthetics) — visual changes, lowest risk.
-2. Phase 2 (Security) — requires careful testing, especially CSP.
-3. Phase 3 (SEO) — content + metadata + external actions.
+### 3.1 Objetivo
 
-Each phase gets its own implementation plan via the writing-plans skill.
+Cerrar los huecos reales que quedan después de la remediación pre-spec, sin convertir el proyecto en una plataforma enterprise que no puede pagarse. La seguridad se demuestra con controles verificables, no con un grade externo aislado.
 
-## Out of scope
-- Complete redesign / new pages.
-- Backend/database changes.
-- Domain migration (staying on Vercel).
-- Paid advertising.
+### 3.2 Ya aplicado (no rehacer)
+
+| Control | Estado |
+|---|---|
+| Sentry y `/api/chat` legacy | Retirados; errores a logs JSON en stdout/stderr |
+| CSP `base-uri`, `form-action`, `frame-ancestors`, `report-uri`/`report-to` | Aplicado en `next.config.ts` |
+| COOP `same-origin`, X-DNS-Prefetch `off`, HSTS preload | Aplicado |
+| Zod + rate limit en `ask-ai`, `compact`, `contact`, `csp-report`, `rum`, `siem-feed`, `track/download` | Aplicado y testeado |
+| Panel `/estadisticas-privadas` | 404 real sin cookie/token; `?k=` válido redirige a sesión |
+| SRI en scripts externos | Aplicado donde corresponde |
+| `npm audit --omit=dev --audit-level=moderate` | Green en CI; deuda dev-only documentada |
+| COEP `require-corp` | Rechazado a propósito: rompe PostHog/RUM |
+| CSP nonce | Spike medido; no aplicar aún en producción |
+
+### 3.3 Trabajo pendiente
+
+1. **Cookies `Secure` en producción:** la cookie de sesión del panel y cualquier cookie de consentimiento deben llevar `Secure` cuando `NODE_ENV === 'production'`; en local puede omitirse para no romper HTTP.
+2. **Rate limit de `/api/threat-intel`:** añadir el mismo seam `checkRateLimit(getClientId(req), N, 60_000)` con respuesta 429 y `Retry-After`; test de agotamiento.
+3. **Endurecer `contact` y `ask-ai`:** validar `Content-Type`, limitar tamaño del body antes de parsear, rechazar CR/LF en campos que van a email/headers y mantener Zod como fuente de verdad.
+4. **Limpiar `connect-src`:** retirar `https://openrouter.ai` del CSP del navegador si ninguna llamada del cliente lo usa; las llamadas al modelo son server-side. Verificar con test de CSP.
+5. **CSP nonce en Report-Only:** implementar el flujo en `src/proxy.ts` detrás de un flag, desplegar primero `Content-Security-Policy-Report-Only`, revisar `/api/csp-report` durante una ventana acordada y solo después promover. Aceptar que las páginas afectadas pasan a dinámicas y que eso consume invocaciones de Hobby.
+6. **Política del panel:** documentar y testear retención de eventos, no loggear IP cruda más de lo necesario, y definir rotación/fortaleza mínima de `DOWNLOAD_STATS_TOKEN`.
+7. **Eventos de seguridad estructurados:** unificar `security_event` (JSON) para rate limit, panel 404, CSP y auth fallida; sin PII y con retención acotada.
+8. **Auditoría de dependencias:** mantener el gate de CI; no “arreglar” advisories dev-only con overrides que rompan el árbol. Documentar los que no tienen fix upstream.
+
+### 3.4 Criterios de aceptación
+
+- `npm audit --omit=dev --audit-level=moderate` sigue en 0.
+- Todas las APIs públicas tienen Zod, rate limit y respuesta 429 testeada.
+- Cookies de producción con `Secure`, `HttpOnly` cuando corresponda y `SameSite` explícito.
+- CSP sin `openrouter.ai` en `connect-src`; `base-uri`/`form-action` pinneados por test.
+- Report-Only desplegado y revisado antes de cualquier enforcement; rollback documentado.
+- Cero secretos, tokens o PII en logs y en el repositorio.
+- `securityheaders.com`/Observatory se reportan como **observación externa**, no como bloqueo de release.
+
+### 3.5 Fuera de alcance
+
+- COEP `require-corp`.
+- Sentry o cualquier SaaS de errores.
+- WAF, SIEM pago, autenticación empresarial o base de datos gestionada.
+- Nonce CSP forzado en producción sin etapa Report-Only.
+
+---
+
+## 4. Fase 3 — SEO local (Neuquén)
+
+### 4.1 Objetivo
+
+Posicionar el portfolio como proveedor de servicios de infraestructura, ciberseguridad IT/OT y automatización en Neuquén y la cuenca neuquina, sin inventar una dirección física ni prometer resultados de Google que dependen del dueño.
+
+### 4.2 Modelo de negocio: service-area
+
+El sitio se presenta como **service-area business**. El schema público puede incluir:
+
+- `ProfessionalService` con `name`, `url`, `description`, `areaServed` (Neuquén, Vaca Muerta, Patagonia), `serviceType` y `sameAs` verificables.
+- `Person` con `jobTitle`, `knowsAbout`, `sameAs` (LinkedIn, GitHub, etc.).
+- `WebSite` con `inLanguage` y `potentialAction` si aplica.
+- `Service` para las ofertas reales, con `areaServed` y sin precios inventados.
+- `FAQPage` **solo si** hay una FAQ visible en la página.
+- `BreadcrumbList` **solo si** hay breadcrumbs visibles y navegables.
+
+No se emiten `streetAddress`, `geo`, `openingHours`, `telephone`, `aggregateRating` ni `review` mientras no existan datos reales.
+
+### 4.3 Estrategia de NAP con placeholders
+
+Para no bloquear la fase:
+
+1. Crear `src/lib/local-business.ts` (o equivalente) con un objeto de configuración:
+   ```ts
+   type NapStatus = 'pending' | 'verified';
+   interface LocalBusinessProfile {
+     status: NapStatus;
+     name: string;
+     locality: string;
+     region: string;
+     country: string;
+     streetAddress?: string;
+     postalCode?: string;
+     telephone?: string;
+     geo?: { latitude: number; longitude: number };
+     openingHours?: string[];
+   }
+   ```
+2. Los campos sensibles son opcionales y `status` empieza en `'pending'`.
+3. Un validador `buildLocalBusinessJsonLd(profile)` devuelve `null` si `status !== 'verified'` o si falta cualquier campo obligatorio. **Falla cerrado.**
+4. `src/app/layout.tsx` no importa el builder hasta que exista un perfil verificado; el HTML público no contiene placeholders.
+5. Tests:
+   - `pending` → `null` y el HTML no contiene `LocalBusiness`.
+   - `verified` con datos completos → schema válido.
+   - `verified` con un campo faltante → `null`/error, nunca un schema parcial.
+   - El guard D4 de `src/lib/seo.test.ts` sigue prohibiendo `GeoCoordinates`, `streetAddress`, `telephone`, `aggregateRating`, etc. en el layout fuente.
+
+Cuando el dueño entregue los datos, se cambia `status` a `'verified'`, se añaden los campos y se actualiza el guard para permitir solo el bloque validado. Hasta entonces, la fase on-site avanza sin NAP.
+
+### 4.4 Trabajo on-site
+
+- **Metadata:** título y descripción localizados con Neuquén/Vaca Muerta, canonical estable, `hreflang` `es-AR`/`en`/`x-default`, OG/Twitter 1200×630.
+- **Contenido local:** una sección real sobre servicios en Neuquén (IT/OT, IEC 62443, SIEM, redes industriales, automatización), sin cifras ni clientes inventados; enlaces internos a recursos, estadísticas y mapa.
+- **Schema:** `ProfessionalService`, `Person`, `WebSite`, `Service`; FAQ/Breadcrumb solo si son visibles.
+- **Sitemap/robots:** incluir home, recursos y volúmenes, estadísticas y mapa; excluir rutas privadas y `noindex`; canonical host consistente.
+- **Imágenes:** `alt` descriptivo y localizado; no repetir “imagen de” innecesariamente.
+- **Accesibilidad/SEO técnico:** headings jerárquicos, un H1 por página, enlaces descriptivos, sin texto en imágenes.
+
+### 4.5 Trabajo off-site (dueño)
+
+El agente no puede crear ni verificar estas acciones:
+
+- Google Business Profile (service-area, sin dirección pública si no corresponde).
+- Bing Places.
+- Directorios locales y de ciberseguridad/industria.
+- Backlinks editoriales y menciones.
+- Google Search Console: verificar propiedad, enviar sitemap y revisar consultas.
+- Consistencia NAP en todos los perfiles.
+
+Se entrega como checklist con estado `pendiente` y no se marca como hecho hasta que el dueño aporte evidencia.
+
+### 4.6 Criterios de aceptación
+
+- Rich Results Test válido para los schemas emitidos; cero errores de campos prohibidos.
+- HTML público sin `LocalBusiness` mientras `status: 'pending'`.
+- Canonical y `hreflang` correctos en ES/EN; sitemap 200 y sin URLs privadas.
+- Lighthouse SEO ≥ 0.90 (umbral actual de CI); 0.95 es aspiracional y no bloquea.
+- GSC y local pack se reportan como resultados externos, no como criterio de código.
+- Core Web Vitals de campo se miden después de 28 días; no se prometen “verdes” antes de tener datos.
+
+---
+
+## 5. Orden de ejecución y dependencias
+
+1. **Reparar documentación y medición:** actualizar el plan de estética con conteos reales, marcar lo ya aplicado y congelar la línea base de Lighthouse.
+2. **Fase 1:** movimiento → efectos → tipografía/espaciado → cards → secciones → imágenes → verificación.
+3. **Fase 2:** cookies/rate limit/content-type → CSP Report-Only → logging → auditoría final.
+4. **Fase 3:** schema service-area + metadata/contenido on-site → sitemap/hreflang → checklist off-site.
+
+Cada fase termina con typecheck, lint, tests, build y una verificación específica. No se abre la siguiente fase con la anterior en rojo.
+
+---
+
+## 6. Riesgos y decisiones
+
+| Riesgo | Decisión |
+|---|---|
+| El 3D y las partículas impiden llegar a 0.90 | No se promete 0.90; se mide y se optimiza por fases. Si el coste es alto, se degrada el 3D en móvil/reduced-motion. |
+| El nonce CSP vuelve dinámicas páginas estáticas | Report-Only primero; se acepta el coste solo con medición de invocaciones. |
+| Los placeholders NAP se filtran al HTML | Configuración no renderizada + validador fail-closed + tests + guard D4. |
+| El dueño no entrega NAP/GBP | La fase on-site no se bloquea; el off-site queda como checklist pendiente. |
+| El polling del SIEM consume Redis | 30 s + pausa con `visibilitychange`; limitar solo en cache miss; no bloquear la UI. |
+| Advisories dev-only sin fix | Se documentan; no se fuerzan overrides que rompan el árbol. |
+| Cambios masivos de estilos | Migración incremental por tokens; no reescribir 190 hex de una vez. |
+
+---
+
+## 7. Entradas que dependen del dueño
+
+1. NAP real (si decide publicarlo) y estado `verified`.
+2. Google Business Profile y Bing Places.
+3. Email/teléfono público y política de contacto.
+4. Perfil canónico de GitHub/LinkedIn para `sameAs`.
+5. FAQ visible y breadcrumbs reales (o decisión de retirar esos schemas).
+6. Ventana y presupuesto para CSP Report-Only.
+7. Estrategia de optimización de imágenes (mantener pre-generadas o aceptar coste).
+8. Política de retención/IP del panel de estadísticas.
+9. Confirmación de que el umbral 0.35 se mantiene hasta nueva medición.
+
+---
+
+## 8. Fuera de alcance
+
+- Rediseño completo de la identidad visual.
+- Backend, base de datos o autenticación de usuarios.
+- Migración de dominio.
+- Publicidad paga, link building pagado o servicios de SEO contratados.
+- Garantizar posiciones en Google Maps, local pack o Search Console.
+- COEP, Sentry, WAF o cualquier servicio pago.
+
+---
+
+## 9. Definición de terminado
+
+Una fase se considera terminada cuando:
+
+- El código y los tests están en `main`.
+- CI verde (`validate`, `lighthouse`, `e2e`, `deploy`).
+- Los criterios de aceptación de la fase se verificaron con evidencia (comando, captura o reporte).
+- La documentación refleja el estado real y no promete lo que no se midió.
+- No se introdujeron datos inventados, secretos ni dependencias pagas.
+
+---
+
+## 10. Registro de cambios
+
+- **2026-12-18:** reescritura contra el estado real del repo. Se separan fases aplicadas/pendientes, se corrige D4, se elimina Sentry/COEP del alcance, se reemplazan los objetivos Lighthouse 90/95 por la línea base medida y se define la estrategia de placeholders NAP no renderizados con validación fail-closed.
