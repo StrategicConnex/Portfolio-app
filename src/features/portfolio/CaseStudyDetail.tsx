@@ -79,7 +79,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-widest mb-6 flex items-center gap-2"
+              className="px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-[var(--primary)] text-xs font-bold uppercase tracking-widest mb-6 flex items-center gap-2"
             >
               <Zap size={14} /> Disponibilidad Laboral
             </motion.div>
@@ -96,7 +96,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
         <section className="py-24 border-b border-[var(--surface-border)] relative">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-red-900/10 via-[#0a0a0f] to-[#0a0a0f] -z-10" />
           <h2 className="text-3xl font-bold text-white mb-12 flex items-center gap-3">
-            <ShieldAlert className="text-red-500" size={32} /> El Problema Inicial
+            <ShieldAlert className="text-[var(--danger)]" size={32} /> El Problema Inicial
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {Object.entries(caseData.before).map(([key, data], i) => (
@@ -109,7 +109,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
                 whileHover={{ x: [0, -5, 5, -5, 0], transition: { duration: 0.4 } }}
                 className="bg-red-500/5 backdrop-blur-xl border border-red-500/20 rounded-2xl p-6 relative overflow-hidden"
               >
-                <div className="text-red-500/20 absolute -right-4 -bottom-4">
+                <div className="text-[var(--danger)]/20 absolute -right-4 -bottom-4">
                   <Activity size={100} />
                 </div>
                 <div className="relative z-10">

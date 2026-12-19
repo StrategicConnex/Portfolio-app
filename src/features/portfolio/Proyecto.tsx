@@ -246,10 +246,10 @@ export default function Proyecto() {
 
                   {/* BEFORE State (Clipped Overlay) */}
                   <div 
-                    className="absolute inset-0 bg-[#1a0a0a] p-5 sm:p-8 border-r-2 border-blue-500/50"
+                    className="console absolute inset-0 bg-[#1a0a0a] p-5 sm:p-8 border-r-2 border-blue-500/50"
                     style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
                   >
-                    <div className="flex items-center gap-3 text-red-500 mb-6 sm:mb-8">
+                    <div className="flex items-center gap-3 text-[var(--danger)] mb-6 sm:mb-8">
                       <ShieldAlert size={24} />
                       <span className="text-sm font-bold uppercase tracking-[3px]">{t('projects.before')}</span>
                     </div>
@@ -257,7 +257,7 @@ export default function Proyecto() {
                       {CASE_STUDIES[activeCase].before.map((itemKey, i) => (
                         <li key={i} className="flex gap-4 text-[var(--text-subtle)] text-base italic items-start">
                           <div className="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-red-500/10 flex items-center justify-center border border-red-500/20">
-                            <span className="text-red-900/50 text-xs">✕</span>
+                            <span className="text-[var(--danger)] text-xs">✕</span>
                           </div>
                           {t(itemKey)}
                         </li>
@@ -276,7 +276,7 @@ export default function Proyecto() {
                         <div className="w-0.5 h-3 bg-[var(--surface-fill)]0 rounded-full" />
                       </div>
                     </div>
-                    <div className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-bold text-blue-400 uppercase tracking-widest bg-[var(--background)]/80 px-2 py-1 rounded border border-blue-500/30">
+                    <div className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-bold text-[var(--primary)] uppercase tracking-widest bg-[var(--background)]/80 px-2 py-1 rounded border border-blue-500/30">
                       Slide to Compare
                     </div>
                   </div>
@@ -288,11 +288,11 @@ export default function Proyecto() {
                   </p>
                   <div className="flex gap-6">
                     <div className="flex items-center gap-2 text-[var(--text-subtle)]">
-                      <Lock size={14} className="text-blue-500/50" />
+                      <Lock size={14} className="text-[var(--primary)]" />
                       <span className="text-xs font-bold uppercase tracking-wider">{t('projects.nda')}</span>
                     </div>
                     <div className="flex items-center gap-2 text-[var(--text-subtle)]">
-                      <Database size={14} className="text-blue-500/50" />
+                      <Database size={14} className="text-[var(--primary)]" />
                       <span className="text-xs font-bold uppercase tracking-wider">{t('projects.iot')}</span>
                     </div>
                   </div>
@@ -302,8 +302,8 @@ export default function Proyecto() {
                     onClick={handleOpenCaseStudy}
                     className="flex items-center gap-3 bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/30 px-6 py-3 rounded-xl transition-all group"
                   >
-                    <span className="text-blue-400 text-xs font-bold uppercase tracking-[2px]">{t('projects.view_project')}</span>
-                    <ArrowRight size={16} className="text-blue-400 group-hover:translate-x-1 transition-transform" />
+                    <span className="text-[var(--primary)] text-xs font-bold uppercase tracking-[2px]">{t('projects.view_project')}</span>
+                    <ArrowRight size={16} className="text-[var(--primary)] group-hover:translate-x-1 transition-transform" />
                   </motion.button>
                 </div>
               </motion.div>
@@ -334,7 +334,7 @@ export default function Proyecto() {
                 <div className="w-3 h-3 rounded-full bg-red-500/50 border border-red-500" />
                 <div className="w-3 h-3 rounded-full bg-amber-500/50 border border-amber-500" />
                 <div className="w-3 h-3 rounded-full bg-emerald-500/50 border border-emerald-500" />
-                <span className="text-xs text-blue-500/70 ml-auto uppercase tracking-widest font-bold">Secure_Terminal // auth_seq</span>
+                <span className="text-xs text-[var(--primary)] ml-auto uppercase tracking-widest font-bold">Secure_Terminal // auth_seq</span>
               </div>
               <div className="flex flex-col gap-2 min-h-[150px] text-sm">
                 {terminalLines.map((line, i) => (

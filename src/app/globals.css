@@ -82,7 +82,7 @@
   --text-secondary: #334155;
   --text-muted: #52617A;
   --text-subtle: #5C6C85;
-  --text-faint: #62728B;
+  --text-faint: #5C6C85;
   --surface-border: rgba(15, 23, 42, 0.08);
 
   /* Status / accent text — dark enough to pass AA on light surfaces.
@@ -160,8 +160,8 @@ body {
   --text-primary: #E2E8F0;
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
-  --text-subtle: #7C8CA3;
-  --text-faint: #7E8DA4;
+  --text-subtle: #8E9FB8;
+  --text-faint: #8E9FB8;
   --surface-fill: rgba(255, 255, 255, 0.04);
   --surface-fill-strong: rgba(255, 255, 255, 0.08);
   --surface-border: rgba(255, 255, 255, 0.08);
@@ -536,8 +536,8 @@ body {
   --text-primary: #E2E8F0;
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
-  --text-subtle: #7C8CA3;
-  --text-faint: #7E8DA4;
+  --text-subtle: #8E9FB8;
+  --text-faint: #8E9FB8;
   --surface-border: rgba(255, 255, 255, 0.08);
 
   /* Status / accent text — bright 400-scale, AA on the dark surfaces */

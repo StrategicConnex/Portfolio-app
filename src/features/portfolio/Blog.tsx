@@ -19,14 +19,14 @@ const BlogCard = ({ post, index }: { post: BlogPost; index: number }) => {
     >
       <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] h-full flex flex-col hover:border-blue-500/30 transition-all duration-500">
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-xs font-bold text-blue-500 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 uppercase tracking-wider">
+          <span className="text-xs font-bold text-[var(--primary)] px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 uppercase tracking-wider">
             {post.category}
           </span>
           <div className="flex-1 h-[1px] bg-[var(--surface-fill)]" />
-          <span className="text-xs font-mono tracking-wider text-amber-500/80">{t('blog.status.draft')}</span>
+          <span className="text-xs font-mono tracking-wider text-[var(--warn)]">{t('blog.status.draft')}</span>
         </div>
 
-        <h3 className="text-lg font-bold mb-3 group-hover:text-blue-400 transition-colors leading-tight" style={{ color: 'var(--text-primary)' }}>
+        <h3 className="text-lg font-bold mb-3 group-hover:text-[var(--primary)] transition-colors leading-tight" style={{ color: 'var(--text-primary)' }}>
           {t(post.titleKey)}
         </h3>
 
@@ -36,7 +36,7 @@ const BlogCard = ({ post, index }: { post: BlogPost; index: number }) => {
 
         <div className="flex items-center justify-between mt-auto pt-6 border-t border-[var(--surface-border)]">
           <div className="flex items-center gap-1.5 text-[var(--text-subtle)]">
-            <Tag size={12} className="text-blue-500/60" />
+            <Tag size={12} className="text-[var(--primary)]" />
             <span className="text-xs font-medium">{t(post.tagsKeys[0])}</span>
           </div>
 

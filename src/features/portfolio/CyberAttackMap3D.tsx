@@ -1014,12 +1014,12 @@ export default function CyberAttackMap3D() {
     >
       {/* Badge superior izquierdo */}
       <div className="absolute top-4 left-4 z-10 bg-black/70 backdrop-blur-md px-4 py-3 rounded-lg border border-blue-500/30">
-        <div className="text-xs text-blue-400 font-bold tracking-[2px] mb-1">
+        <div className="text-xs text-[var(--primary)] font-bold tracking-[2px] mb-1">
           {flatMode ? t('threatmap.badge.flat') : t('threatmap.badge.title')}
         </div>
         <div
           className={`text-xs flex items-center gap-2 ${
-            hasLiveOrigins ? 'text-emerald-400' : 'text-amber-400'
+            hasLiveOrigins ? 'text-emerald-400' : 'text-[var(--warn)]'
           }`}
         >
           <span
@@ -1281,7 +1281,7 @@ export default function CyberAttackMap3D() {
       <div className="absolute bottom-4 left-4 right-4 z-10 bg-black/70 backdrop-blur-md px-4 py-2 rounded-lg border border-blue-500/30 flex justify-between items-center flex-wrap gap-2">
         <div
           className={`text-xs font-medium ${
-            hasLiveOrigins ? 'text-emerald-400' : 'text-amber-400'
+            hasLiveOrigins ? 'text-emerald-400' : 'text-[var(--warn)]'
           }`}
         >
           {hasLiveOrigins ? t('threatmap.footer.live') : t('threatmap.footer.degraded')}

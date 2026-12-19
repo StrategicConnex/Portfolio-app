@@ -439,8 +439,8 @@ export default function Certificaciones() {
                       <div className="flex justify-between items-start mb-3">
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center border transition-colors ${
                           isPdf
-                            ? 'bg-amber-500/10 border-amber-500/25 text-amber-400 group-hover:bg-amber-500/20'
-                            : 'bg-blue-500/10 border-blue-500/25 text-blue-400 group-hover:bg-blue-500/20'
+                            ? 'bg-amber-500/10 border-amber-500/25 text-[var(--warn)] group-hover:bg-amber-500/20'
+                            : 'bg-blue-500/10 border-blue-500/25 text-[var(--primary)] group-hover:bg-blue-500/20'
                         }`}>
                           <Icon name={isPdf ? 'document' : 'image'} label={t(c.nameKey)} size={20} />
                         </div>

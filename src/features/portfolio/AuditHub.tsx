@@ -192,10 +192,10 @@ const AuditHub = () => {
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
                     {/* Marcos Detail */}
                     <div className="lg:col-span-7">
-                      <div className="text-[0.65rem] text-blue-500 font-mono mb-2 flex flex-wrap items-center gap-2">
+                      <div className="text-[0.65rem] text-[var(--primary)] font-mono mb-2 flex flex-wrap items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
                         {t('audit.ui.monitoring')}
-                        <span className="px-2 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[0.6rem] font-bold tracking-wider">
+                        <span className="px-2 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-[var(--warn)] text-[0.6rem] font-bold tracking-wider">
                           {t('audit.ui.demo_badge')}
                         </span>
                       </div>
@@ -211,14 +211,14 @@ const AuditHub = () => {
                     <div className="lg:col-span-5 bg-[var(--surface-fill)] border border-[var(--surface-border)] rounded-xl p-5 sm:p-6">
                       <div className="text-[0.65rem] text-[var(--text-muted)] font-bold uppercase tracking-[2px] mb-8 border-b border-[var(--surface-border)] pb-3 flex justify-between">
                         {t('audit.ui.health_by_domain')}
-                        <span className="text-blue-500 opacity-60">{t('audit.ui.score')}</span>
+                        <span className="text-[var(--primary)]">{t('audit.ui.score')}</span>
                       </div>
                       <div className="space-y-6">
                         {DOMAIN_HEALTH.map((domain, i) => (
                           <HealthBar key={i} {...domain} />
                         ))}
                       </div>
-                      <div className="mt-8 p-3 rounded bg-blue-500/5 border border-blue-500/10 text-[0.68rem] text-blue-200/60 leading-relaxed font-mono">
+                      <div className="mt-8 p-3 rounded bg-blue-500/5 border border-blue-500/10 text-[0.68rem] text-[var(--text-muted)] leading-relaxed font-mono">
                         {t('audit.ui.metric_note')}
                       </div>
                     </div>
@@ -324,7 +324,7 @@ const AuditHub = () => {
                                             <div className="bg-black/40 rounded-lg p-4 border border-[var(--surface-border)]">
                                               <h4 className="text-[0.6rem] text-[var(--text-subtle)] uppercase tracking-widest font-bold mb-3 flex justify-between">
                                                 {t('audit.ui.technical_evidence')}
-                                                <span className="text-blue-500 font-mono tracking-normal">{finding.timestamp}</span>
+                                                <span className="text-[var(--primary)] font-mono tracking-normal">{finding.timestamp}</span>
                                               </h4>
                                               <code className="text-[0.7rem] text-blue-200/80 font-mono leading-tight block break-all">
                                                 {finding.evidence || '> No additional log metadata captured for this entry.'}

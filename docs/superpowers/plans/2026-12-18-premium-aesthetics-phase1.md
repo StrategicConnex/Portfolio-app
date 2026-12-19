@@ -1,6 +1,6 @@
 # Premium Aesthetics — Phase 1 Implementation Plan (2026-12-18)
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Implement Phase 1 (premium aesthetics for HR recruiters) of `docs/superpowers/specs/2026-12-18-portfolio-premium-security-seo-design.md` on top of the measured baseline in `docs/superpowers/specs/2026-12-18-aesthetic-inventory.md`.
 
@@ -29,6 +29,17 @@
 | 9 | Footer | T12 |
 | 10 | Images / alt text | T13 |
 | — | Measure, gates, honest budget | T1, T14 |
+
+---
+
+## Execution status (2026-12-19)
+
+- **Code:** T2–T13 implemented in `3aa76a5`; follow-up contrast + E2E locator fixes in the next commit.
+- **Unit tests:** 99 files / 887 tests passed. `npm run typecheck` 0 errors. `npm run lint` 0 errors / 5 frozen server warnings.
+- **Build:** production build green (`NEXT_PUBLIC_E2E_ERROR_ROUTE=1 DOWNLOAD_STATS_TOKEN=e2e-panel-token`).
+- **E2E / axe:** 47 tests with `--workers=1`; `e2e/accessibility.spec.ts` 8/8 passed, 0 blocking violations. Hero nav locator updated to the labelled main navigation.
+- **Lighthouse (lhci mobile default):** one successful run before the contrast fixes: `/` perf 0.35 / a11y 0.97 / seo 0.92, `/recursos` perf 0.76, `/estadisticas` perf 0.55. Re-run after contrast fixes and desktop preset crashed locally with `NO_NAVSTART`; a11y re-verified by axe (8/8).
+- **Open gap:** `/` local perf 0.35 is below the 2026-12-18 baseline 0.38 and does not reach the +0.05 target (0.43). Threshold 0.35 still passes. Record as an explicit gap; do not claim the 0.90/0.43 target.
 
 ---
 
@@ -82,7 +93,7 @@
 
 **Files:** none (record results in the «Execution status» section of this plan).
 
-- [ ] **Step 1: Record the baseline numbers** already measured on 2026-12-18 (do not repeat work unless the checkout changed):
+- [x] **Step 1: Record the baseline numbers** already measured on 2026-12-18 (do not repeat work unless the checkout changed):
 
   | Metric | Value |
   |---|---|
@@ -99,7 +110,7 @@
   | `text-slate/bg-slate/border-slate-*` in portfolio | **0** (21 in `src/features/ask-ai/**`, inside the `.console` scope) |
   | `opacity-50` text / micro-text | `text-[8px]`–`text-[11px]` in Hero and several cards |
 
-- [ ] **Step 2: Confirm the content gates as «before» evidence**
+- [x] **Step 2: Confirm the content gates as «before» evidence**
 
   ```bash
   npm run typecheck
@@ -118,7 +129,7 @@
 
 **Files:** create `src/components/ui/MotionProvider.tsx` (+ test), modify `src/app/layout.tsx`, `src/test-utils/framer-motion.tsx`.
 
-- [ ] **Step 1: Create `src/components/ui/MotionProvider.tsx`**
+- [x] **Step 1: Create `src/components/ui/MotionProvider.tsx`**
 
   ```tsx
   'use client'
@@ -136,7 +147,7 @@
   }
   ```
 
-- [ ] **Step 2: Wrap the app tree in `src/app/layout.tsx`** — inside `ThemeProvider`, around `ObservabilityProvider` (so the copilot panel is covered too):
+- [x] **Step 2: Wrap the app tree in `src/app/layout.tsx`** — inside `ThemeProvider`, around `ObservabilityProvider` (so the copilot panel is covered too):
 
   ```tsx
   <ThemeProvider initialPreference={initialTheme}>
@@ -148,15 +159,15 @@
   </ThemeProvider>
   ```
 
-- [ ] **Step 3: Test mock parity** — in `src/test-utils/framer-motion.tsx` (and any inline `vi.mock('framer-motion')` in tests that render components using `MotionProvider`), add:
+- [x] **Step 3: Test mock parity** — in `src/test-utils/framer-motion.tsx` (and any inline `vi.mock('framer-motion')` in tests that render components using `MotionProvider`), add:
 
   ```ts
   MotionConfig: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   ```
 
-- [ ] **Step 4: Test `MotionProvider.test.tsx`** — renders children; asserts a `MotionConfig` element is present with `reducedMotion="user"` (mock `framer-motion` and inspect props).
+- [x] **Step 4: Test `MotionProvider.test.tsx`** — renders children; asserts a `MotionConfig` element is present with `reducedMotion="user"` (mock `framer-motion` and inspect props).
 
-- [ ] **Step 5: Verify**
+- [x] **Step 5: Verify**
 
   ```bash
   npx vitest run src/components/ui/MotionProvider.test.tsx
@@ -173,15 +184,15 @@
 
 **Files:** `AuditHub.tsx:53`, `CaseStudyDetail.tsx:106,137,235,258`, `Blog.tsx:15`, `Perfil.tsx:175`, `SCAudit.tsx:219,421`.
 
-- [ ] **Step 1:** For each site above, add `viewport={{ once: true, margin: '-80px' }}` (keep any existing `viewport` merge; do not duplicate the prop). Leave the 4 `whileInView` in test files untouched.
-- [ ] **Step 2:** Confirm no `whileInView` remains without `once`:
+- [x] **Step 1:** For each site above, add `viewport={{ once: true, margin: '-80px' }}` (keep any existing `viewport` merge; do not duplicate the prop). Leave the 4 `whileInView` in test files untouched.
+- [x] **Step 2:** Confirm no `whileInView` remains without `once`:
 
   ```bash
   grep -rn "whileInView" src/features -A2 | grep -B1 -A2 "whileInView" | grep -c "once: true"
   ```
 
   Expected: every `whileInView` in `src/features/portfolio/*.tsx` (non-test) is followed by `viewport={{ once: true … }}`.
-- [ ] **Step 3: Verify**
+- [x] **Step 3: Verify**
 
   ```bash
   npm run typecheck
@@ -196,12 +207,12 @@
 
 **Files:** `Hero.tsx:188` (scroll hint), `Contacto.tsx:181,199` (availability glow + dot), `Proyecto.tsx:352`, `PurdueModel2D.tsx:257`, `SIEMDashboard.tsx:333`.
 
-- [ ] **Step 1:** In each of these components, read `const reduce = useReducedMotion()` and make the `animate` prop conditional:
+- [x] **Step 1:** In each of these components, read `const reduce = useReducedMotion()` and make the `animate` prop conditional:
   - `Hero` scroll line: `animate={reduce ? undefined : { y: [0, 8, 0] }}`, `transition={reduce ? undefined : { repeat: Infinity, … }}`.
   - `Contacto` availability: the `boxShadow` keyframe array and the dot `opacity` keyframe run only when `!reduce`; with `reduce`, render static styling.
   - `Proyecto`, `PurdueModel2D`, `SIEMDashboard`: same pattern — static icon/dot when reduced.
-- [ ] **Step 2:** CSS-only animations (`scanline`, `nv-flicker`, `console-eq`, `animate-pulse`) already stop through the global `@media (prefers-reduced-motion: reduce)` rule in `globals.css`; do not duplicate guards for them.
-- [ ] **Step 3: Verify**
+- [x] **Step 2:** CSS-only animations (`scanline`, `nv-flicker`, `console-eq`, `animate-pulse`) already stop through the global `@media (prefers-reduced-motion: reduce)` rule in `globals.css`; do not duplicate guards for them.
+- [x] **Step 3: Verify**
 
   ```bash
   npx vitest run src/features/portfolio/Hero.test.tsx src/features/portfolio/Contacto.test.tsx src/features/portfolio/PurdueModel2D.test.tsx
@@ -220,27 +231,27 @@
 
 Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
-- [ ] **Step 1: Calm the background layers**
+- [x] **Step 1: Calm the background layers**
   - Radial glow: `rgba(30,144,255,0.07)` → `var(--hero-glow)`; add `--hero-glow: rgba(13, 95, 169, 0.06)` in `:root` and `rgba(30, 144, 255, 0.06)` in `.dark`.
   - Photo card: drop `shadow-[0_0_80px_rgba(30,144,255,0.1)]` → `shadow-[var(--glow-blue)]`; replace `border-blue-500/20` with `border-[var(--surface-border)]` and the two corner brackets `border-blue-500/40` → `border-[color-mix(in_srgb,var(--blue)_55%,transparent)]`.
   - Photo: remove `grayscale group-hover:grayscale-0` (recruiters should see the person, not a hover effect); keep `object-cover` + `sizes` + `priority`.
   - Status pill: `text-[8px] sm:text-[9px]` → `text-xs` (12 px minimum), keep `bg-black/60` (inside the photo only).
   - `ParticleCanvas`: render inside a wrapper `<div className="opacity-60 pointer-events-none">` so the particle field sits behind the text without competing.
-- [ ] **Step 2: Title and subtitle typography**
+- [x] **Step 2: Title and subtitle typography**
   - `h1`: `font-extrabold` → `font-bold`; size `text-[clamp(1.3rem,7vw,2.5rem)] lg:text-[clamp(2.2rem,5vw,3.8rem)]` → `text-[clamp(1.6rem,7vw,2.75rem)] lg:text-[clamp(2.4rem,5vw,4rem)]`, `leading-[1.07]`, `tracking-tight`.
   - Subtitle line: `text-[0.32em] sm:text-[0.38em]` stays (it scales with the h1) but `font-medium` and no `opacity-90` (use `--gold` directly; it passes AA on `--bg` per contrast test — re-run the test).
   - Role line: `text-[14px] … font-bold … uppercase italic` → `text-sm sm:text-base font-semibold uppercase tracking-[0.12em]` (drop italic).
   - Remove `opacity-80` on the role-details line and the tagline; use `--text-muted` (contrast-tested) instead. Tagline: `text-xs sm:text-sm leading-relaxed` and drop `font-light`.
-- [ ] **Step 3: CTAs**
+- [x] **Step 3: CTAs**
   - Touch target ≥ 44 px: `min-h-11 px-7 sm:px-8 py-3 rounded-xl` and label `text-xs sm:text-sm font-semibold tracking-[0.1em]` (was `text-[9px] sm:text-[10px]`).
   - Primary CTA: remove `whileHover={{ backgroundColor: '#3b82f6' }}` (hardcoded hex and hover may break the `--primary-foreground` contrast) → use `hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)]`; keep a subtle `whileHover={{ y: -1 }}`.
   - Secondary CTA: same sizing; keep `border border-[var(--border-interactive)]`, add `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]` on both links.
   - Wrap block `gap-3 sm:gap-4 justify-center lg:justify-start pt-4`.
-- [ ] **Step 4: Spacing**
+- [x] **Step 4: Spacing**
   - `hero-copy`: `space-y-5 sm:space-y-6`; tagline margin `mb-6 sm:mb-8` (already); scroll hint block `pt-10` → `pt-8` and delay `1.8` → `0.9` (recruiter should see the cues quickly).
   - Hero section keeps `min-h-[88svh]` instead of `min-h-screen` (mobile URL bar + leaves a hint of the next section).
   - Section padding: `px-6 py-20 sm:py-28` (matches T9).
-- [ ] **Step 5: Verify** — `Hero.test.tsx` renders the text keys unchanged; run contrast test.
+- [x] **Step 5: Verify** — `Hero.test.tsx` renders the text keys unchanged; run contrast test.
 
   ```bash
   npx vitest run src/features/portfolio/Hero.test.tsx src/lib/design-tokens.contrast.test.ts
@@ -255,16 +266,16 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
 **Files:** `src/app/globals.css`, `src/features/portfolio/{Blog,Proyecto,AuditHub,TrustBadges}.tsx`.
 
-- [ ] **Step 1: Scanlines only in dark theme, weaker**
+- [x] **Step 1: Scanlines only in dark theme, weaker**
   - In `globals.css`, change `.scanline-container::after` → `.dark .scanline-container::after`; opacity `rgba(30, 144, 255, 0.05)` → `0.03`; duration `8s` → `12s`. Keep `.scanline-container { position: relative; overflow: hidden; }`.
-- [ ] **Step 2: Remove scanlines from content cards** — drop the `scanline-container` class from:
+- [x] **Step 2: Remove scanlines from content cards** — drop the `scanline-container` class from:
   - `Blog.tsx:20` (article card),
   - `Proyecto.tsx:187` (case-study shell),
   - `AuditHub.tsx:162` (hub shell).
   Keep it only on instrument panels: `SIEMDashboard.tsx:350`, `PurdueModel2D.tsx:115`, `SCAudit.tsx:248,515`.
-- [ ] **Step 3: Night-vision overlay leak fix** — `.night-vision-card::before` (the green scanline + `nv-flicker`) is currently NOT gated to `.dark`, only the `filter` is. Move the `::before` block under `.dark .night-vision-card::before` so light mode has no green flicker. Keep the dark filter as-is (already gated).
-- [ ] **Step 4: Drop dead CSS** — `@keyframes data-flow` has no callers in `src/` (grep confirms). Delete the keyframes block. Keep `.gradient-text`, `.glow-blue`, `.glow-gold`, `.tech-tag`, `.sec-divider` (verify each has at least one call site first with grep; delete any that is unused).
-- [ ] **Step 5: Verify**
+- [x] **Step 3: Night-vision overlay leak fix** — `.night-vision-card::before` (the green scanline + `nv-flicker`) is currently NOT gated to `.dark`, only the `filter` is. Move the `::before` block under `.dark .night-vision-card::before` so light mode has no green flicker. Keep the dark filter as-is (already gated).
+- [x] **Step 4: Drop dead CSS** — `@keyframes data-flow` has no callers in `src/` (grep confirms). Delete the keyframes block. Keep `.gradient-text`, `.glow-blue`, `.glow-gold`, `.tech-tag`, `.sec-divider` (verify each has at least one call site first with grep; delete any that is unused).
+- [x] **Step 5: Verify**
 
   ```bash
   grep -rn "scanline-container" src --include=*.tsx
@@ -281,7 +292,7 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
 **Files:** `src/app/globals.css`, `src/features/portfolio/{Blog,Proyecto,Contacto,Experiencia,Certificaciones,TrustBadges}.tsx`, `src/features/ask-ai/components/ask-ai/**` (slate classes only).
 
-- [ ] **Step 1: Add card tokens** in `:root` (and the dark equivalent in `.dark`):
+- [x] **Step 1: Add card tokens** in `:root` (and the dark equivalent in `.dark`):
 
   ```css
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
@@ -289,18 +300,18 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
   ```
 
   Dark: `--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);`
-- [ ] **Step 2: Uniform card recipe** — one set of classes for every content card:
+- [x] **Step 2: Uniform card recipe** — one set of classes for every content card:
   `rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)]` (plus `h-full flex flex-col` where cards sit in a grid). Apply to:
   - `Blog` card (drop `glass`, `hover:shadow-[0_10px_40px_rgba(30,144,255,0.1)]`, `group-hover:-translate-y-1`);
   - `Proyecto` shell (`rounded-3xl p-6 sm:p-10` → the standard card recipe, `p-6 sm:p-8`);
   - `Contacto` action cards (inline `borderRadius: 14` → 16, `border`/`background` stay per-service tint, shadow `var(--shadow-card)`);
   - `TrustBadges` tiles (`night-vision-card`), `Certificaciones` credential cards (T11 sizes them), `Experiencia` achievement chips (`rounded-lg` fine — chips are not cards).
   - Hero photo and console panels (`SIEM`, `AskAI`) are **not** content cards — leave them.
-- [ ] **Step 3: Token-migrate the ask-ai console slate classes** (21 hits, all inside `.console`, where tokens are re-pinned to dark values in `globals.css`):
+- [x] **Step 3: Token-migrate the ask-ai console slate classes** (21 hits, all inside `.console`, where tokens are re-pinned to dark values in `globals.css`):
   - `border-slate-800` → `border-[var(--surface-border)]`, `border-slate-800/50` → `border-[var(--surface-border)]/60`, `bg-slate-900/70` → `bg-[var(--surface)]/70`, `bg-slate-900/30` → `bg-[var(--surface)]/30`, `bg-slate-900` → `bg-[var(--surface)]`, `bg-slate-950/95` → `bg-[#0A192F]/95` → use `bg-[var(--background)]/95`, `bg-slate-700/50` → `bg-[var(--surface-fill-strong)]`, `placeholder-slate-500` → `placeholder-[var(--text-subtle)]`, `before:bg-slate-700/50` → `before:bg-[var(--surface-border-strong)]`.
   - Keep `border-red-800/50` / `border-red-800/40` (error semantics) unless contrast tests object.
   - Files: `AskAIMessageList.tsx:141`, `AskAIErrorBoundary.tsx:34`, `AskAIHeader.tsx:60,144`, `AskAIPromptInput.tsx:33,43`, `AskAIPanel.tsx:42`, `AskAISourcesSidebar.tsx:37,38,59`, `tools/{WhoisResultCard:68,130; ToolCallCard:112,179,262,269; HttpHeadersResultCard:73; PortAnalyzerResultCard:51; DnsResultCard:40; SslResultCard:99; TechStackResultCard:37}`.
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
   ```bash
   grep -rnE "(text|bg|border)-slate-[0-9]+|placeholder-slate" src --include=*.tsx   # expect 0
@@ -316,18 +327,18 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
 **Files:** `src/components/ui/SectionHeader.tsx`, `src/features/portfolio/*` (micro-text and weights only).
 
-- [ ] **Step 1: Minimum sizes** — replace every `text-[8px]`, `text-[9px]`, `text-[10px]`, `text-[11px]` used for readable copy with `text-xs` (12 px) or `text-sm` (14 px). Decorative `aria-hidden` glyphs may stay smaller. Search first:
+- [x] **Step 1: Minimum sizes** — replace every `text-[8px]`, `text-[9px]`, `text-[10px]`, `text-[11px]` used for readable copy with `text-xs` (12 px) or `text-sm` (14 px). Decorative `aria-hidden` glyphs may stay smaller. Search first:
 
   ```bash
   grep -rnE "text-\[(8|9|10|11)px\]" src/features/portfolio src/components/ui --include=*.tsx
   ```
 
   Known sites: Hero (protocol badge `text-[9px] sm:text-[10px]` → `text-xs`, status pill handled in T5), Experiencia period/badges/tags (`text-[10px]`/`text-[11px]` → `text-xs`), Proyecto, Certificaciones, Stack, `SectionHeader` label stays `text-xs`.
-- [ ] **Step 2: Weight noise** — allow only: `font-normal` body, `font-medium` labels, `font-semibold` card titles/buttons, `font-bold` h1/h2/h3. Replace `font-extrabold`, `font-black`, `font-light` in `src/features/portfolio/*` and `SectionHeader.tsx`:
+- [x] **Step 2: Weight noise** — allow only: `font-normal` body, `font-medium` labels, `font-semibold` card titles/buttons, `font-bold` h1/h2/h3. Replace `font-extrabold`, `font-black`, `font-light` in `src/features/portfolio/*` and `SectionHeader.tsx`:
   - `SectionHeader` h2: `font-bold` → `font-semibold`, keep `clamp(1.6rem, 3vw, 2.2rem)` and `color: var(--text-primary)`.
   - `Experiencia` h3 `font-extrabold` → `font-semibold`; hero h1 `font-bold` (T5).
-- [ ] **Step 3: Token text tiers** — replace `color: var(--text)` for body copy with `var(--text-primary)`; secondary copy uses `var(--text-secondary)`; captions `var(--text-muted)`; do not use `var(--text-faint)` for anything a recruiter must read (it is the faintest AA tier). Remove every `opacity-*` applied to text containers (`opacity-80`, `opacity-90`, `opacity-50`) — replace with the correct token tier so contrast stays verified.
-- [ ] **Step 4: Verify** — contrast suite + accessibility unit tests.
+- [x] **Step 3: Token text tiers** — replace `color: var(--text)` for body copy with `var(--text-primary)`; secondary copy uses `var(--text-secondary)`; captions `var(--text-muted)`; do not use `var(--text-faint)` for anything a recruiter must read (it is the faintest AA tier). Remove every `opacity-*` applied to text containers (`opacity-80`, `opacity-90`, `opacity-50`) — replace with the correct token tier so contrast stays verified.
+- [x] **Step 4: Verify** — contrast suite + accessibility unit tests.
 
   ```bash
   npx vitest run src/lib/design-tokens.contrast.test.ts src/features/portfolio/accessibility.test.tsx
@@ -342,16 +353,16 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
 **Files:** `src/app/globals.css`; sections in `Arquitectura`, `AuditHub`, `Blog`, `Certificaciones`, `Contacto`, `Experiencia`, `Perfil`, `Proyecto`, `SCAudit`, `SIEMDashboard`, `Stack`, `TrustBadges`, `src/features/recursos/Recursos.tsx`.
 
-- [ ] **Step 1: One rhythm** — every top-level section gets the same Tailwind classes `py-20 sm:py-28 px-6 lg:px-8` (except `Hero`, which has its own spacing from T5, and `CaseStudyDetail` inner sections which keep `py-24`). Use the classes directly; do not add a custom utility. Current spread to replace: `py-20 sm:py-32 px-4 sm:px-6 md:px-8` (Arquitectura, Contacto, Experiencia, Perfil, Stack, SIEMDashboard), `py-16 sm:py-24 px-4 sm:px-6 md:px-8` (Certificaciones, TrustBadges), `py-24 sm:py-32` without horizontal padding (AuditHub, Blog, Proyecto), and `Recursos.tsx` / `SCAudit.tsx` (align to the same classes).
-- [ ] **Step 2: Remove the `!important` mobile override** in `globals.css`:
+- [x] **Step 1: One rhythm** — every top-level section gets the same Tailwind classes `py-20 sm:py-28 px-6 lg:px-8` (except `Hero`, which has its own spacing from T5, and `CaseStudyDetail` inner sections which keep `py-24`). Use the classes directly; do not add a custom utility. Current spread to replace: `py-20 sm:py-32 px-4 sm:px-6 md:px-8` (Arquitectura, Contacto, Experiencia, Perfil, Stack, SIEMDashboard), `py-16 sm:py-24 px-4 sm:px-6 md:px-8` (Certificaciones, TrustBadges), `py-24 sm:py-32` without horizontal padding (AuditHub, Blog, Proyecto), and `Recursos.tsx` / `SCAudit.tsx` (align to the same classes).
+- [x] **Step 2: Remove the `!important` mobile override** in `globals.css`:
 
   ```css
   @media (max-width: 768px) { section { padding-left: 1.25rem !important; padding-right: 1.25rem !important; } }
   ```
 
   Delete the `section { … !important }` block; keep `@media (max-width: 768px) { body { font-size: 15px } }` and `section { scroll-margin-top: 92px }`. With `px-6` (1.5rem) on mobile, the override is no longer needed and was fighting per-section padding.
-- [ ] **Step 3: Section order** — verify `src/app/page.tsx`: Hero → Perfil → Experiencia → Certificaciones → Arquitectura → TrustBadges → Stack → SIEMDashboard → AuditHub → SCAudit → Proyecto → Blog → Recursos → Contacto. Do not reorder (anchors and tests depend on it); only fix the duplicated comment number `6.5` → `7` and `7 CTA` → `8 CTA`.
-- [ ] **Step 4: Verify**
+- [x] **Step 3: Section order** — verify `src/app/page.tsx`: Hero → Perfil → Experiencia → Certificaciones → Arquitectura → TrustBadges → Stack → SIEMDashboard → AuditHub → SCAudit → Proyecto → Blog → Recursos → Contacto. Do not reorder (anchors and tests depend on it); only fix the duplicated comment number `6.5` → `7` and `7 CTA` → `8 CTA`.
+- [x] **Step 4: Verify**
 
   ```bash
   grep -rn "section-shell\|py-20 sm:py-28\|!important" src/app/globals.css src/features --include=*.tsx
@@ -366,16 +377,16 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
 **Files:** `src/features/portfolio/Experiencia.tsx`, `Experiencia.test.tsx`.
 
-- [ ] **Step 1: Hierarchy** — per job, promote the **role** to the heading and demote the company:
+- [x] **Step 1: Hierarchy** — per job, promote the **role** to the heading and demote the company:
   - `<h3>` becomes `t(job.roleKey)` (`text-lg md:text-xl font-semibold text-[var(--text-primary)]`).
   - Company: `<p className="text-sm text-[var(--text-secondary)]">{job.company}</p>`.
   - Period: `text-xs uppercase tracking-[0.08em]` with `textColor(job.color)` (already AA-mapped via `COLOR_TOKEN`).
   - Keep the badge pill; size `text-xs` (was `text-[10px]`).
-- [ ] **Step 2: Fewer icons** — remove the `<Icon>` from each achievement chip (5 chips × 4 jobs = icon noise); keep the text in `--text-secondary`, `text-sm`. Keep the section-level badge row (`✦` list) but `text-xs` → `text-sm` and smaller vertical margin (`mb-8 md:mb-12`).
-- [ ] **Step 3: Cleaner bullets** — `text-sm text-[var(--text-muted)]` → `text-sm text-[var(--text-secondary)]` for readability; keep the `▸` marker with `textColor`; `space-y-2`.
-- [ ] **Step 4: Tags** — `text-xs font-medium` (was `text-[10px] font-semibold`), `px-3 py-1`.
-- [ ] **Step 5: Update `Experiencia.test.tsx`** for the heading/company swap and the removed chip icons (assert role heading, company text, bullet, tag).
-- [ ] **Step 6: Verify**
+- [x] **Step 2: Fewer icons** — remove the `<Icon>` from each achievement chip (5 chips × 4 jobs = icon noise); keep the text in `--text-secondary`, `text-sm`. Keep the section-level badge row (`✦` list) but `text-xs` → `text-sm` and smaller vertical margin (`mb-8 md:mb-12`).
+- [x] **Step 3: Cleaner bullets** — `text-sm text-[var(--text-muted)]` → `text-sm text-[var(--text-secondary)]` for readability; keep the `▸` marker with `textColor`; `space-y-2`.
+- [x] **Step 4: Tags** — `text-xs font-medium` (was `text-[10px] font-semibold`), `px-3 py-1`.
+- [x] **Step 5: Update `Experiencia.test.tsx`** for the heading/company swap and the removed chip icons (assert role heading, company text, bullet, tag).
+- [x] **Step 6: Verify**
 
   ```bash
   npx vitest run src/features/portfolio/Experiencia.test.tsx src/lib/design-tokens.contrast.test.ts
@@ -390,11 +401,11 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
 **Files:** `src/features/portfolio/Certificaciones.tsx`, `Certificaciones.test.tsx`.
 
-- [ ] **Step 1: Uniform grid** — credential cards and framework cards in `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-fr`; each card `h-full flex flex-col` with the T7 card recipe; equal padding `p-5 sm:p-6`; titles `text-base font-semibold`, descriptors `text-sm text-[var(--text-secondary)]`.
-- [ ] **Step 2: Filter UX** — category filter buttons: `min-h-11 px-4` (44 px target), `aria-pressed={active === key}` (already? if not, add), visible focus ring `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]`, count of results stays announced (`aria-live="polite"` on the results count if present; otherwise leave).
-- [ ] **Step 3: Course list** — keep the current PDF/modal viewer logic untouched (security-sensitive keyboard blocking stays). Only spacing/typography: row `text-sm`, row padding `py-3`, file icon size fixed, modal unchanged.
-- [ ] **Step 4: Update `Certificaciones.test.tsx`** for any role/class changes; assert filter toggles and that badges remain reachable.
-- [ ] **Step 5: Verify**
+- [x] **Step 1: Uniform grid** — credential cards and framework cards in `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-fr`; each card `h-full flex flex-col` with the T7 card recipe; equal padding `p-5 sm:p-6`; titles `text-base font-semibold`, descriptors `text-sm text-[var(--text-secondary)]`.
+- [x] **Step 2: Filter UX** — category filter buttons: `min-h-11 px-4` (44 px target), `aria-pressed={active === key}` (already? if not, add), visible focus ring `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]`, count of results stays announced (`aria-live="polite"` on the results count if present; otherwise leave).
+- [x] **Step 3: Course list** — keep the current PDF/modal viewer logic untouched (security-sensitive keyboard blocking stays). Only spacing/typography: row `text-sm`, row padding `py-3`, file icon size fixed, modal unchanged.
+- [x] **Step 4: Update `Certificaciones.test.tsx`** for any role/class changes; assert filter toggles and that badges remain reachable.
+- [x] **Step 5: Verify**
 
   ```bash
   npx vitest run src/features/portfolio/Certificaciones.test.tsx
@@ -409,20 +420,20 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
 **Files:** `src/features/portfolio/Contacto.tsx`, `Footer.tsx`, `Contacto.test.tsx`, `Footer.test.tsx`, `src/context/translations/{contact,footer}.ts`, `LanguageContext` tests if keys are asserted.
 
-- [ ] **Step 1: Contact action cards** —
+- [x] **Step 1: Contact action cards** —
   - labels `text-base font-semibold` (was `0.95rem/700`), sub `text-xs text-[var(--text-muted)]` (was `0.72rem`);
   - card `min-h-[72px]`, padding `p-5`, T7 radius/shadow; keep per-service tint on background/border;
   - icon circle 44 px; keep the three verified links: LinkedIn, CV download, Credly. **No phone and no email** (A5).
   - hover: `y: -2` only; remove the per-card `boxShadow` hex hover (`0 8px 32px ${a.color}22`) — use `borderColor` change + `var(--shadow-card)`.
-- [ ] **Step 2: Prominent primary CTA** — make the LinkedIn card the primary action: add a small `t('contact.primary_badge')` pill? No — do not invent copy. Instead, order LinkedIn first (already) and increase its size: `style.border` to `2px`, font-weight 600 already; or wrap the section description in a larger lead (`text-base sm:text-lg text-[var(--text-secondary)]`). Choose the lead-size change only; no new strings.
-- [ ] **Step 3: Availability badge** — remove the infinite `boxShadow`/`opacity` pulse in JS (T4 already gates it); in this task make it static by default and apply the pulse only when `!reduce`. Keep the `color-mix` AA-verified colors.
-- [ ] **Step 4: Footer** — restructure into a professional footer:
+- [x] **Step 2: Prominent primary CTA** — make the LinkedIn card the primary action: add a small `t('contact.primary_badge')` pill? No — do not invent copy. Instead, order LinkedIn first (already) and increase its size: `style.border` to `2px`, font-weight 600 already; or wrap the section description in a larger lead (`text-base sm:text-lg text-[var(--text-secondary)]`). Choose the lead-size change only; no new strings.
+- [x] **Step 3: Availability badge** — remove the infinite `boxShadow`/`opacity` pulse in JS (T4 already gates it); in this task make it static by default and apply the pulse only when `!reduce`. Keep the `color-mix` AA-verified colors.
+- [x] **Step 4: Footer** — restructure into a professional footer:
   - remove the «Construido con Next.js 16 · Framer Motion · Three.js» line (`footer.built_with`) — technical noise. Delete the key from `src/context/translations/footer.ts` (ES + EN) and update tests that assert it (`Footer.test.tsx`, `LanguageContext.test.tsx` if present).
   - row 1: `Juan Felipe Palacios · IT/OT Cybersecurity Architect · Neuquén, Argentina` (keep, `text-sm`, `--text-secondary`).
   - row 2: `<nav aria-label={t('footer.nav_label')}>` (new key, ES «Enlaces del pie», EN «Footer links») with `flex flex-wrap justify-center gap-x-5 gap-y-2`: Recursos, Estadísticas, LinkedIn, GitHub, Credly, Cookies button; each link `py-2 text-sm underline-offset-4 hover:underline`. Add the new `footer.nav_label` key to both locales.
   - remove inline `style={{ color: 'inherit' }}` where a class works; keep the CSS-variable colors for contrast on `--bg`.
   - keep `pb-28 md:pb-24` so the floating copilot button does not cover links.
-- [ ] **Step 5: Update tests** (`Contacto.test.tsx`, `Footer.test.tsx`, `LanguageContext.test.tsx` only if affected) and run:
+- [x] **Step 5: Update tests** (`Contacto.test.tsx`, `Footer.test.tsx`, `LanguageContext.test.tsx` only if affected) and run:
 
   ```bash
   npx vitest run src/features/portfolio/Contacto.test.tsx src/features/portfolio/Footer.test.tsx src/context/LanguageContext.test.tsx
@@ -437,7 +448,7 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
 **Files:** `public/textures/*.jpg` (optional), `src/lib/csp.test.ts` (only if thresholds change); code changes only if the audit finds a defect.
 
-- [ ] **Step 1: Confirm the code baseline** —
+- [x] **Step 1: Confirm the code baseline** —
   - Native `<img>` in app code: **0** (only the `next/image` mock in tests). Nothing to migrate.
   - List every `<Image` and its `alt`/`sizes`:
 
@@ -446,9 +457,9 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
     ```
 
     Expected: hero photo `alt={t('profile.photo_alt')}`; certification/course previews have descriptive alt or `alt=""` when decorative (axe passes today). Fix any `alt` that is empty for informative images or duplicated from adjacent text (axe advisory).
-- [ ] **Step 2: Confirm all `next/image` point to `.webp`** except OG/textures (not rendered via `next/image`). Any `.jpg` referenced through `Image` must switch to its existing `.webp` sibling in `public/`; verify the file exists before changing.
-- [ ] **Step 3 (optional, only if T14 shows the 3D map hurts perf):** re-encode `public/textures/earth-blue-marble.jpg` (226 KB) to ~120 KB (max edge 1024 px, JPEG q 78) keeping the filename/format. Guard: `src/lib/csp.test.ts` pins `< 400 KB` and `≥ 3` texture files — keep it green. Do **not** touch `public/og/*.jpg`.
-- [ ] **Step 4: Verify**
+- [x] **Step 2: Confirm all `next/image` point to `.webp`** except OG/textures (not rendered via `next/image`). Any `.jpg` referenced through `Image` must switch to its existing `.webp` sibling in `public/`; verify the file exists before changing.
+- [x] **Step 3 (optional, only if T14 shows the 3D map hurts perf):** re-encode `public/textures/earth-blue-marble.jpg` (226 KB) to ~120 KB (max edge 1024 px, JPEG q 78) keeping the filename/format. Guard: `src/lib/csp.test.ts` pins `< 400 KB` and `≥ 3` texture files — keep it green. Do **not** touch `public/og/*.jpg`.
+- [x] **Step 4: Verify**
 
   ```bash
   npx vitest run src/lib/csp.test.ts
@@ -463,7 +474,7 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
 
 **Files:** `lighthouserc.json`, `src/lighthouse-budget.test.ts`, `README.md`, `docs/superpowers/specs/2026-12-18-portfolio-premium-security-seo-design.md` (status line only), this plan (Execution status table + checkboxes).
 
-- [ ] **Step 1: Fast gates**
+- [x] **Step 1: Fast gates**
 
   ```bash
   npm run typecheck
@@ -471,14 +482,14 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
   npx vitest run src/lib/design-tokens.contrast.test.ts src/features/portfolio src/context/LanguageContext.test.tsx
   ```
 
-- [ ] **Step 2: Full unit suite** (≈4.5 min)
+- [x] **Step 2: Full unit suite** (≈4.5 min)
 
   ```bash
   npm run test
   ```
 
   Record the new file/test counts; update `README.md` and the plan status if they changed.
-- [ ] **Step 3: Production build + E2E + axe** (clean port; kill stale `next-server` first)
+- [x] **Step 3: Production build + E2E + axe** (clean port; kill stale `next-server` first)
 
   ```bash
   NEXT_PUBLIC_E2E_ERROR_ROUTE=1 DOWNLOAD_STATS_TOKEN=e2e-panel-token npm run build
@@ -489,7 +500,7 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
   ```
 
   Expected: 13 specs / 47 tests green; `e2e/accessibility.spec.ts` 8 passed, 0 advisories (both themes, `/` and `/login`).
-- [ ] **Step 4: Lighthouse on the built app**
+- [x] **Step 4: Lighthouse on the built app**
 
   ```bash
   npx @lhci/cli autorun --collect.startServerCommand="npx next start -p 3101" --collect.startServerReadyPattern="[Rr]eady"
@@ -498,14 +509,14 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
   Record perf/a11y/bp/seo per URL in the plan «Execution status».
   - Update `lighthouserc.json` `categories:performance.minScore` **only** to `measured worst − 0.03` if the measured worst improved; update `src/lighthouse-budget.test.ts` to the same value.
   - **Do not** write a number the local run cannot reach. The spec target «home perf ≥ 90» depends on the 3D/canvas payload; if `/` stays below 0.90, record the gap explicitly in the plan and hand it to Phase 3 (Core Web Vitals) — do not mark that spec criterion as met.
-- [ ] **Step 5: Bilingual + honest strings check**
+- [x] **Step 5: Bilingual + honest strings check**
 
   ```bash
   grep -rn "opacity-[0-9]" src/features/portfolio --include=*.tsx | grep -i "text\|<p\|<span\|<h" || true
   ```
 
   Confirm every new text key exists in both ES and EN dictionaries.
-- [ ] **Step 6: Bookkeeping + push**
+- [x] **Step 6: Bookkeeping + push**
 
   - Mark every checkbox `[x]` in this plan and fill the Execution status table (commits, measured numbers, open gaps).
   - Add a status line to the spec under Phase 1: «Phase 1 implemented — see `docs/superpowers/plans/2026-12-18-premium-aesthetics-phase1.md`; perf target remaining: …».

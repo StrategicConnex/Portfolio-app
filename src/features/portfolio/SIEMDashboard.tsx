@@ -353,7 +353,7 @@ export default function SIEMDashboard() {
             {/* Main Log Area */}
             <div className="lg:col-span-2 space-y-8">
               <div>
-                <h4 className="text-xs text-blue-400 tracking-[2px] uppercase mb-4 font-bold">
+                <h4 className="text-xs text-[var(--primary)] tracking-[2px] uppercase mb-4 font-bold">
                   ▶ {t('siem.ui.event_stream')}
                 </h4>
                 {levelFilter && (
@@ -404,7 +404,7 @@ export default function SIEMDashboard() {
               </div>
 
               <div>
-                <h4 className="text-xs text-blue-400 tracking-[2px] uppercase mb-4 font-bold">
+                <h4 className="text-xs text-[var(--primary)] tracking-[2px] uppercase mb-4 font-bold">
                   {t('siem.ui.feed_status')}
                 </h4>
                 <div className="bg-black/30 border border-[var(--surface-border)] rounded-xl p-3">
@@ -419,7 +419,7 @@ export default function SIEMDashboard() {
                       <span
                         style={{
                           background: feed.live ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
-                          color: feed.live ? '#10B981' : '#EF4444',
+                          color: feed.live ? 'var(--ok)' : 'var(--danger)',
                         }}
                         className="rounded-full px-2 py-0.5 text-xs font-bold font-mono"
                       >
@@ -435,7 +435,7 @@ export default function SIEMDashboard() {
             <div className="space-y-8">
               {/* Threat Summary */}
               <div>
-                <h4 className="text-xs text-red-500 tracking-[2px] uppercase mb-4 font-bold">
+                <h4 className="text-xs text-[var(--danger)] tracking-[2px] uppercase mb-4 font-bold">
                   {t('siem.ui.threat_summary')}
                 </h4>
                 <div className="grid grid-cols-2 gap-2" aria-live="polite" aria-label={t('siem.ui.threat_summary_aria')}>
@@ -476,7 +476,7 @@ export default function SIEMDashboard() {
                   { title: t('siem.ui.botnet_families'), rows: malwareRows },
                 ].map((section) => (
                   <div key={section.title}>
-                    <h4 className="text-xs text-blue-400 tracking-[2px] uppercase mb-3 font-bold">
+                    <h4 className="text-xs text-[var(--primary)] tracking-[2px] uppercase mb-3 font-bold">
                       {section.title}
                     </h4>
                     <div className="space-y-1.5">

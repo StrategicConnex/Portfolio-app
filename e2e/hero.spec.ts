@@ -15,7 +15,7 @@ test.describe('Hero Section', () => {
 
   test('should have a visible Navbar', async ({ page }) => {
     await page.goto('/');
-    const nav = page.locator('nav');
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav).toBeVisible();
   });
 });
