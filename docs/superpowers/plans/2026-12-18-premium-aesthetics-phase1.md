@@ -38,8 +38,8 @@
 - **Unit tests:** 99 files / 887 tests passed. `npm run typecheck` 0 errors. `npm run lint` 0 errors / 5 frozen server warnings.
 - **Build:** production build green (`NEXT_PUBLIC_E2E_ERROR_ROUTE=1 DOWNLOAD_STATS_TOKEN=e2e-panel-token`).
 - **E2E / axe:** 47 tests with `--workers=1`; `e2e/accessibility.spec.ts` 8/8 passed, 0 blocking violations. Hero nav locator updated to the labelled main navigation.
-- **Lighthouse (lhci mobile default):** one successful run before the contrast fixes: `/` perf 0.35 / a11y 0.97 / seo 0.92, `/recursos` perf 0.76, `/estadisticas` perf 0.55. Re-run after contrast fixes and desktop preset crashed locally with `NO_NAVSTART`; a11y re-verified by axe (8/8).
-- **Open gap:** `/` local perf 0.35 is below the 2026-12-18 baseline 0.38 and does not reach the +0.05 target (0.43). Threshold 0.35 still passes. Record as an explicit gap; do not claim the 0.90/0.43 target.
+- **Lighthouse (mobile default, production build, re-run 2026-12-19 after the contrast fixes):** `/` perf **0.35** / a11y **1.00** / bp **1.00** / seo **1.00** (FCP 1.2 s, LCP 8.8 s, TBT 10,620 ms, CLS 0, SI 13.3 s); `/recursos` perf **0.65** / a11y **1.00** / bp **1.00** / seo **1.00**; `/estadisticas` perf **0.59** / a11y **1.00** / bp **1.00** / seo **1.00**. Run with Playwright Chromium 160 (`--disable-features=IsolateOrigins,site-per-process`) because the installed Chrome 159 raised `NO_NAVSTART` (empty `documentLoaderURL` in the trace). All four category thresholds pass.
+- **Open gap:** `/` local perf 0.35 stays below the 2026-12-18 baseline 0.38 and does not reach the +0.05 target (0.43). Threshold 0.35 still passes with no margin. Record as an explicit gap; do not claim the 0.90/0.43 target.
 
 ---
 
