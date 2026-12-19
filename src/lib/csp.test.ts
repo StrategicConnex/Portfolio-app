@@ -1,34 +1,35 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { buildEnforcedCsp } from './csp'
 
 /**
  * Guard of the Content-Security-Policy.
  *
- * The policy lives in `next.config.ts` as a single string, so it is easy to
- * loosen by accident while adding a feature. ADR-001 removed `unpkg.com`
- * from it on purpose: the internal RUM plan forbids any runtime CDN, because
- * a CDN is a third-party dependency the page cannot control and that sees
- * every visitor's IP.
+ * The policy is built by `buildEnforcedCsp` and emitted from `next.config.ts`,
+ * so it is easy to loosen by accident while adding a feature. ADR-001 removed
+ * `unpkg.com` from it on purpose: the internal RUM plan forbids any runtime
+ * CDN, because a CDN is a third-party dependency the page cannot control and
+ * that sees every visitor's IP.
  *
  * This test pins the directives that were closed on purpose, so reopening
  * one has to be an explicit, reviewed change:
  *
- *  - `img-src 'self' data:` — the globe textures are served by the app
+ *  - `img-src 'self' data:` - the globe textures are served by the app
  *    (`public/textures/`), so no remote image host is needed.
- *  - `script-src` keeps `blob:` — troika (the 3D text of @react-three/drei)
+ *  - `script-src` keeps `blob:` - troika (the 3D text of @react-three/drei)
  *    generates the font SDF in a module worker built with
  *    `new Worker(URL.createObjectURL(blob))`. Without that directive the
  *    worker is created but its imported module is blocked, the worker never
  *    initializes, and the exception takes down the whole `<Canvas>`.
+ *  - `unsafe-eval` is development-only (React dev diagnostics) and must never
+ *    leak into the production policy.
  */
 
 const configSource = readFileSync(join(process.cwd(), 'next.config.ts'), 'utf8')
 
 function cspValue(): string {
-  const match = configSource.match(/key: 'Content-Security-Policy'[\s\S]*?value: "([^"]+)"/)
-  expect(match, 'no se encontró la cabecera Content-Security-Policy').not.toBeNull()
-  return match![1]
+  return buildEnforcedCsp(false)
 }
 
 function directive(policy: string, name: string): string {
@@ -38,6 +39,21 @@ function directive(policy: string, name: string): string {
 }
 
 describe('Content-Security-Policy', () => {
+  it('adds unsafe-eval only in development for React diagnostics', () => {
+    const prodScriptSrc = directive(buildEnforcedCsp(false), 'script-src')
+    const devScriptSrc = directive(buildEnforcedCsp(true), 'script-src')
+
+    expect(prodScriptSrc).not.toContain("'unsafe-eval'")
+    expect(devScriptSrc).toContain("'unsafe-eval'")
+    expect(devScriptSrc).toContain("'self'")
+    expect(devScriptSrc).toContain('blob:')
+    expect(directive(buildEnforcedCsp(false), 'worker-src')).not.toContain(
+      "'unsafe-eval'",
+    )
+    expect(configSource).toMatch(/buildEnforcedCsp\(\s*isDev\s*\)/)
+    expect(configSource).toMatch(/NODE_ENV\s*===\s*'development'/)
+  })
+
   it('does not allow any remote image host', () => {
     const imgSrc = directive(cspValue(), 'img-src')
 

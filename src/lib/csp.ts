@@ -1,12 +1,44 @@
 /**
  * Content-Security-Policy helpers.
  *
- * The enforced policy still lives in `next.config.ts` (single string, pinned
- * by `src/lib/csp.test.ts`). This module is the typed seam used by the
- * nonce-based Report-Only flow in `src/proxy.ts`: it builds the policy string
- * from a per-request nonce and the environment, so the same directives cannot
- * drift between runtime and tests.
+ * `buildEnforcedCsp` is the single source of truth for the enforced policy
+ * emitted by `next.config.ts`; `buildCspPolicy` is the typed seam used by the
+ * nonce-based Report-Only flow in `src/proxy.ts`. Sharing the base directives
+ * here keeps runtime and tests from drifting.
  */
+
+/**
+ * Enforced policy attached to every response by `next.config.ts`.
+ * React dev diagnostics require `eval()`, so `unsafe-eval` is added only
+ * when Next runs in development; production never includes it.
+ */
+export function buildEnforcedCsp(isDev: boolean): string {
+  const scriptSrc = [
+    "'self'",
+    "'unsafe-inline'",
+    ...(isDev ? ["'unsafe-eval'"] : []),
+    'blob:',
+    'https://*.vercel-scripts.com',
+    'https://scaudit.vercel.app',
+    'https://*.posthog.com',
+  ].join(' ')
+
+  return (
+    [
+      `default-src ${CSP_BASE_DIRECTIVES['default-src']}`,
+      `script-src ${scriptSrc}`,
+      "style-src 'self' 'unsafe-inline'",
+      `img-src ${CSP_BASE_DIRECTIVES['img-src']}`,
+      `font-src ${CSP_BASE_DIRECTIVES['font-src']}`,
+      `connect-src ${CSP_BASE_DIRECTIVES['connect-src']}`,
+      `worker-src ${CSP_BASE_DIRECTIVES['worker-src']}`,
+      `frame-ancestors ${CSP_BASE_DIRECTIVES['frame-ancestors']}`,
+      `base-uri ${CSP_BASE_DIRECTIVES['base-uri']}`,
+      `form-action ${CSP_BASE_DIRECTIVES['form-action']}`,
+      'report-uri /api/csp-report',
+    ].join('; ') + ';'
+  )
+}
 
 export interface BuildCspPolicyOptions {
   /** Per-request nonce (base64). Required for the nonce flow. */

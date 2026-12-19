@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { buildEnforcedCsp } from './src/lib/csp'
+
+const isDev = process.env.NODE_ENV === 'development'
+const contentSecurityPolicy = buildEnforcedCsp(isDev)
 
 const securityHeaders = [
   {
@@ -42,7 +46,9 @@ const securityHeaders = [
     // directiva, `worker-src` permite crear el worker pero el módulo que
     // importa dentro queda bloqueado, el worker no inicializa y la
     // excepción tumba el <Canvas> entero.
-    value: "default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://*.vercel-scripts.com https://scaudit.vercel.app https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://*.vercel-scripts.com https://vitals.vercel-insights.com https://*.posthog.com wss://*.posthog.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report;",
+    // El único cambio por entorno es `unsafe-eval` en development: React lo
+    // necesita para sus diagnósticos/stack traces y jamás lo usa en prod.
+    value: contentSecurityPolicy,
   },
 ];
 
