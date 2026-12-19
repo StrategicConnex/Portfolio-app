@@ -66,4 +66,18 @@ describe('ParticleCanvas', () => {
     expect(screen.getByTestId('tsparticles')).toBeDefined()
     expect(screen.queryByTestId('loading-fallback')).toBeNull()
   })
+
+  it('caps the render loop and pauses off-focus (perf guard)', () => {
+    const { container } = render(<ParticleCanvas />)
+    const el = screen.getByTestId('tsparticles')
+    const opts = JSON.parse(el.getAttribute('data-options') || '{}')
+    // Perf: a background field must not run at full frame rate forever.
+    expect(opts.fpsLimit).toBeLessThanOrEqual(30)
+    expect(opts.pauseOnBlur).toBe(true)
+    // Accessibility: reduced-motion wiring must be present.
+    expect(opts.motion).toBeDefined()
+    // Theming: no hard-coded black background (it painted a dark box in light).
+    expect(JSON.stringify(opts)).not.toContain('#000000')
+    expect(container.querySelectorAll('[aria-hidden="true"]').length).toBeGreaterThanOrEqual(1)
+  })
 })

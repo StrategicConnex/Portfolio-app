@@ -66,7 +66,11 @@ export default function Hero() {
       className="min-h-[88svh] flex items-center justify-center text-center relative overflow-hidden bg-[var(--bg)] px-6 py-20 sm:py-28"
     >
       <DeferAfter delay={1500}>
-        <div className="opacity-60 pointer-events-none">
+        {/* pointer-events left ON so the `grab` hover interaction actually
+            reaches the canvas (it was dead behind `pointer-events-none`). The
+            hero content sits at z-10 above this z-0 layer, so CTAs/text stay
+            fully clickable — only empty hero areas trigger the effect. */}
+        <div className="opacity-60">
           <ParticleCanvas />
         </div>
       </DeferAfter>
