@@ -52,7 +52,7 @@ const MANUAL_CONTACT: KnowledgeSource[] = [
   {
     id: 'contact-info',
     title: 'Información de Contacto',
-    content: 'LinkedIn: linkedin.com/in/juanfpalacios. GitHub: github.com/juanfpalacios. Email disponible en sección de contacto. Basado en Neuquén, Argentina. Disponible para proyectos de alta criticidad en Oil & Gas e infraestructura crítica.',
+    content: 'LinkedIn: linkedin.com/in/juanfpalacios. GitHub: github.com/StrategicConnex/. Email disponible en sección de contacto. Basado en Neuquén, Argentina. Disponible para proyectos de alta criticidad en Oil & Gas e infraestructura crítica.',
     tags: ['contacto', 'linkedin', 'github', 'neuquén', 'email'],
     locale: 'es',
     type: 'profile',
@@ -60,7 +60,7 @@ const MANUAL_CONTACT: KnowledgeSource[] = [
   {
     id: 'contact-info-en',
     title: 'Contact Information',
-    content: 'LinkedIn: linkedin.com/in/juanfpalacios. GitHub: github.com/juanfpalacios. Based in Neuquén, Argentina. Available for high-criticality projects in Oil & Gas and critical infrastructure.',
+    content: 'LinkedIn: linkedin.com/in/juanfpalacios. GitHub: github.com/StrategicConnex/. Based in Neuquén, Argentina. Available for high-criticality projects in Oil & Gas and critical infrastructure.',
     tags: ['contact', 'linkedin', 'github', 'neuquen', 'email'],
     locale: 'en',
     type: 'profile',

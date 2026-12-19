@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useLanguage } from '@/context/LanguageContext'
 import { openConsentPreferences } from '@/lib/consent'
+import { SITE } from '@/lib/constants'
 
 export default function Footer() {
   const { t } = useLanguage()
@@ -59,7 +60,7 @@ export default function Footer() {
         <Link href="/recursos" className="py-2 underline underline-offset-4 hover:underline">{t('recursos.hub_label')}</Link>
         <Link href="/estadisticas" className="py-2 underline underline-offset-4 hover:underline">{t('stats.footer_link')}</Link>
         <a href="https://linkedin.com/in/juanfpalacios" target="_blank" rel="noopener noreferrer" className="py-2 underline underline-offset-4 hover:underline">LinkedIn</a>
-        <a href="https://github.com/StrategicConnex/" target="_blank" rel="noopener noreferrer" className="py-2 underline underline-offset-4 hover:underline">GitHub</a>
+        <a href={SITE.social.github} target="_blank" rel="noopener noreferrer" className="py-2 underline underline-offset-4 hover:underline">GitHub</a>
         <a href="https://www.credly.com/users/juan-palacios.88e7ba6c" target="_blank" rel="noopener noreferrer" className="py-2 underline underline-offset-4 hover:underline">Credly</a>
         <button
           type="button"

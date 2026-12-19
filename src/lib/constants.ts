@@ -18,7 +18,7 @@ export const SITE = {
   keywords: SITE_KEYWORDS,
   social: {
     linkedin: 'https://linkedin.com/in/juanfpalacios',
-    github: 'https://github.com/juanfpalacios',
+    github: 'https://github.com/StrategicConnex/',
     twitter: 'https://twitter.com/juanfpalacios',
   },
   profileImage: 'https://juanpalacios.vercel.app/JuanPalacios.webp',
