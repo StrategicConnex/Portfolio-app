@@ -18,6 +18,12 @@ import { reportRouteError } from '@/lib/observability/route-errors';
 
 export const maxDuration = 30;
 
+const MAX_BODY_BYTES = 32 * 1024;
+
+function byteLength(value: string): number {
+  return new TextEncoder().encode(value).byteLength;
+}
+
 // ─── Model Pool Configuration ───────────────────────────────────────────────
 // FREE-ONLY: the pool contains exclusively OpenRouter `:free` endpoints (and
 // the `openrouter/free` router as last resort) — enforced by
@@ -68,13 +74,26 @@ const RequestSchema = z.object({
   // and sends their model summary plus the sources they cited instead.
   historySummary: z.string().trim().max(MAX_COMPACTED_SUMMARY_CHARS).optional(),
   historySources: z
-    .array(z.object({ title: z.string().trim().min(1).max(200) }))
+    .array(
+      z.object({
+        title: z
+          .string()
+          .trim()
+          .min(1)
+          .max(200)
+          .refine((v) => !/[\r\n]/.test(v), 'Invalid characters'),
+      }),
+    )
     .max(MAX_COMPACTED_SOURCES)
     .optional()
     .default([]),
   // Free models that failed mid-stream this session — excluded from the
   // pool so a client auto-retry lands on a different model.
-  skipModels: z.array(z.string().max(200)).max(5).optional().default([]),
+  skipModels: z
+    .array(z.string().max(200).refine((v) => !/[\r\n]/.test(v), 'Invalid characters'))
+    .max(5)
+    .optional()
+    .default([]),
 });
 
 export async function POST(req: Request) {
@@ -101,6 +120,45 @@ export async function POST(req: Request) {
     const mode = modeParam ?? 'ask';
     const persona = personaParam ?? DEFAULT_PERSONA;
 
+    // Content-Type validation (rum pattern).
+    const mediaType = req.headers
+      .get('content-type')
+      ?.split(';', 1)[0]
+      ?.trim()
+      .toLowerCase();
+    if (mediaType !== 'application/json') {
+      return NextResponse.json(
+        { error: language === 'en' ? 'Invalid content type' : 'Tipo de contenido inválido' },
+        { status: 415 },
+      );
+    }
+
+    const declaredLength = req.headers.get('content-length');
+    if (declaredLength !== null && Number(declaredLength) > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { error: language === 'en' ? 'Payload too large' : 'Carga demasiado grande' },
+        { status: 413 },
+      );
+    }
+
+    const rawBody = await req.text();
+    if (byteLength(rawBody) > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { error: language === 'en' ? 'Payload too large' : 'Carga demasiado grande' },
+        { status: 413 },
+      );
+    }
+
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json(
+        { error: language === 'en' ? 'Invalid request format' : 'Formato de solicitud inválido' },
+        { status: 400 },
+      );
+    }
+
     // Input validation
     let parsedBody: {
       messages: UIMessage[];
@@ -110,7 +168,7 @@ export async function POST(req: Request) {
       skipModels: string[];
     };
     try {
-      parsedBody = RequestSchema.parse(await req.json()) as {
+      parsedBody = RequestSchema.parse(parsedJson) as {
         messages: UIMessage[];
         memoryContext?: string;
         historySummary?: string;

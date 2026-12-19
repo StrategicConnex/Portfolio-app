@@ -4,11 +4,15 @@ import { z } from 'zod';
 import { checkRateLimit, getClientId } from '@/lib/rate-limit';
 import { reportRouteError } from '@/lib/observability/route-errors';
 
+// CR/LF in fields that reach email headers/subject enables header injection;
+// reject them at the schema boundary (Zod stays the source of truth).
+const noCrLf = (value: string) => !/[\r\n]/.test(value);
+
 export const contactSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100),
-  email: z.string().email('Invalid email').max(150),
-  company: z.string().max(100).optional().default(''),
-  type: z.string().max(50).optional().default(''),
+  name: z.string().min(1, 'Name is required').max(100).refine(noCrLf, 'Invalid characters'),
+  email: z.string().email('Invalid email').max(150).refine(noCrLf, 'Invalid characters'),
+  company: z.string().max(100).refine(noCrLf, 'Invalid characters').optional().default(''),
+  type: z.string().max(50).refine(noCrLf, 'Invalid characters').optional().default(''),
   message: z.string().min(1, 'Message is required').max(2000),
 });
 
@@ -125,7 +129,34 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = await req.json();
+    // Content-Type validation (rum pattern).
+    const mediaType = req.headers
+      .get('content-type')
+      ?.split(';', 1)[0]
+      ?.trim()
+      .toLowerCase();
+    if (mediaType !== 'application/json') {
+      return NextResponse.json({ error: 'Invalid content type' }, { status: 415 });
+    }
+
+    const MAX_BODY_BYTES = 32 * 1024;
+    const declaredLength = req.headers.get('content-length');
+    if (declaredLength !== null && Number(declaredLength) > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
+    }
+
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
+    }
+
+    let body: unknown;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
+    }
+
     const parsed = contactSchema.safeParse(body);
 
     if (!parsed.success) {

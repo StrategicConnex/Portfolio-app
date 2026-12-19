@@ -87,13 +87,42 @@ Conservá, literalmente cuando sea posible: las preguntas e intención del usuar
 Nunca inventes datos, fuentes ni cifras que no estén en el transcript o en el resumen previo. Si hay un resumen previo, integralo en el nuevo conservando sus nombres de fuentes. Devolvé solo el resumen.`;
 }
 
-export async function POST(req: Request) {
-  try {
-    let parsedBody: z.infer<typeof RequestSchema>;
-    try {
-      parsedBody = RequestSchema.parse(await req.json());
-    } catch {
-      return NextResponse.json({ error: 'Invalid request format' }, { status: 400 });
+const MAX_BODY_BYTES = 32 * 1024;
+
+export async function POST(req: Request) {
+  try {
+    // Content-Type validation (rum pattern).
+    const mediaType = req.headers
+      .get('content-type')
+      ?.split(';', 1)[0]
+      ?.trim()
+      .toLowerCase();
+    if (mediaType !== 'application/json') {
+      return NextResponse.json({ error: 'Invalid content type' }, { status: 415 });
+    }
+
+    const declaredLength = req.headers.get('content-length');
+    if (declaredLength !== null && Number(declaredLength) > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
+    }
+
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
+    }
+
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json({ error: 'Invalid request format' }, { status: 400 });
+    }
+
+    let parsedBody: z.infer<typeof RequestSchema>;
+    try {
+      parsedBody = RequestSchema.parse(parsedJson);
+    } catch {
+      return NextResponse.json({ error: 'Invalid request format' }, { status: 400 });
     }
 
     const language = parsedBody.language;
