@@ -2,7 +2,8 @@ import { type UIMessage, convertToModelMessages, stepCountIs } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { checkRateLimit, getClientId } from '@/lib/rate-limit';
+import { checkRateLimit, getClientId } from '@/lib/rate-limit'
+import { incrementCounter } from '@/features/stats/site-counters';
 import { buildRagContext } from '@/features/ask-ai/lib/rag/retriever';
 import { createAskAiTools } from '@/features/ask-ai/lib/tools/registry';
 import { buildSystemPrompt } from '@/features/ask-ai/lib/prompt/system-prompt';
@@ -164,6 +165,9 @@ export async function POST(req: Request) {
         },
       );
     }
+
+    // Count this chatbot use (fire-and-forget).
+    void incrementCounter('chat').catch(() => {})
 
     if (!process.env.OPENROUTER_API_KEY) {
       console.error('CRITICAL: OPENROUTER_API_KEY missing');
