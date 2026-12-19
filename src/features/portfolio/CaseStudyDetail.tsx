@@ -83,9 +83,9 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
             >
               <Zap size={14} /> Disponibilidad Laboral
             </motion.div>
-            <h1 className="text-4xl sm:text-6xl font-bold text-white mb-4 tracking-tight drop-shadow-2xl">
+            <h2 className="text-4xl sm:text-6xl font-bold text-white mb-4 tracking-tight drop-shadow-2xl">
               {caseData.meta.title}
-            </h1>
+            </h2>
             <p className="text-xl sm:text-2xl text-[var(--text-muted)] font-medium max-w-2xl">
               De {caseData.before.mttr.value} horas a {caseData.after.mttr.value} minutos de MTTR
             </p>

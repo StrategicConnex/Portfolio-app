@@ -75,9 +75,9 @@ function MetricCard({ num, labelKey, color, icon, img, delay }: { num: string; l
     >
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
-        <Image 
-          src={img} 
-          alt={label} 
+        <Image
+          src={img}
+          alt=""
           fill 
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover opacity-40 grayscale-[40%] brightness-[0.7]"
@@ -184,9 +184,9 @@ export default function Perfil() {
                 >
                   {/* Background Image */}
                   <div className="absolute inset-0 z-0">
-                    <Image 
-                      src={c.img} 
-                      alt={t(c.grupoKey)} 
+                    <Image
+                      src={c.img}
+                      alt=""
                       fill 
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       className="object-cover opacity-12 grayscale-[60%] brightness-[0.5]"

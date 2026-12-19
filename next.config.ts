@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 import { buildEnforcedCsp } from './src/lib/csp'
 
-const isDev = process.env.NODE_ENV === 'development'
+const isDev =
+  process.env.NODE_ENV === 'development' || process.env.NODE_ENV === undefined
 const contentSecurityPolicy = buildEnforcedCsp(isDev)
 
 const securityHeaders = [

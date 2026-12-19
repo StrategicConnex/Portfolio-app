@@ -128,7 +128,8 @@ export function proxy(request: NextRequest) {
   }
 
   if (nonceEnabled && nonce) {
-    const isDev = process.env.NODE_ENV === 'development'
+    const isDev =
+      process.env.NODE_ENV === 'development' || process.env.NODE_ENV === undefined
     const reportOnlyPolicy = buildCspPolicy({ nonce, isDev, reportOnly: true })
     response.headers.set('Content-Security-Policy-Report-Only', reportOnlyPolicy)
   }

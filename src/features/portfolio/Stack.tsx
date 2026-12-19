@@ -79,9 +79,9 @@ function StackCard({ item, index }: { item: typeof categories[0]; index: number 
     >
       {/* Background and Overlay */}
       <div className="absolute inset-0 z-0">
-        <Image 
-          src={item.img} 
-          alt={t(item.title)}
+        <Image
+          src={item.img}
+          alt=""
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover opacity-15 grayscale-[50%] brightness-[0.6]"

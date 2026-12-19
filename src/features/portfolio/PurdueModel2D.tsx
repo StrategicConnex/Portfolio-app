@@ -141,9 +141,9 @@ export default function PurdueModel2D() {
         }}>
           {/* Background Image with Overlay */}
           <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-            <Image 
-              src={level.bg} 
-              alt={t(level.title)} 
+            <Image
+              src={level.bg}
+              alt=""
               fill 
               style={{ objectFit: 'cover', opacity: 0.15, filter: 'grayscale(0.5) brightness(0.4)' }} 
             />
