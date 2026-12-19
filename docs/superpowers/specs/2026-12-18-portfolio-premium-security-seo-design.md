@@ -202,7 +202,7 @@ Cuando el dueño entregue los datos, se cambia `status` a `'verified'`, se añad
 - **Schema:** `ProfessionalService`, `Person`, `WebSite`, `Service`; FAQ/Breadcrumb solo si son visibles.
 - **Datos estructurados existentes:** retirar `FAQPage` mientras no exista FAQ visible (o publicar una FAQ bilingüe real) y corregir o retirar `BreadcrumbList` global mientras `/#servicios` no exista como jerarquía navegable.
 - **Sitemap/robots:** incluir home, recursos y volúmenes, estadísticas y mapa; excluir rutas privadas y `noindex`; quitar fragmentos `#...`, no usar `lastModified: new Date()` dinámico por request, reutilizar `localizedUrl()`, agregar `alternates.languages` en volúmenes y evaluar `Disallow: /estadisticas-privadas`.
-- **Perfiles y copy:** unificar el enlace de GitHub del footer con `sameAs`, quitar la línea técnica del footer, consolidar metadata de home en una sola fuente y no agregar email/teléfono/formulario sin autorización del dueño; regenerar OG con `npm run og:generate` si cambia copy.
+- **Perfiles y copy:** ~~unificar el enlace de GitHub del footer con `sameAs` (StrategicConnex, owner-confirmado), quitar la línea técnica del footer, consolidar metadata de home en una sola fuente (`generateMetadata` en layout)~~ aplicado; no se agregan email/teléfono/formulario sin autorización del dueño; OG se regenera con `npm run og:generate` si cambia copy.
 - **Imágenes:** `alt` descriptivo y localizado; no repetir “imagen de” innecesariamente.
 - **Accesibilidad/SEO técnico:** headings jerárquicos, un H1 por página, enlaces descriptivos, sin texto en imágenes.
 
