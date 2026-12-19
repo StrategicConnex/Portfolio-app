@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
-import { countByDay, countByFile, countByVolume, isDurableBackend, readRecent } from '@/features/stats/download-stats'
+import { countByDay, countByFile, countByVolume, isDurableBackend, isStorageAvailable, readRecent } from '@/features/stats/download-stats'
 import { hasValidPanelSession, isPanelAuthConfigured, matchesPanelToken } from '@/features/stats/panel-auth'
 
 export const dynamic = 'force-dynamic'
@@ -56,6 +56,7 @@ export default async function EstadisticasDescargas({ searchParams }: Props) {
   const maxVolume = Math.max(...byVolume.map((v) => v.count), 1)
   // Seam compartido: misma detección de backend durable que el resto de la app.
   const durable = isDurableBackend()
+  const storageOk = isStorageAvailable()
 
   const fmt = (iso: string) => {
     try {
@@ -78,7 +79,7 @@ export default async function EstadisticasDescargas({ searchParams }: Props) {
           <p className="text-[11px] font-bold uppercase tracking-[3px]" style={{ color: 'var(--blue)' }}>Panel privado</p>
           <h1 className="mt-1 text-2xl font-bold">Descargas de la biblioteca</h1>
           <p className="mt-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-            Almacenamiento: {durable ? 'Upstash Redis (durable)' : 'archivo local — en Vercel es efímero; configura UPSTASH_REDIS_REST_URL/TOKEN'}
+            Almacenamiento: {durable ? (storageOk ? 'Upstash Redis (durable)' : 'storage_unavailable — Redis no responde') : 'archivo local — en Vercel es efímero; configura UPSTASH_REDIS_REST_URL/TOKEN'}
           </p>
         </div>
         <form method="post" action="/estadisticas-privadas/logout">

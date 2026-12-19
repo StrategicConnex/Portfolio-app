@@ -7,6 +7,7 @@ import {
   isPanelAuthConfigured,
 } from '@/features/stats/panel-auth'
 import { checkRateLimit, getClientId } from '@/lib/rate-limit'
+import { emitSecurityEvent } from '@/lib/security-events'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,6 +46,7 @@ async function handleLogin(token: string | null, req: NextRequest): Promise<Next
   }
 
   if (!matchesPanelToken(token)) {
+    emitSecurityEvent('panel_login_failed', {})
     return redirect(base, '/estadisticas-privadas/login?e=1')
   }
   const value = createPanelCookieValue()

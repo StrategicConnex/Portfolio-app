@@ -18,6 +18,7 @@ import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { RECURSO_FILES, type RecursoCat } from '@/data/recursos'
 import { upstashRest, upstashConfig, isUpstashConfigured } from './upstash-rest'
+import { emitSecurityEvent } from '@/lib/security-events'
 
 export interface DownloadEvent {
   /** Ruta pública del archivo, p. ej. `/recursos/estandares/IEC_62443_resumen.docx`. */
@@ -71,6 +72,24 @@ export function isTrackableFile(f: string | null | undefined): f is string {
 export const isDurableBackend = isUpstashConfigured
 
 /**
+ * Disponibilidad del backend de almacenamiento (best-effort, por instancia).
+ * Solo tiene sentido para el backend durable (Redis): en el backend de
+ * archivo se asume disponible. Se actualiza en cada operación de lectura/
+ * escritura que toca Redis.
+ */
+let storageAvailableFlag = true
+
+export function isStorageAvailable(): boolean {
+  // Sin Redis configurado, el backend de archivo se asume disponible.
+  if (!isUpstashConfigured()) return true
+  return storageAvailableFlag
+}
+
+export function setStorageAvailable(value: boolean): void {
+  storageAvailableFlag = value
+}
+
+/**
  * Default path is statically scoped under `.data/` so Turbopack only traces
  * that subfolder instead of the whole project (deployment size). The env
  * override remains available for self-hosting.
@@ -83,12 +102,21 @@ function logFile(): string {
 
 /** Registra un evento. Fire-safe: nunca tira la descarga si falla el log. */
 export async function recordDownload(ev: DownloadEvent): Promise<void> {
+  const durable = upstashConfig() !== null
   try {
     const line = JSON.stringify(ev)
-    if (upstashConfig()) {
-      await upstashRest(['RPUSH', REDIS_KEY, line])
-      await upstashRest(['LTRIM', REDIS_KEY, -MAX_EVENTS, -1])
-      return
+    if (durable) {
+      try {
+        await upstashRest(['RPUSH', REDIS_KEY, line])
+        await upstashRest(['LTRIM', REDIS_KEY, -MAX_EVENTS, -1])
+        storageAvailableFlag = true
+        return
+      } catch (err) {
+        storageAvailableFlag = false
+        console.warn('[download-stats] no se pudo registrar la descarga:', err)
+        emitSecurityEvent('storage_unavailable', { backend: 'redis', op: 'record' })
+        return
+      }
     }
     const file = logFile()
     await mkdir(dirname(file), { recursive: true })
@@ -107,7 +135,9 @@ export async function recordDownload(ev: DownloadEvent): Promise<void> {
       // El recorte es best-effort; no rompe la descarga.
     }
   } catch (err) {
+    if (durable) storageAvailableFlag = false
     console.warn('[download-stats] no se pudo registrar la descarga:', err)
+    emitSecurityEvent('storage_unavailable', { backend: durable ? 'redis' : 'file', op: 'record' })
   }
 }
 
@@ -123,10 +153,19 @@ function safeParse(line: string): DownloadEvent | null {
 /** Últimos eventos (el más reciente al final), de más a menos recientes. */
 export async function readRecent(limit = 500): Promise<DownloadEvent[]> {
   const take = Math.min(limit, MAX_EVENTS)
+  const durable = upstashConfig() !== null
   try {
-    if (upstashConfig()) {
-      const res = (await upstashRest(['LRANGE', REDIS_KEY, -take, -1])) as { result?: string[] }
-      return (res.result ?? []).map(safeParse).filter((e): e is DownloadEvent => e !== null)
+    if (durable) {
+      try {
+        const res = (await upstashRest(['LRANGE', REDIS_KEY, -take, -1])) as { result?: string[] }
+        storageAvailableFlag = true
+        return (res.result ?? []).map(safeParse).filter((e): e is DownloadEvent => e !== null)
+      } catch (err) {
+        storageAvailableFlag = false
+        console.warn('[download-stats] no se pudo leer el log:', err)
+        emitSecurityEvent('storage_unavailable', { backend: 'redis', op: 'read' })
+        return []
+      }
     }
     // `turbopackIgnore` keeps the runtime path dynamic (env override) without
     // making Turbopack trace the whole project as a static dependency.

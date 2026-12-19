@@ -64,7 +64,7 @@ describe('POST /api/csp-report', () => {
         cspRequest(cspBody, { headers: { 'content-length': '9000' } }),
       )
       expect(res.status).toBe(204)
-      expect(warn).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledTimes(1)
     } finally {
       warn.mockRestore()
     }
@@ -76,7 +76,7 @@ describe('POST /api/csp-report', () => {
       const huge = JSON.stringify({ 'csp-report': { ...cspObject, referrer: 'x'.repeat(9000) } })
       const res = await POST(cspRequest(huge))
       expect(res.status).toBe(204)
-      expect(warn).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledTimes(1)
     } finally {
       warn.mockRestore()
     }
@@ -87,7 +87,7 @@ describe('POST /api/csp-report', () => {
     try {
       const res = await POST(cspRequest(cspBody, { headers: { 'content-type': 'text/plain' } }))
       expect(res.status).toBe(204)
-      expect(warn).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledTimes(1)
     } finally {
       warn.mockRestore()
     }
@@ -111,7 +111,7 @@ describe('POST /api/csp-report', () => {
     try {
       const res = await POST(cspRequest(JSON.stringify({ hello: 'world' })))
       expect(res.status).toBe(204)
-      expect(warn).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledTimes(1)
     } finally {
       warn.mockRestore()
     }
@@ -129,7 +129,7 @@ describe('POST /api/csp-report', () => {
         ),
       )
       expect(res.status).toBe(204)
-      const logged = warn.mock.calls[0][1] as Record<string, unknown>
+      const logged = JSON.parse(warn.mock.calls[0][0] as string) as Record<string, unknown>
       expect((logged.scriptSample as string).length).toBe(500)
       expect((logged.blockedUri as string).length).toBe(500)
     } finally {
@@ -146,7 +146,7 @@ describe('POST /api/csp-report', () => {
       }
       const blocked = await POST(cspRequest(cspBody))
       expect(blocked.status).toBe(204)
-      expect(warn).toHaveBeenCalledTimes(60)
+      expect(warn).toHaveBeenCalledTimes(62)
     } finally {
       warn.mockRestore()
     }

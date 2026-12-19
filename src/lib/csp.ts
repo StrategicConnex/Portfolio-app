@@ -61,7 +61,6 @@ export function buildCspPolicy(options: BuildCspPolicyOptions): string {
     `base-uri ${CSP_BASE_DIRECTIVES['base-uri']}`,
     `form-action ${CSP_BASE_DIRECTIVES['form-action']}`,
     'report-uri /api/csp-report',
-    'report-to csp-endpoint',
   ];
   if (!reportOnly) {
     parts.push('upgrade-insecure-requests');

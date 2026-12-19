@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { checkRateLimit, getClientId } from '@/lib/rate-limit'
+import { emitSecurityEvent } from '@/lib/security-events'
 
 // CSP violation reporting endpoint (report-uri / report-to).
 // Logs violations to the host log pipeline via console.warn.
@@ -28,33 +29,39 @@ function truncate(value: unknown): string | number | undefined {
 
 const noContent = () => new NextResponse(null, { status: 204 })
 
+function drop(reason: string, extra: Record<string, unknown> = {}): NextResponse {
+  emitSecurityEvent('csp_report_dropped', { reason, ...extra })
+  return noContent()
+}
+
 export async function POST(request: Request) {
   try {
     const limit = await checkRateLimit(`csp-report:${getClientId(request)}`, RATE_LIMIT_PER_MIN)
-    if (!limit.allowed) return noContent()
+    if (!limit.allowed) return drop('rate_limited')
 
     const contentType = (request.headers.get('content-type') ?? '').toLowerCase()
     if (
       !contentType.includes('application/json') &&
       !contentType.includes('application/csp-report')
     ) {
-      return noContent()
+      return drop('invalid_content_type')
     }
 
     const declaredLength = request.headers.get('content-length')
     if (declaredLength !== null) {
       const length = Number(declaredLength)
-      if (!Number.isFinite(length) || length > MAX_BODY_CHARS) return noContent()
+      if (!Number.isFinite(length) || length > MAX_BODY_CHARS) return drop('declared_body_too_large')
     }
 
     const raw = await request.text()
-    if (raw.length > MAX_BODY_CHARS) return noContent()
+    if (raw.length > MAX_BODY_CHARS) return drop('body_too_large')
 
     const parsed: unknown = JSON.parse(raw)
-    if (typeof parsed !== 'object' || parsed === null) return noContent()
+    if (typeof parsed !== 'object' || parsed === null) return drop('invalid_json_shape')
+
     const violation = (parsed as Record<string, unknown>)['csp-report']
     if (typeof violation !== 'object' || violation === null || Array.isArray(violation)) {
-      return noContent()
+      return drop('missing_csp_report_object')
     }
 
     const record = violation as Record<string, unknown>
@@ -64,7 +71,7 @@ export async function POST(request: Request) {
       if (value !== undefined) logged[target] = value
     }
 
-    console.warn('[CSP Violation]', {
+    emitSecurityEvent('csp_violation', {
       ...logged,
       timestamp: new Date().toISOString(),
     })
@@ -75,6 +82,7 @@ export async function POST(request: Request) {
   } catch (error) {
     // Don't let CSP reporting errors break the app
     console.error('[CSP Report Error]', error)
+    emitSecurityEvent('csp_report_dropped', { reason: 'exception' })
     return noContent()
   }
 }
