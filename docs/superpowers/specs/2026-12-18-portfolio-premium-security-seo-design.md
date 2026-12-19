@@ -108,18 +108,18 @@ Cerrar los huecos reales que quedan después de la remediación pre-spec, sin co
 | `npm audit --omit=dev --audit-level=moderate` | Green en CI; deuda dev-only documentada |
 | COEP `require-corp` | Rechazado a propósito: rompe PostHog/RUM |
 | CSP nonce | Spike medido; no aplicar aún en producción |
+| Cookies funcionales `Secure` en producción | Aplicado: `src/lib/cookie-flags.ts`; cookies de idioma y tema en `proxy.ts`, y `persistLanguage`/`persistTheme`/`writeConsent` sin `httpOnly`; tests en `cookie-flags.test.ts` y `proxy.test.ts` |
+| Rate limit de `/api/threat-intel` | Aplicado: 60/min por cliente con 429, `Retry-After` y `Cache-Control: no-store`; test de agotamiento |
+| `connect-src` sin `openrouter.ai` | Aplicado en `next.config.ts`; pinneado en `csp.test.ts` |
 
 ### 3.3 Trabajo pendiente
 
-1. **Cookies funcionales con `Secure` en producción:** añadir `secure` condicionado a `NODE_ENV === 'production'`/HTTPS a las cookies de idioma, tema y consentimiento, manteniéndolas legibles por JS (sin `httpOnly`). La cookie del panel ya tiene `httpOnly`, `SameSite` y `Secure` en producción y no se toca. Agregar test de atributos y e2e de persistencia de preferencias.
-2. **Rate limit de `/api/threat-intel`:** añadir el mismo seam `checkRateLimit(getClientId(req), N, 60_000)` con respuesta 429 y `Retry-After`; test de agotamiento.
-3. **Endurecer `contact` y `ask-ai`:** validar `Content-Type`, limitar tamaño del body antes de parsear, rechazar CR/LF en campos que van a email/headers y mantener Zod como fuente de verdad.
-4. **Limpiar `connect-src`:** retirar `https://openrouter.ai` del CSP del navegador si ninguna llamada del cliente lo usa; las llamadas al modelo son server-side. Verificar con test de CSP.
-5. **CSP nonce en Report-Only:** implementar el flujo en `src/proxy.ts` detrás de un flag, desplegar primero `Content-Security-Policy-Report-Only`, revisar `/api/csp-report` durante una ventana acordada y solo después promover. Extraer la política a un módulo tipado importado por runtime y tests; verificar en navegador que `application/ld+json` y `next/script` reciben el nonce; separar `unsafe-eval` por entorno (dev mantiene HMR, producción no); activar con flag y documentar rollback. Aceptar que las páginas afectadas pasan a dinámicas y que eso consume invocaciones de Hobby.
-6. **Política del panel:** documentar y testear retención de eventos, no loggear IP cruda más de lo necesario, y definir rotación/fortaleza mínima de `DOWNLOAD_STATS_TOKEN`.
-7. **Eventos de seguridad estructurados:** unificar `security_event` (JSON) con los eventos `security_rate_limited`, `panel_login_failed`, `csp_violation`, `csp_report_dropped` y `storage_unavailable`, sin PII y con retención acotada. Corregir `Report-To` con URL absoluta o usar solo `report-uri` (sin cabecera `Reporting-Endpoints` no hay destino válido para `report-to`). El panel debe mostrar un estado explícito cuando Redis falle en lugar de “cero descargas”.
-8. **Auditoría de dependencias:** mantener el gate de CI; no “arreglar” advisories dev-only con overrides que rompan el árbol. Documentar los que no tienen fix upstream.
-9. **Cuota Redis por sondeo SIEM:** llevar `SIEMDashboard` a 30 s, pausar el sondeo con `document.hidden` y cuando el panel salga de viewport, y mover el rate limit a cache-miss si es viable; test de intervalo/pausa y de que una respuesta cacheada no ejecuta `checkRateLimit`.
+1. **Endurecer `contact` y `ask-ai`:** validar `Content-Type`, limitar tamaño del body antes de parsear, rechazar CR/LF en campos que van a email/headers y mantener Zod como fuente de verdad.
+2. **CSP nonce en Report-Only:** implementar el flujo en `src/proxy.ts` detrás de un flag, desplegar primero `Content-Security-Policy-Report-Only`, revisar `/api/csp-report` durante una ventana acordada y solo después promover. Extraer la política a un módulo tipado importado por runtime y tests; verificar en navegador que `application/ld+json` y `next/script` reciben el nonce; separar `unsafe-eval` por entorno (dev mantiene HMR, producción no); activar con flag y documentar rollback. Aceptar que las páginas afectadas pasan a dinámicas y que eso consume invocaciones de Hobby.
+3. **Política del panel:** documentar y testear retención de eventos, no loggear IP cruda más de lo necesario, y definir rotación/fortaleza mínima de `DOWNLOAD_STATS_TOKEN`.
+4. **Eventos de seguridad estructurados:** unificar `security_event` (JSON) con los eventos `security_rate_limited`, `panel_login_failed`, `csp_violation`, `csp_report_dropped` y `storage_unavailable`, sin PII y con retención acotada. Corregir `Report-To` con URL absoluta o usar solo `report-uri` (sin cabecera `Reporting-Endpoints` no hay destino válido para `report-to`). El panel debe mostrar un estado explícito cuando Redis falle en lugar de “cero descargas”.
+5. **Auditoría de dependencias:** mantener el gate de CI; no “arreglar” advisories dev-only con overrides que rompan el árbol. Documentar los que no tienen fix upstream.
+6. **Cuota Redis por sondeo SIEM:** llevar `SIEMDashboard` a 30 s, pausar el sondeo con `document.hidden` y cuando el panel salga de viewport, y mover el rate limit a cache-miss si es viable; test de intervalo/pausa y de que una respuesta cacheada no ejecuta `checkRateLimit`.
 
 ### 3.4 Criterios de aceptación
 

@@ -7,9 +7,9 @@ import { COUNTRY_COORDS } from '@/data/countryCoords'
  * lo que admite la caché de Next). `vi.resetModules()` + import dinámico dan
  * a cada test una instancia limpia de la ruta.
  */
-async function callGet(): Promise<Response> {
+async function callGet(headers: Record<string, string> = {}): Promise<Response> {
   const { GET } = await import('./route')
-  return GET()
+  return GET(new Request('http://localhost/api/threat-intel', { headers }))
 }
 
 /**
@@ -195,7 +195,8 @@ describe('GET /api/threat-intel', () => {
     const { GET } = await import('./route')
     const fetchMock = vi.mocked(globalThis.fetch)
 
-    const [first, second] = await Promise.all([GET(), GET()])
+    const req = () => new Request('http://localhost/api/threat-intel')
+    const [first, second] = await Promise.all([GET(req()), GET(req())])
     const [bodyA, bodyB] = await Promise.all([first.json(), second.json()])
 
     // Ambas respuestas coinciden...
@@ -243,6 +244,24 @@ describe('GET /api/threat-intel', () => {
     expect(body.sourceStatus.kev).toBe('unavailable')
     expect(body.sourceStatus.dshield).toBe('live')
     expect(body.events.some((e: { source: string }) => e.source === 'CISA KEV')).toBe(false)
+  })
+
+  it('rate-limits at 60 requests per minute per client', async () => {
+    topIps([{ source: '13.94.254.200', reports: 10 }])
+    dshieldIp('13.94.254.200', { ip: { ascountry: 'US' } })
+    kev([])
+    const headers = { 'x-forwarded-for': '203.0.113.10' }
+    for (let i = 0; i < 60; i++) {
+      const res = await callGet(headers)
+      expect(res.status, `iter ${i}`).toBe(200)
+    }
+    const blocked = await callGet(headers)
+    expect(blocked.status).toBe(429)
+    expect(blocked.headers.get('Retry-After')).toBeTruthy()
+    expect(blocked.headers.get('Cache-Control')).toBe('no-store')
+
+    const other = await callGet({ 'x-forwarded-for': '203.0.113.11' })
+    expect(other.status).toBe(200)
   })
 
   it('does not cache a failed KEV feed: the next cycle brings the data back', async () => {

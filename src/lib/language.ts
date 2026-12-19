@@ -1,3 +1,5 @@
+import { secureCookieSuffix } from './cookie-flags'
+
 /**
  * Language detection seam.
  *
@@ -141,7 +143,7 @@ export function resolveHydrationLanguage(
 export function persistLanguage(lang: Language): void {
   try {
     localStorage.setItem(LANGUAGE_COOKIE, lang)
-    document.cookie = `${LANGUAGE_COOKIE}=${lang};path=/;max-age=${LANGUAGE_COOKIE_MAX_AGE};SameSite=Lax`
+    document.cookie = `${LANGUAGE_COOKIE}=${lang};path=/;max-age=${LANGUAGE_COOKIE_MAX_AGE};SameSite=Lax${secureCookieSuffix()}`
   } catch {
     // Silently ignore storage errors
   }

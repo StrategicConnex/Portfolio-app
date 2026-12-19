@@ -79,6 +79,12 @@ describe('Content-Security-Policy', () => {
     expect(directive(policy, 'connect-src')).not.toContain('scaudit.vercel.app')
   })
 
+  it('does not open connect-src to the model provider (server-side only)', () => {
+    const connectSrc = directive(cspValue(), 'connect-src')
+
+    expect(connectSrc).not.toContain('openrouter.ai')
+  })
+
   it('pins base-uri and form-action to self', () => {
     // base-uri evita <base href> malicioso; form-action limita a dónde pueden
     // posteear los formularios de la página (mitiga robo de datos a un host

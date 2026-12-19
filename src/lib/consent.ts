@@ -17,6 +17,8 @@
  * Error logging is a plain console sink (no third-party SDK), not gated here.
  */
 
+import { secureCookieSuffix } from './cookie-flags'
+
 export type ConsentDecision = 'granted' | 'denied'
 export type ConsentState = ConsentDecision | 'unknown'
 
@@ -47,7 +49,7 @@ export function readConsent(): ConsentState {
 export function writeConsent(decision: ConsentDecision): void {
   if (typeof document === 'undefined') return
   try {
-    document.cookie = `${CONSENT_COOKIE}=${decision};path=/;max-age=${CONSENT_MAX_AGE};SameSite=Lax`
+    document.cookie = `${CONSENT_COOKIE}=${decision};path=/;max-age=${CONSENT_MAX_AGE};SameSite=Lax${secureCookieSuffix()}`
   } catch {
     // Storage blocked (private mode): the in-memory event still updates the UI.
   }

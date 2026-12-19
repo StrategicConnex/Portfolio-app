@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server'
 import { getThreatIntelSnapshot } from '@/features/threat-intel/server'
+import { checkRateLimit, getClientId } from '@/lib/rate-limit'
+
+/** Requests per minute and client (the dashboard polls the snapshot). */
+const RATE_LIMIT_PER_MIN = 60
 
 /**
  * Inteligencia de amenazas en vivo (transporte HTTP).
@@ -12,7 +16,24 @@ import { getThreatIntelSnapshot } from '@/features/threat-intel/server'
  * El JSON de respuesta conserva el contrato público histórico: mismas claves,
  * mismos estados por fuente y mismos TTLs.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const limit = await checkRateLimit(
+    `threat-intel:${getClientId(request)}`,
+    RATE_LIMIT_PER_MIN,
+  )
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests' },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(Math.max(1, Math.ceil(limit.resetIn / 1000))),
+          'Cache-Control': 'no-store',
+        },
+      },
+    )
+  }
+
   const snapshot = await getThreatIntelSnapshot()
 
   return NextResponse.json({

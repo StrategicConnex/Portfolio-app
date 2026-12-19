@@ -383,7 +383,7 @@ Domain code lives in **feature modules**, not in the shared roots:
 | `/api/track/download` | GET | 30/min | `isTrackableFile()` (only saneable `/recursos/**`) | 307 redirect · 429; records IP via `getClientId` (last hop) |
 | `/api/csp-report` | POST/GET | 60/min | body ≤ 8 KB, content-type must be `application/json` or `application/csp-report`; logs only whitelisted fields truncated to 500 chars | **always 204** (never throws, never 4xx to the browser) |
 | `/api/siem-feed` | GET | 60/min | — | 200 (Next cache `siem-feed:v1`, revalidate 30 s) · 429 with `Retry-After` |
-| `/api/threat-intel` | GET | — | — | 200 (Next cache 300/3600 s, coalesce, 8 s/provider) |
+| `/api/threat-intel` | GET | 60/min | — | 200 (Next cache 300/3600 s, coalesce, 8 s/provider) · 429 with `Retry-After` |
 | `/estadisticas-privadas/sesion` | GET/POST | 5/min | token check | 303 redirect · 404 when no `DOWNLOAD_STATS_TOKEN` |
 
 - **`/api/csp-report` 204 semantics:** a CSP violation report must never break

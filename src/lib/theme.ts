@@ -1,3 +1,5 @@
+import { secureCookieSuffix } from './cookie-flags'
+
 /**
  * Theme seam — single source of truth for the portfolio's light/dark rule,
  * shared by the three sides that must never drift apart:
@@ -132,7 +134,7 @@ export function resolveHydrationTheme(
 export function persistTheme(pref: ThemePreference): void {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, pref)
-    document.cookie = `${THEME_COOKIE}=${encodeURIComponent(pref)};path=/;max-age=${THEME_COOKIE_MAX_AGE};SameSite=Lax`
+    document.cookie = `${THEME_COOKIE}=${encodeURIComponent(pref)};path=/;max-age=${THEME_COOKIE_MAX_AGE};SameSite=Lax${secureCookieSuffix()}`
   } catch {
     // Silently ignore storage errors
   }

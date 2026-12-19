@@ -71,3 +71,34 @@ describe('proxy — private stats panel gate', () => {
     expect(isNext(res)).toBe(true)
   })
 })
+
+describe('proxy — functional preference cookies', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('marks language and theme cookies Secure in production', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    const res = proxy(request('/'))
+    const cookies = res.headers.getSetCookie()
+    const lang = cookies.find((c) => c.startsWith('portfolio_lang='))
+    const theme = cookies.find((c) => c.startsWith('portfolio_theme='))
+    expect(lang).toBeDefined()
+    expect(theme).toBeDefined()
+    for (const cookie of [lang!, theme!]) {
+      expect(cookie).toContain('; Secure')
+      expect(cookie).toContain('; Path=/')
+      expect(cookie).toMatch(/SameSite=lax/i)
+      expect(cookie).not.toContain('HttpOnly')
+    }
+  })
+
+  it('does not force Secure outside production (plain HTTP dev)', () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    const res = proxy(request('/'))
+    const cookies = res.headers.getSetCookie()
+    const lang = cookies.find((c) => c.startsWith('portfolio_lang='))
+    expect(lang).toBeDefined()
+    expect(lang).not.toContain('Secure')
+  })
+})

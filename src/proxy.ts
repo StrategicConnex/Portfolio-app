@@ -11,6 +11,7 @@ import {
   detectThemeServer,
   isThemePreference,
 } from '@/lib/theme'
+import { shouldUseSecureCookies } from '@/lib/cookie-flags'
 import {
   PANEL_COOKIE,
   isPanelAuthConfigured,
@@ -93,6 +94,7 @@ export function proxy(request: NextRequest) {
       path: '/',
       maxAge: LANGUAGE_COOKIE_MAX_AGE,
       sameSite: 'lax',
+      secure: shouldUseSecureCookies(),
     })
   }
 
@@ -105,6 +107,7 @@ export function proxy(request: NextRequest) {
       path: '/',
       maxAge: THEME_COOKIE_MAX_AGE,
       sameSite: 'lax',
+      secure: shouldUseSecureCookies(),
     })
   }
 
