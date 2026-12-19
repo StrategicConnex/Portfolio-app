@@ -13,8 +13,10 @@ import { mapControlTool } from './map-control';
 import { siemControlTool } from './siem-control';
 
 function getErrorMessage(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  return String(err);
+  // Sanitize: avoid leaking internal details (stacks, provider errors) to the
+  // model/user. Keep a short, single-line message capped to 120 chars.
+  const raw = err instanceof Error ? err.message : String(err);
+  return raw.replace(/\s+/g, ' ').trim().slice(0, 120) || 'Analysis failed';
 }
 
 function buildTools({ locale }: { locale: 'es' | 'en' }): ToolSet {

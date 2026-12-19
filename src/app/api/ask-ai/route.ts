@@ -42,7 +42,13 @@ const ALLOWED_MODES: readonly string[] = ['ask', 'analyze', 'osint', 'services',
 
 // UIMessage parts are owned by the AI SDK (text, tool-*, reasoning, …), so the
 // envelope and sizes are bounded without freezing the part union.
-const MessagePartSchema = z.object({ type: z.string().min(1).max(64) }).passthrough();
+const MessagePartSchema = z
+  .object({
+    type: z.string().min(1).max(64),
+    // Cap text parts to limit token/cost abuse via oversized messages.
+    text: z.string().max(8000).optional(),
+  })
+  .passthrough();
 const MessageSchema = z
   .object({
     id: z.string().max(128).optional(),

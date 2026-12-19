@@ -205,21 +205,68 @@ export async function safeFetch(
   url: string,
   options: RequestInit & SafeFetchOptions = {},
 ): Promise<Response> {
+  // Syntactic + DNS validation (fails closed on resolution errors).
   const validation = await validateUrlResolved(url);
   if (!validation.valid) {
     throw new Error(validation.error);
   }
 
+  const parsed = new URL(url);
+  const originalHostname = parsed.hostname;
+  const isLiteralIp = isIP(normalizeHost(originalHostname)) !== 0;
+
+  // Resolve once and pin the connection to the validated IP so a second DNS
+  // lookup during fetch cannot flip the address (DNS rebinding defense).
+  let connectHost = originalHostname;
+  if (!isLiteralIp) {
+    let addresses: string[];
+    try {
+      addresses = await defaultResolve(originalHostname);
+    } catch {
+      throw new Error(`DNS resolution failed for ${originalHostname}`);
+    }
+    if (addresses.length === 0) {
+      throw new Error(`DNS resolution failed for ${originalHostname}`);
+    }
+    for (const address of addresses) {
+      if (isPrivateIp(address)) {
+        throw new Error(`Resolved IP ${address} for ${originalHostname} is private`);
+      }
+    }
+    connectHost = addresses[0];
+  }
+
+  // Build a URL that points at the pinned IP while keeping the original
+  // hostname for SNI (HTTPS) and the Host header.
+  const fetchUrl = new URL(url);
+  if (!isLiteralIp) {
+    fetchUrl.hostname = connectHost.includes(':') ? `[${connectHost}]` : connectHost;
+  }
+
+  const headers = new Headers(options.headers as HeadersInit | undefined);
+  headers.set('Host', originalHostname);
+
   const timeout = options.timeout ?? DEFAULT_OPTIONS.timeout;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeout);
 
+  // Pin SNI to the original hostname when connecting to an IP over HTTPS.
+  let dispatcher: unknown;
+  if (parsed.protocol === 'https:' && !isLiteralIp) {
+    const { Agent } = await import('undici');
+    dispatcher = new Agent({
+      connect: { servername: originalHostname, rejectUnauthorized: true },
+    });
+  }
+
   try {
-    const response = await fetch(url, {
+    const response = await fetch(fetchUrl.toString(), {
       ...options,
+      headers,
       signal: options.signal ?? controller.signal,
       redirect: 'manual', // Handle redirects manually to validate each step
-    });
+      ...(dispatcher ? { dispatcher } : {}),
+    } as RequestInit);
 
     // Handle redirects with validation
     if (response.status >= 300 && response.status < 400) {
@@ -235,6 +282,9 @@ export async function safeFetch(
     return response;
   } finally {
     clearTimeout(timeoutId);
+    if (dispatcher && typeof (dispatcher as { destroy?: () => void }).destroy === 'function') {
+      (dispatcher as { destroy: () => void }).destroy();
+    }
   }
 }
 

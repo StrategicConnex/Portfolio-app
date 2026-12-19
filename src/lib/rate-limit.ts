@@ -55,11 +55,31 @@ export function resetRateLimit(): void {
  * Adapter 1 — Upstash Redis when configured (shared across instances).
  * Adapter 2 — in-memory Map fallback when unconfigured or on Redis errors.
  */
+let warnedMissingUpstash = false
+
 export async function checkRateLimit(
   identifier: string,
   maxRequests = 10,
   windowMs = 60_000,
 ): Promise<RateLimitResult> {
+  // Production without a shared store degrades to a per-instance Map, which
+  // does not aggregate across instances and is trivially bypassable. Warn
+  // loudly (once) so the deployment is not silently unprotected.
+  if (
+    process.env.NODE_ENV === 'production' &&
+    !process.env.UPSTASH_REDIS_REST_URL &&
+    !process.env.UPSTASH_REDIS_REST_TOKEN &&
+    !warnedMissingUpstash
+  ) {
+    warnedMissingUpstash = true
+    console.error(
+      '[RateLimit] CRITICAL: Upstash Redis is not configured in production. ' +
+        'Falling back to a per-instance in-memory limiter that does NOT ' +
+        'aggregate across instances and is trivially bypassable. Set ' +
+        'UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.',
+    )
+  }
+
   // Upstash Redis adapter
   if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
     try {
@@ -124,13 +144,19 @@ export async function checkRateLimit(
 /**
  * Extracts a client identifier from a Request object.
  *
- * Security note: `x-forwarded-for` is a comma-separated list where each proxy
- * appends the address it observed. The FIRST entry is client-controlled and
- * must NOT be trusted (spoofing vector for rate-limit bypass). The LAST entry
- * is the one appended by the trusted edge (e.g. Vercel), so we read it first.
+ * Security note (F-06): prefer the platform-trusted `x-real-ip` header, which
+ * the edge overwrites and clients cannot spoof (e.g. on Vercel). Only fall
+ * back to the LAST entry of `x-forwarded-for` for self-hosted deployments
+ * behind a trusted proxy, and never to the first (client-spoofable) entry.
  * Falls back to a placeholder if the request is from an internal source.
  */
 export function getClientId(request: Request): string {
+  // Trusted platform header first (not client-spoofable on Vercel).
+  const realIp = request.headers.get('x-real-ip')
+  if (realIp) {
+    return realIp.trim()
+  }
+
   const forwarded = request.headers.get('x-forwarded-for')
   if (forwarded) {
     const entries = forwarded.split(',').map((ip) => ip.trim()).filter(Boolean)
@@ -138,10 +164,6 @@ export function getClientId(request: Request): string {
     if (last) {
       return last
     }
-  }
-  const realIp = request.headers.get('x-real-ip')
-  if (realIp) {
-    return realIp
   }
   // Fallback: use a placeholder (in production, this should not happen)
   return 'internal'

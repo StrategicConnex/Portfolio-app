@@ -331,6 +331,10 @@ export const MessageResponse = memo(
         className
       )}
       plugins={streamdownPlugins}
+      // Security: never render raw HTML emitted by the model. The chatbot
+      // output is untrusted (prompt injection can make the model emit HTML),
+      // so raw HTML is escaped as text instead of being injected into the DOM.
+      remarkRehypeOptions={{ allowDangerousHtml: false }}
       {...props}
     />
   ),
