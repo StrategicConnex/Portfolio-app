@@ -14,7 +14,7 @@ Portfolio de consultoría en **ciberseguridad industrial, IT/OT y redes para Oil
 | Capa | Tecnología |
 |---|---|
 | Framework | Next.js 16 (App Router + Turbopack), React 19, TypeScript 6 |
-| Estilos | Tailwind CSS v4, Framer Motion, Three.js + @react-three/fiber, tsparticles |
+| Estilos | Tailwind CSS v4, Framer Motion, Three.js + @react-three/fiber (mapas 3D); hero IT/OT en SVG/DOM + Canvas 2D nativo |
 | AI | Vercel AI SDK v7 (`ai`, `@ai-sdk/react`, `@ai-sdk/openai`), OpenRouter, Streamdown (Markdown) + Shiki |
 | UI | shadcn/ui, Lucide Icons, use-stick-to-bottom |
 | RAG | Keyword scoring + TF-IDF cosine (fusionado, sin vector DB) |
@@ -293,8 +293,8 @@ src/
 │                                 #   TrustBadges, SIEMDashboard, AuditHub, SCAudit,
 │                                 #   Blog, Stack, Certificaciones, Proyecto,
 │                                 #   CaseStudyDetail, Contacto, Footer, Navbar,
-│                                 #   HtmlLangUpdater, MindMap3D, ParticleCanvas,
-│                                 #   PurdueModel2D, RadarSweep,
+│                                 #   HtmlLangUpdater, MindMap3D, HeroUniverse,
+│                                 #   PurdueModel2D, HeroUniverseCanvas, heroUniverseModel,
 │                                 #   CyberAttackMap3D (globo WebGL + arcos),
 │                                 #   ArcTooltipPanel + arcTooltip (detalle del arco),
 │                                 #   attackArc (geometría) + globeRotation (giro),
@@ -767,7 +767,7 @@ Corrido con `@lhci/cli collect` sobre `next start` (Chromium emparejado, `--head
 | `/recursos` | 0.57 | 1.00 | 1.00 | 1.00 |
 | `/estadisticas` | 0.64 | 1.00 | 1.00 | 1.00 |
 
-- El **cuello de botella es la home (0.38)**: mapa 3D embebido en el panel SIEM, partículas y 88 elementos `motion.*`. Las rutas estáticas rinden mejor.
+- El **cuello de botella es la home (0.38)**: mapa 3D embebido en el panel SIEM, el universo IT/OT del hero (fallback SVG/DOM + Canvas 2D diferido solo en desktop) y los efectos `motion.*`. El antiguo `ParticleCanvas` (tsparticles), retirado el 2026-12-19, ya no forma parte del bundle. Las rutas estáticas rinden mejor.
 - El presupuesto `categories:performance` en `lighthouserc.json` queda en **0.35** = `medido − 0.03` del peor caso (home 0.38). **No se sube** a 0.85 porque la home no llega: eso es trabajo de la fase de performance de la spec, no de esta remediación. El guard `src/lighthouse-budget.test.ts` fija el floor para que no se debilite en silencio.
 - Caveat de medición: el equipo local dispara el aviso de Lighthouse *"slower CPU than expected"* → los scores locales pueden ser **pesimistas** vs el job `lighthouse` de CI (ubuntu). CI es la fuente autoritativa del número que gatea el deploy.
 

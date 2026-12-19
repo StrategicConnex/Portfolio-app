@@ -49,10 +49,10 @@ Elevar la percepción de calidad sin rehacer la identidad visual: menos efectos 
 
 - Añadir un `MotionProvider` en `src/app/layout.tsx` con `MotionConfig reducedMotion="user"`.
 - Revisar los `whileInView`: `once: true` y sin animaciones de opacidad que oculten contenido si el observer no dispara.
-- Condicionar las animaciones infinitas (pulsos, radar, partículas) con `useReducedMotion`; si el usuario reduce movimiento, dejar una versión estática legible.
+- Condicionar las animaciones infinitas (pulsos, radar de paneles y universo IT/OT del hero) con `useReducedMotion`; si el usuario reduce movimiento, dejar una versión estática legible.
 - No animar `opacity` como único mecanismo de entrada: el contenido debe ser visible sin JS y con movimiento reducido.
 
-**Archivos candidatos:** `src/app/layout.tsx`, `src/features/portfolio/Hero.tsx`, `CyberAttackMap3D.tsx`, `RadarSweep.tsx`, `ParticleCanvas.tsx`, `MindMap3D.tsx`, `AuditHub.tsx`, `TrustBadges.tsx`.
+**Archivos candidatos:** `src/app/layout.tsx`, `src/features/portfolio/Hero.tsx`, `HeroUniverse.tsx`, `HeroUniverseCanvas.tsx`, `heroUniverseModel.ts`, `CyberAttackMap3D.tsx`, `MindMap3D.tsx`, `AuditHub.tsx`, `TrustBadges.tsx`.
 
 #### B. Efectos técnicos
 
@@ -72,7 +72,7 @@ Elevar la percepción de calidad sin rehacer la identidad visual: menos efectos 
 
 #### D. Secciones concretas
 
-- **Hero:** un solo `priority` en la imagen LCP, CTAs con jerarquía primaria/secundaria, radar legible y sin saturación.
+- **Hero:** un solo `priority` en la imagen LCP, CTAs con jerarquía primaria/secundaria, universo IT/OT decorativo con leyenda DOM bilingüe y fallback estático, sin saturación.
 - **Experiencia:** rol como heading, menos iconos decorativos, bullets legibles y métricas con su descargo.
 - **Certificaciones:** grid uniforme, filtros de 44 px, `aria-pressed` y foco visible.
 - **Contacto/Footer:** CTA claro, sin promesas de disponibilidad no verificadas, enlaces y textos legales consistentes.
@@ -246,7 +246,7 @@ Cada fase termina con typecheck, lint, tests, build y una verificación específ
 
 | Riesgo | Decisión |
 |---|---|
-| El 3D y las partículas impiden llegar a 0.90 | No se promete 0.90; se mide y se optimiza por fases. Si el coste es alto, se degrada el 3D en móvil/reduced-motion. |
+| El 3D y el universo animado impiden llegar a 0.90 | No se promete 0.90; se mide y se optimiza por fases. Si el coste es alto, se degrada el 3D y el universo a fallback estático en móvil/reduced-motion. |
 | El nonce CSP vuelve dinámicas páginas estáticas | Report-Only primero; se acepta el coste solo con medición de invocaciones. |
 | Los placeholders NAP se filtran al HTML | Configuración no renderizada + validador fail-closed + tests + guard D4. |
 | El dueño no entrega NAP/GBP | La fase on-site no se bloquea; el off-site queda como checklist pendiente. |
@@ -300,4 +300,5 @@ Una fase se considera terminada cuando:
 - **2026-12-19:** aplicación de hallazgos Goldfish (auto accept): contrato NAP fail-closed con `null` y rechazo de placeholders, tarea y criterio para cuota Redis del sondeo SIEM, limpieza explícita de `FAQPage`/`BreadcrumbList`, cookies funcionales `Secure`, helper canonical/sitemap, guardrails del nonce CSP, eventos de seguridad y `Report-To`, correcciones de perfiles/copy/H1 y precisión del criterio Zod.
 - **2026-12-19 (Fase 0):** realineación con el estado real del repo tras aplicar F-01..F-10 y añadir contadores de visitas/usos del chatbot en el footer. Línea base de tests actualizada a 98 archivos / 887 tests (2026-12-19). Plan Fase 1 corregido: conteos de activos (33 WebP, 8 OG JPG, 3 texturas), líneas reales de `SCAudit` (248/515) y `whileInView` (9 sitios en código de app).
 - **2026-12-19 (Fase 3, contenido local):** sección `ServiciosNeuquen` (`src/features/portfolio/ServiciosNeuquen.tsx`, id `servicios-neuquen`) con 4 servicios IT/OT (auditoría, SIEM, arquitectura Purdue, consultoría IEC 62443/NIST), textos ES/EN en `src/context/translations/local.ts`, y enlaces internos a `/recursos`, `/recursos/vol2`, `/recursos/vol3`, `/recursos/vol4`, `/estadisticas`, `/cyber-attack-map` y `#contacto`. Sin cifras, clientes ni datos de contacto inventados. Queda el checklist off-site del dueño.
+- **2026-12-19 (Hero IT/OT):** reemplazo de `ParticleCanvas` (tsparticles) y `RadarSweep` por un universo IT/OT en el hero: fallback SSR determinista SVG/DOM con leyenda bilingüe accesible (`HeroUniverse.tsx`), modelo puro de catálogo/layout/políticas DMZ/elegibilidad (`heroUniverseModel.ts`) y mejora opcional Canvas 2D (`HeroUniverseCanvas.tsx`) cargada en diferido solo en desktop con puntero fino, sin movimiento reducido y con soporte 2D; dependencias `@tsparticles/*` eliminadas. Flujos DMZ ilustrativos (permitido/inspeccionado/bloqueado), sin datos reales ni servicios pagos.
 - **2026-12-19 (Fase 3, on-site):** `src/lib/local-business.ts` con perfil NAP `pending` fail-closed (no se importa en el layout); JSON-LD raíz extraído a `src/lib/structured-data.ts` con `Person`, `ProfessionalService` (`areaServed`: Neuquén, Vaca Muerta, Patagonia, Argentina) y 4 `Service` con `areaServed`; retirados `FAQPage` y `BreadcrumbList`; helper `languageAlternates()` con `es-AR`/`en`/`x-default` usado por layout, metadata por página, volúmenes y sitemap; sitemap sin fragmentos `#` ni `lastModified` dinámico; `robots` bloquea `/estadisticas-privadas`. Verificado en HTML de producción: sin `LocalBusiness` ni claves prohibidas, sitemap 200 con 9 URLs y `x-default`. Queda contenido local y checklist off-site del dueño.

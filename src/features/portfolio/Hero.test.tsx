@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import Hero from './Hero'
 
@@ -12,13 +12,20 @@ vi.mock('next/image', async () => {
   return createImageMock()
 })
 
-vi.mock('next/dynamic', () => ({
-  default: () => {
-    return function MockDynamic() {
-      return <div data-testid="dynamic-component" aria-hidden="true" />
-    }
-  },
-}))
+vi.mock('./HeroUniverseCanvas', async () => {
+  const React = await import('react')
+  return {
+    default: function MockHeroUniverseCanvas({ onLive }: { onLive: () => void }) {
+      React.useEffect(() => {
+        onLive()
+      }, [onLive])
+      return React.createElement('div', {
+        'data-testid': 'hero-universe-canvas',
+        'aria-hidden': 'true',
+      })
+    },
+  }
+})
 
 const mockT = vi.fn((key: string) => {
   const m: Record<string, string> = {
@@ -42,9 +49,51 @@ vi.mock('@/context/LanguageContext', () => ({
   useLanguage: () => ({ language: 'es', setLanguage: vi.fn(), t: mockT }),
 }))
 
+const originalMatchMedia = window.matchMedia
+const originalGetContext = HTMLCanvasElement.prototype.getContext
+
+function setMatchMedia(matches: Record<string, boolean>) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: vi.fn((query: string) => ({
+      matches: matches[query] ?? false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+}
+
+const ELIGIBLE_MEDIA: Record<string, boolean> = {
+  '(min-width: 1024px)': true,
+  '(prefers-reduced-motion: reduce)': false,
+  '(pointer: coarse)': false,
+  '(hover: hover) and (pointer: fine)': true,
+}
+
 describe('Hero', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    HTMLCanvasElement.prototype.getContext = originalGetContext
+    if (originalMatchMedia) {
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        configurable: true,
+        value: originalMatchMedia,
+      })
+    } else {
+      Reflect.deleteProperty(window, 'matchMedia')
+    }
   })
 
   it('should render the section with id home', () => {
@@ -89,7 +138,7 @@ describe('Hero', () => {
     render(<Hero />)
     const trayectoriaBtn = screen.getByText('TRAYECTORIA')
     expect(trayectoriaBtn.getAttribute('href')).toBe('#experiencia')
-    
+
     const arquitecturaBtn = screen.getByText('ARQUITECTURA')
     expect(arquitecturaBtn.getAttribute('href')).toBe('#arquitectura')
   })
@@ -111,22 +160,87 @@ describe('Hero', () => {
     expect(screen.getByText('SISTEMA ACTIVO')).toBeDefined()
   })
 
-  it('defers heavy canvas layers until after the hero paints', () => {
-    vi.useFakeTimers()
-    try {
-      render(<Hero />)
-      // Nothing heavy mounted during the critical rendering path.
-      expect(screen.queryAllByTestId('dynamic-component')).toHaveLength(0)
+  it('renders the static universe fallback and accessible DOM legend without eligibility', () => {
+    const { container } = render(<Hero />)
+    const universe = container.querySelector<HTMLElement>('[data-hero-universe]')
+    expect(universe).not.toBeNull()
+    expect(universe?.getAttribute('data-hero-universe')).toBe('static')
+    expect(universe?.getAttribute('data-hero-universe-reason')).toBe('no-hover')
 
-      act(() => {
-        vi.advanceTimersByTime(1600)
-      })
-      // ParticleCanvas mounted after idle. RadarSweep stays off: jsdom has no
-      // desktop viewport and no matchMedia, so LazyRadarSweep keeps it disabled.
-      expect(screen.getAllByTestId('dynamic-component')).toHaveLength(1)
-    } finally {
-      vi.useRealTimers()
+    const svg = universe?.querySelector('svg')
+    expect(svg).not.toBeNull()
+    expect(svg?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('[data-hero-universe-canvas]')).toBeNull()
+    expect(screen.queryByTestId('hero-universe-canvas')).toBeNull()
+
+    const legend = container.querySelector('[data-hero-universe-legend]')
+    expect(legend).not.toBeNull()
+    const chips = container.querySelectorAll('[data-hero-universe-chip]')
+    expect(chips).toHaveLength(6)
+    for (const name of ['HTTPS/TLS', 'Syslog', 'OPC UA', 'MQTT + TLS', 'Modbus TCP', 'PROFINET']) {
+      expect(screen.getByText(name)).toBeDefined()
     }
+    expect(screen.getByText('hero.universe.zone.it')).toBeDefined()
+    expect(screen.getByText('hero.universe.zone.dmz')).toBeDefined()
+    expect(screen.getByText('hero.universe.zone.ot')).toBeDefined()
+    expect(screen.getByText('hero.universe.sr_description')).toBeDefined()
+    expect(screen.getByText(/hero\.universe\.note/)).toBeDefined()
+  })
+
+  it('lazy-loads one enhanced canvas layer after idle only when eligible', async () => {
+    vi.useFakeTimers()
+    setMatchMedia(ELIGIBLE_MEDIA)
+    const getContext = vi.fn(() => ({}))
+    HTMLCanvasElement.prototype.getContext = getContext as unknown as typeof HTMLCanvasElement.prototype.getContext
+
+    const { container } = render(<Hero />)
+    const universe = container.querySelector<HTMLElement>('[data-hero-universe]')
+
+    expect(universe?.getAttribute('data-hero-universe')).toBe('static')
+    expect(universe?.getAttribute('data-hero-universe-reason')).toBe('waiting-idle')
+    expect(container.querySelector('[data-hero-universe-canvas]')).toBeNull()
+    expect(screen.queryByTestId('hero-universe-canvas')).toBeNull()
+    expect(getContext).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      vi.advanceTimersByTime(1200)
+    })
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(screen.getAllByTestId('hero-universe-canvas')).toHaveLength(1)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(universe?.getAttribute('data-hero-universe')).toBe('live')
+    expect(universe?.getAttribute('data-hero-universe-reason')).toBe('eligible')
+  })
+
+  it('never mounts or requests the canvas under reduced motion', async () => {
+    vi.useFakeTimers()
+    setMatchMedia({
+      ...ELIGIBLE_MEDIA,
+      '(prefers-reduced-motion: reduce)': true,
+    })
+    const getContext = vi.fn(() => ({}))
+    HTMLCanvasElement.prototype.getContext = getContext as unknown as typeof HTMLCanvasElement.prototype.getContext
+
+    const { container } = render(<Hero />)
+    await act(async () => {
+      vi.advanceTimersByTime(2500)
+    })
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    const universe = container.querySelector<HTMLElement>('[data-hero-universe]')
+    expect(universe?.getAttribute('data-hero-universe')).toBe('static')
+    expect(universe?.getAttribute('data-hero-universe-reason')).toBe('reduced-motion')
+    expect(container.querySelector('[data-hero-universe-canvas]')).toBeNull()
+    expect(screen.queryByTestId('hero-universe-canvas')).toBeNull()
+    expect(getContext).not.toHaveBeenCalled()
   })
 
   it('should render decorative gradient orb', () => {

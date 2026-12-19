@@ -5,43 +5,7 @@ import Image from 'next/image'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Variants } from 'framer-motion'
 import { useLanguage } from '@/context/LanguageContext'
-import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
-
-const ParticleCanvas = dynamic(() => import('./ParticleCanvas'), { ssr: false })
-const RadarSweep     = dynamic(() => import('./RadarSweep'),     { ssr: false })
-
-/**
- * Deferrable wrapper: renders `children` once the main hero content has
- * painted (idle delay). Keeps the LCP/TBT cost of the heavy canvas layers
- * out of the critical rendering path.
- */
-function DeferAfter({ delay, children }: { delay: number; children: React.ReactNode }) {
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    const t = window.setTimeout(() => setReady(true), delay)
-    return () => window.clearTimeout(t)
-  }, [delay])
-  return ready ? <>{children}</> : null
-}
-
-/**
- * Radar sweep is hidden below lg purely via CSS, yet its rAF loop still
- * burns main-thread time on phones. Mount it only on real desktops, honoring
- * prefers-reduced-motion, after the page is interactive.
- */
-function LazyRadarSweep() {
-  const [enabled, setEnabled] = useState(false)
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    if (!window.matchMedia('(min-width: 1024px)').matches) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = window.setTimeout(() => setEnabled(true), 2500)
-    return () => window.clearTimeout(t)
-  }, [])
-  if (!enabled) return null
-  return <RadarSweep />
-}
+import { HeroUniverse, HeroUniverseLegend } from './HeroUniverse'
 
 const TEXT_VARIANTS: Variants = {
   hidden: { opacity: 0, y: 30 },
@@ -63,21 +27,9 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="min-h-[88svh] flex items-center justify-center text-center relative overflow-hidden bg-[var(--bg)] px-6 py-20 sm:py-28"
+      className="min-h-[88svh] flex flex-col items-center justify-center text-center relative overflow-hidden bg-[var(--bg)] px-6 py-20 sm:py-28"
     >
-      <DeferAfter delay={1500}>
-        {/* pointer-events left ON so the `grab` hover interaction actually
-            reaches the canvas (it was dead behind `pointer-events-none`). The
-            hero content sits at z-10 above this z-0 layer, so CTAs/text stay
-            fully clickable — only empty hero areas trigger the effect. */}
-        <div className="opacity-60">
-          <ParticleCanvas />
-        </div>
-      </DeferAfter>
-
-      <div className="hero-radar invisible lg:visible">
-        <LazyRadarSweep />
-      </div>
+      <HeroUniverse />
 
       <div
         aria-hidden="true"
@@ -198,6 +150,8 @@ export default function Hero() {
           </motion.div>
         </div>
       </div>
+
+      <HeroUniverseLegend />
     </section>
   )
 }

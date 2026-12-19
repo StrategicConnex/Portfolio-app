@@ -185,7 +185,7 @@ El producto comunica autoridad técnica con elementos visuales premium (glassmor
 | Capa | Tecnología |
 |---|---|
 | **Core** | Next.js 16 (App Router, Turbopack), React 19, TypeScript 6 |
-| **Styling** | Tailwind CSS v4 (CSS-first, sin `tailwind.config.ts`), Framer Motion, Three.js, tsparticles |
+| **Styling** | Tailwind CSS v4 (CSS-first, sin `tailwind.config.ts`), Framer Motion, Three.js; hero IT/OT con SVG/DOM + Canvas 2D nativo (sin dependencias nuevas) |
 | **IA** | Vercel AI SDK v7 (`ai`, `@ai-sdk/react`, `@ai-sdk/openai`), OpenRouter (**pool free-only**), Streamdown/Shiki |
 | **RAG** | Keyword scoring + TF-IDF cosine (fusionado, pesos 0.6/0.4) — sin vector DB |
 | **State** | Zustand (UI), Context API (i18n), localStorage (persistencia) |

@@ -1,6 +1,8 @@
 # Inventario estético pre-spec (read-only)
 
 **Fecha:** 2026-12-18 · **Tipo:** inventario por greps, **sin cambio de código**.
+
+**Nota histórica (2026-12-19):** `RadarSweep.tsx` y `ParticleCanvas.tsx` (tsparticles) fueron retirados del hero y reemplazados por `HeroUniverse.tsx`, `HeroUniverseCanvas.tsx` y `heroUniverseModel.ts` (SVG/DOM + Canvas 2D). Los conteos de abajo reflejan el estado del 2026-12-18.
 **Para:** planificar la Fase 1 de la spec `2026-12-18-portfolio-premium-security-seo-design.md` (premium aesthetics).
 **Regla de honestidad:** todos los números son medidos en este checkout con los comandos de `## Cómo reproducir`. Nada de estimaciones.
 

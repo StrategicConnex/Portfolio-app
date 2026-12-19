@@ -105,9 +105,72 @@
   --surface-fill-strong: rgba(15, 23, 42, 0.08);
 }
 
-/* ── Hero Purdue radar — desktop only ── */
-.hero-radar { display: none !important; }
-@media (min-width: 1024px) { .hero-radar { display: block !important; } }
+/* Hero IT/OT universe: deterministic SVG/DOM fallback + optional Canvas 2D */
+.hero-universe-fallback {
+  opacity: 1;
+  transition: opacity 600ms ease;
+}
+.hero-universe[data-hero-universe="live"] .hero-universe-fallback {
+  opacity: 0;
+}
+.hero-universe-scrim {
+  background: radial-gradient(
+    ellipse 72% 64% at 50% 50%,
+    color-mix(in srgb, var(--bg) 96%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 80%, transparent) 44%,
+    transparent 78%
+  );
+}
+.hero-universe-stop-blue { stop-color: var(--blue); }
+.hero-universe-stop-info { stop-color: var(--info); }
+.hero-universe-stop-gold { stop-color: var(--gold); }
+.hero-universe-dmz-line line {
+  stroke: var(--info);
+  stroke-opacity: 0.28;
+  stroke-width: 1;
+  stroke-dasharray: 4 7;
+}
+.hero-universe-links line {
+  stroke: var(--surface-border);
+  stroke-width: 0.8;
+}
+.hero-universe-flow {
+  fill: none;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.hero-universe-flow--allowed { stroke: var(--blue); stroke-opacity: 0.4; }
+.hero-universe-flow--inspected { stroke: var(--info); stroke-opacity: 0.52; }
+.hero-universe-flow--blocked {
+  stroke: var(--warn);
+  stroke-opacity: 0.5;
+  stroke-dasharray: 3 5;
+}
+.hero-universe-blocked-mark line {
+  stroke: var(--warn);
+  stroke-width: 1.6;
+  stroke-opacity: 0.85;
+}
+.hero-universe-node--blue { fill: var(--blue); }
+.hero-universe-node--info { fill: var(--info); }
+.hero-universe-node--gold { fill: var(--gold); }
+
+.hero-universe-chip {
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.hero-universe-chip:hover,
+.hero-universe-chip[data-active="true"],
+.hero-universe-chip:focus-visible {
+  border-color: var(--blue);
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--blue) 10%, var(--surface) 90%);
+}
+
+.hero-universe-hint { display: none; }
+@media (min-width: 1024px) {
+  section:has([data-hero-universe="live"]) .hero-universe-hint { display: block; }
+}
 
 .hero-content {
   display: flex;
