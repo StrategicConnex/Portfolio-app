@@ -125,6 +125,14 @@ export async function POST(req: Request) {
 
     const messages: UIMessage[] = parsedBody.messages;
 
+    // F-09: only honor skipModels entries that exist in the configured pool.
+    const configuredPool = (process.env.OPENROUTER_MODEL_POOL || '')
+      .split(',')
+      .map((m) => m.trim())
+      .filter(Boolean);
+    const allowedSkip = new Set([...configuredPool, 'openrouter/free']);
+    const sanitizedSkipModels = parsedBody.skipModels.filter((m) => allowedSkip.has(m));
+
     // Rate limiting via the unified seam (Upstash Redis with in-memory fallback)
     const clientId = getClientId(req);
     const rateLimit = await checkRateLimit(`ask-ai:${clientId}`, 10, 60_000);
@@ -136,6 +144,21 @@ export async function POST(req: Request) {
           status: 429,
           headers: {
             'Retry-After': String(Math.ceil(rateLimit.resetIn / 1000)),
+            'X-RateLimit-Remaining': '0',
+          },
+        },
+      );
+    }
+
+    // F-08: per-IP daily cap (anonymous access kept, abuse bounded).
+    const dailyLimit = await checkRateLimit(`ask-ai-daily:${clientId}`, 200, 86_400_000);
+    if (!dailyLimit.allowed) {
+      return NextResponse.json(
+        { error: language === 'en' ? 'Daily limit reached. Try again tomorrow.' : 'Limite diario alcanzado. Intenta manana.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(Math.ceil(dailyLimit.resetIn / 1000)),
             'X-RateLimit-Remaining': '0',
           },
         },
@@ -205,7 +228,7 @@ export async function POST(req: Request) {
     try {
       const { response, modelId, attemptIndex } = await streamWithFallback(
         buildFreeModelPool(process.env.OPENROUTER_MODEL_POOL, {
-          skip: parsedBody.skipModels,
+          skip: sanitizedSkipModels,
         }),
         {
           model: (modelId) => provider(modelId),

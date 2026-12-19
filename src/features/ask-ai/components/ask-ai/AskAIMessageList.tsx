@@ -16,6 +16,14 @@ const FOLLOW_UP_PROMPT_KEYS = [
   'ai.followup.security_onion',
 ];
 
+// Defensive cap (F-10): avoid client-side DoS from enormous model output.
+const MAX_RENDER_CHARS = 30_000;
+function clampRender(text: string): string {
+  return text.length > MAX_RENDER_CHARS
+    ? text.slice(0, MAX_RENDER_CHARS) + '\n\n…(truncated)'
+    : text;
+}
+
 interface AskAIMessageListProps {
   messages: Array<{
     id: string;
@@ -87,7 +95,7 @@ export function AskAIMessageList({
                       if (part.type === 'text') {
                         return (
                           <MessageResponse key={`text-${idx}`}>
-                            {part.text}
+                            {clampRender(part.text ?? '')}
                           </MessageResponse>
                         );
                       }
@@ -116,7 +124,7 @@ export function AskAIMessageList({
                   {m.role === 'user' ? (
                     <span className="text-sm text-orange-50">{textContent}</span>
                   ) : (
-                    <MessageResponse>{textContent}</MessageResponse>
+                    <MessageResponse>{clampRender(textContent)}</MessageResponse>
                   )}
                 </MessageContent>
                 {m.role === 'assistant' && !isLoading && textContent.length > 0 && (

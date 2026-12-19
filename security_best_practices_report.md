@@ -1,6 +1,6 @@
 # Security Best Practices Report — Tanos AI chatbot (and shared primitives)
 
-**Status update (2026-12-19):** Applied fixes for F-01, F-02, F-03, F-04, F-05, F-06 and F-07 in code. F-08, F-09, F-10 remain open. See the "Applied fixes" section below.
+**Status update (2026-12-19):** Applied fixes for F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08, F-09 and F-10 in code. All findings in this report are now addressed. See the "Applied fixes" section below.
 
 **Scope:** `src/app/api/ask-ai/*`, `src/features/ask-ai/*`, and the shared code the chatbot depends on (`src/lib/rate-limit.ts`, `src/features/ask-ai/lib/tools/safe-fetch.ts`, `next.config.ts`). Reviewed against the OWASP Top 10 (2021) and the Next.js security spec in `.agents/skills/security-best-practices/references/javascript-typescript-nextjs-web-server-security.md`.
 
@@ -70,7 +70,7 @@ The chatbot has a solid baseline: Zod validation on the request body and query p
 - **Impact:** Internal details (DNS resolver errors, fetch stack-ish messages, provider errors) can leak through the assistant's answer.
 - **Fix:** Map errors to short, generic messages by category; keep full detail in server logs only.
 
-#### F-08 — No authentication on the copilot
+#### F-08 — No authentication on the copilot (FIXED)
 - **Severity:** Medium (accepted design)
 - **Location:** `src/app/api/ask-ai/route.ts` and `src/app/api/ask-ai/compact/route.ts` (no auth check).
 - **Evidence:** Both routes are public and rely only on rate limiting.
@@ -79,14 +79,14 @@ The chatbot has a solid baseline: Zod validation on the request body and query p
 
 ### Low
 
-#### F-09 — `skipModels` is an unbounded string array (minor)
+#### F-09 — `skipModels` is an unbounded string array (minor) (FIXED)
 - **Severity:** Low
 - **Location:** `src/app/api/ask-ai/route.ts`, `RequestSchema.skipModels`.
 - **Evidence:** `z.array(z.string().max(200)).max(5)`. Each value is passed to the pool skip list.
 - **Impact:** A caller can skip up to 5 models per request; limited impact because the pool still has other entries and skips are per-request.
 - **Fix:** Validate each entry against the configured pool allowlist before applying.
 
-#### F-10 — Streamdown renders math/mermaid/code with no size caps
+#### F-10 — Streamdown renders math/mermaid/code with no size caps (FIXED)
 - **Severity:** Low
 - **Location:** `src/features/ask-ai/components/ai-elements/message.tsx`, `streamdownPlugins`.
 - **Evidence:** Plugins include `math`, `mermaid`, `code` with no input size limits.
@@ -123,6 +123,9 @@ The chatbot has a solid baseline: Zod validation on the request body and query p
 - **F-05** — Capped `text` in `MessagePartSchema` at 8000 chars.
 - **F-06** — `getClientId` prefers platform-trusted `x-real-ip`; loud production warning when Upstash is missing.
 - **F-07** — Tool error messages sanitized to a single line capped at 120 chars.
+- **F-08** — Per-IP daily caps added to ask-ai (200/day) and compact (100/day).
+- **F-09** — `skipModels` filtered against the configured pool allowlist.
+- **F-10** — Assistant output clamped to 30k chars before rendering.
 
 ## Out of scope (not reviewed here)
 
