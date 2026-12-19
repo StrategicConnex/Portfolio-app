@@ -71,3 +71,7 @@ hooks.json
 # paquete hermano server/ — dependencias y build (las fuentes sí se versionan)
 /server/node_modules/
 /server/dist/
+
+# skills de Claude Code: espejo local de .agents/skills (canónico + skills-lock.json).
+# Regenerar con: npx skills install
+/.claude/skills/
