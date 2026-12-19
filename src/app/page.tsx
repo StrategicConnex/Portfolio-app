@@ -28,6 +28,7 @@ const Blog            = dynamic(() => import('@/features/portfolio/Blog'))
 const Recursos        = dynamic(() => import('@/features/recursos/Recursos'))
 
 const Proyecto        = dynamic(() => import('@/features/portfolio/Proyecto'))
+const ServiciosNeuquen = dynamic(() => import('@/features/portfolio/ServiciosNeuquen'))
 const Contacto        = dynamic(() => import('@/features/portfolio/Contacto'))
 
 export default function Home() {
@@ -78,6 +79,11 @@ export default function Home() {
         </Suspense>
         <Suspense fallback={<SectionFallbackBg2 />}>
           <Blog />
+        </Suspense>
+
+        {/* ── 6.4 Local services in Neuquén ── */}
+        <Suspense fallback={<SectionFallbackBg2 />}>
+          <ServiciosNeuquen />
         </Suspense>
 
         {/* ── 6.5 Downloadable IT/OT library ── */}
