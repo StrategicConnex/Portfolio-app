@@ -1,6 +1,6 @@
 'use client'
 
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import SectionHeader from '@/components/ui/SectionHeader'
@@ -100,11 +100,22 @@ const SENTINEL_METRICS: Metric[] = [
   { label: 'Versión',     value: 'v0.1.17', sub: 'Windows · Linux',           status: 'info' },
 ]
 
+type SentinelShotKey = 'overview' | 'alerts' | 'ot' | 'hosts'
+
+const SENTINEL_SHOTS: { key: SentinelShotKey; src: string }[] = [
+  { key: 'overview', src: '/sentinel-overview.webp' },
+  { key: 'alerts',   src: '/sentinel-alerts.webp' },
+  { key: 'ot',       src: '/sentinel-ot.webp' },
+  { key: 'hosts',    src: '/sentinel-hosts.webp' },
+]
+
 const SENTINEL_BENEFITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
 
 /* ─── Component ─── */
 const SCAudit = () => {
   const { t } = useLanguage()
+  const [activeShot, setActiveShot] = useState<SentinelShotKey>('overview')
+  const shot = SENTINEL_SHOTS.find((s) => s.key === activeShot) ?? SENTINEL_SHOTS[0]
 
   return (
     <section
@@ -341,50 +352,61 @@ const SCAudit = () => {
         {/* ── Main grid: architecture flow left + features right ── */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-10 xl:gap-16 items-start mb-12">
 
-          {/* Left: architecture flow panel */}
+          {/* Left: dashboard screenshot gallery */}
           <FadeIn direction="left" delay={0.1}>
-            <div className="relative rounded-2xl overflow-hidden border border-[var(--surface-border)] shadow-[0_30px_80px_rgba(0,0,0,0.6)] p-6 sm:p-8 bg-[var(--surface-fill)]">
-              <div className="absolute top-3 left-3 z-20 flex items-center gap-2 bg-[var(--surface-overlay)] backdrop-blur-sm rounded-md px-2.5 py-1.5 border border-[var(--surface-border)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[0.6rem] font-mono font-bold text-[var(--ok)] uppercase tracking-widest">
-                  {t('sentinel.status.live')}
-                </span>
+            <div>
+              <div className="relative rounded-2xl overflow-hidden border border-[var(--surface-border)] shadow-[0_30px_80px_rgba(0,0,0,0.6)] group">
+                <div className="absolute top-3 left-3 z-20 flex items-center gap-2 bg-[var(--surface-overlay)] backdrop-blur-sm rounded-md px-2.5 py-1.5 border border-[var(--surface-border)]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-[0.6rem] font-mono font-bold text-[var(--ok)] uppercase tracking-widest">
+                    {t('sentinel.status.live')}
+                  </span>
+                </div>
+                <Image
+                  src={shot.src}
+                  alt={t(`sentinel.shot.${shot.key}.alt`)}
+                  width={1440}
+                  height={720}
+                  sizes="(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw"
+                  className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.01]"
+                />
+                <div
+                  className="absolute bottom-0 left-0 right-0 h-12 pointer-events-none"
+                  style={{ background: 'linear-gradient(to top, var(--bg) 0%, transparent 100%)' }}
+                  aria-hidden="true"
+                />
               </div>
 
-              <div className="pt-10">
-                <div className="text-[0.6rem] font-mono font-bold text-[var(--blue)] uppercase tracking-[2px] mb-6">
-                  {t('sentinel.flow.title')}
-                </div>
-
-                <div className="flex flex-col gap-4">
-                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-                    <div className="text-[0.72rem] font-bold text-[var(--ok)] mb-1">
-                      {t('sentinel.flow.local.title')}
-                    </div>
-                    <p className="text-[0.68rem] text-[var(--text-muted)] leading-relaxed">
-                      {t('sentinel.flow.local.desc')}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-2 text-[var(--text-subtle)]" aria-hidden="true">
-                    <span className="h-[1px] flex-1 bg-[var(--surface-border)]" />
-                    <span className="text-[0.6rem] font-mono uppercase tracking-widest">solo agregados + HMAC</span>
-                    <span className="h-[1px] flex-1 bg-[var(--surface-border)]" />
-                  </div>
-
-                  <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
-                    <div className="text-[0.72rem] font-bold text-[var(--info)] mb-1">
-                      {t('sentinel.flow.cloud.title')}
-                    </div>
-                    <p className="text-[0.68rem] text-[var(--text-muted)] leading-relaxed">
-                      {t('sentinel.flow.cloud.desc')}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-6 text-[0.65rem] text-[var(--text-subtle)] leading-relaxed border-l-2 border-emerald-500/40 pl-3">
-                  {t('sentinel.flow.note')}
-                </p>
+              {/* Thumbnails */}
+              <div
+                className="grid grid-cols-4 gap-2 sm:gap-3 mt-3"
+                role="group"
+                aria-label={t('sentinel.gallery.label')}
+              >
+                {SENTINEL_SHOTS.map((s) => {
+                  const active = s.key === activeShot
+                  return (
+                    <button
+                      key={s.key}
+                      type="button"
+                      onClick={() => setActiveShot(s.key)}
+                      aria-pressed={active}
+                      className={`relative rounded-lg overflow-hidden border transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${active ? 'border-[var(--blue)]' : 'border-[var(--surface-border)] hover:border-[var(--surface-border-strong)]'}`}
+                    >
+                      <Image
+                        src={s.src}
+                        alt=""
+                        width={1440}
+                        height={720}
+                        sizes="150px"
+                        className={`w-full h-auto block transition-opacity duration-200 ${active ? '' : 'opacity-60 hover:opacity-100'}`}
+                      />
+                      <span className="block bg-[var(--surface-fill)] px-2 py-1 text-center text-xs font-medium text-[var(--text-secondary)] truncate">
+                        {t(`sentinel.shot.${s.key}.label`)}
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
           </FadeIn>
@@ -422,6 +444,46 @@ const SCAudit = () => {
             </div>
           </FadeIn>
         </div>
+
+        {/* ── Architecture flow ── */}
+        <FadeIn delay={0.22}>
+          <div className="glass rounded-2xl border border-[var(--surface-border)] overflow-hidden mb-10">
+            <div className="flex items-center gap-2 px-6 py-3 border-b border-[var(--surface-border)] bg-[var(--surface-fill)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[0.6rem] font-mono font-bold text-[var(--blue)] uppercase tracking-[2px]">
+                {t('sentinel.flow.title')}
+              </span>
+            </div>
+            <div className="p-6 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 md:items-center">
+              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
+                <div className="text-[0.72rem] font-bold text-[var(--ok)] mb-1">
+                  {t('sentinel.flow.local.title')}
+                </div>
+                <p className="text-[0.68rem] text-[var(--text-muted)] leading-relaxed">
+                  {t('sentinel.flow.local.desc')}
+                </p>
+              </div>
+              <div className="flex items-center justify-center gap-2 text-[var(--text-subtle)]" aria-hidden="true">
+                <span className="h-[1px] w-8 bg-[var(--surface-border)] hidden md:block" />
+                <span className="text-[0.6rem] font-mono uppercase tracking-widest text-center">solo agregados + HMAC</span>
+                <span className="h-[1px] w-8 bg-[var(--surface-border)] hidden md:block" />
+              </div>
+              <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
+                <div className="text-[0.72rem] font-bold text-[var(--info)] mb-1">
+                  {t('sentinel.flow.cloud.title')}
+                </div>
+                <p className="text-[0.68rem] text-[var(--text-muted)] leading-relaxed">
+                  {t('sentinel.flow.cloud.desc')}
+                </p>
+              </div>
+            </div>
+            <div className="px-6 pb-6">
+              <p className="text-[0.65rem] text-[var(--text-subtle)] leading-relaxed border-l-2 border-emerald-500/40 pl-3">
+                {t('sentinel.flow.note')}
+              </p>
+            </div>
+          </div>
+        </FadeIn>
 
         {/* ── Benefits panel ── */}
         <FadeIn delay={0.25}>

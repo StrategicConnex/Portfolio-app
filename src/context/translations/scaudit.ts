@@ -63,6 +63,19 @@ const es = {
   'sentinel.description':
     'Monitoreo de red con motor determinista local en Rust. Inspecciona tráfico PCAP y NetFlow/IPFIX en tu red, detecta anomalías con 9 reglas explicables y despacha a la nube solo señales agregadas. Un copiloto de IA contextualiza los hechos verificables. Los paquetes crudos nunca salen de tu red.',
   'sentinel.status.live': 'En vivo · v0.1.17 · Open source',
+  'sentinel.gallery.label': 'Capturas del dashboard de SC-Sentinel',
+  'sentinel.shot.overview.label': 'Overview',
+  'sentinel.shot.overview.alt':
+    'Dashboard de SC-Sentinel, vista Overview: salud del agente de captura, colector NetFlow/IPFIX y protocolos OT, con datos de demostración.',
+  'sentinel.shot.alerts.label': 'Alertas',
+  'sentinel.shot.alerts.alt':
+    'Vista de alertas y anomalías de SC-Sentinel: alertas de ejemplo con severidad, estado, regla y evidencia técnica.',
+  'sentinel.shot.ot.label': 'Mapa OT',
+  'sentinel.shot.ot.alt':
+    'Vista OT de SC-Sentinel: mapa de activos industriales observados y protocolos Modbus y S7comm, con datos de demostración.',
+  'sentinel.shot.hosts.label': 'Hosts',
+  'sentinel.shot.hosts.alt':
+    'Vista de hosts monitorizados de SC-Sentinel: lista de hosts, tráfico por ventana y alertas asociadas, con datos de demostración.',
   'sentinel.flow.title': 'ARQUITECTURA ZERO-RAW-PACKET',
   'sentinel.flow.local.title': 'Agente local · Rust',
   'sentinel.flow.local.desc':
@@ -175,6 +188,19 @@ const en: TranslationModule['en'] = {
   'sentinel.description':
     'Network monitoring with a local deterministic engine in Rust. It inspects PCAP and NetFlow/IPFIX traffic on your network, detects anomalies with 9 explainable rules, and sends only aggregated signals to the cloud. An AI copilot contextualizes verifiable facts. Raw packets never leave your network.',
   'sentinel.status.live': 'Live · v0.1.17 · Open source',
+  'sentinel.gallery.label': 'SC-Sentinel dashboard screenshots',
+  'sentinel.shot.overview.label': 'Overview',
+  'sentinel.shot.overview.alt':
+    'SC-Sentinel dashboard, Overview view: capture agent health, NetFlow/IPFIX collector and OT protocols, with demo data.',
+  'sentinel.shot.alerts.label': 'Alerts',
+  'sentinel.shot.alerts.alt':
+    'SC-Sentinel alerts and anomalies view: sample alerts with severity, status, rule and technical evidence.',
+  'sentinel.shot.ot.label': 'OT map',
+  'sentinel.shot.ot.alt':
+    'SC-Sentinel OT view: map of observed industrial assets and Modbus and S7comm protocols, with demo data.',
+  'sentinel.shot.hosts.label': 'Hosts',
+  'sentinel.shot.hosts.alt':
+    'SC-Sentinel monitored hosts view: host list, per-window traffic and related alerts, with demo data.',
   'sentinel.flow.title': 'ZERO-RAW-PACKET ARCHITECTURE',
   'sentinel.flow.local.title': 'Local agent · Rust',
   'sentinel.flow.local.desc':

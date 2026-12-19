@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import SCAudit from './SCAudit'
 
 vi.mock('framer-motion', async () => {
@@ -52,6 +52,15 @@ const mockT = vi.fn((key: string) => {
     'sentinel.highlight': 'Strategic Connex',
     'sentinel.description': 'Descripción de SC-Sentinel',
     'sentinel.status.live': 'SENTINEL LIVE',
+    'sentinel.gallery.label': 'Capturas SC-Sentinel',
+    'sentinel.shot.overview.label': 'Overview',
+    'sentinel.shot.overview.alt': 'Overview alt',
+    'sentinel.shot.alerts.label': 'Alertas',
+    'sentinel.shot.alerts.alt': 'Alertas alt',
+    'sentinel.shot.ot.label': 'Mapa OT',
+    'sentinel.shot.ot.alt': 'OT alt',
+    'sentinel.shot.hosts.label': 'Hosts',
+    'sentinel.shot.hosts.alt': 'Hosts alt',
     'sentinel.flow.title': 'ARQUITECTURA',
     'sentinel.flow.local.title': 'Agente local',
     'sentinel.flow.local.desc': 'Rust + PCAP',
@@ -251,6 +260,30 @@ describe('SCAudit', () => {
     expect(screen.getByText('RUST')).toBeDefined()
     expect(screen.getByText('IT + OT')).toBeDefined()
     expect(screen.getByText('ZERO-RAW-PACKET')).toBeDefined()
+  })
+
+  it('should render the SC-Sentinel dashboard gallery with overview active by default', () => {
+    render(<SCAudit />)
+    const main = screen.getByAltText('Overview alt')
+    expect(main.getAttribute('src')).toBe('/sentinel-overview.webp')
+    const group = screen.getByRole('group', { name: 'Capturas SC-Sentinel' })
+    const thumbs = group.querySelectorAll('button')
+    expect(thumbs.length).toBe(4)
+    expect(thumbs[0].getAttribute('aria-pressed')).toBe('true')
+    expect(thumbs[1].getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('should switch the main SC-Sentinel screenshot when a thumbnail is clicked', () => {
+    render(<SCAudit />)
+    const group = screen.getByRole('group', { name: 'Capturas SC-Sentinel' })
+    const thumbs = group.querySelectorAll('button')
+    fireEvent.click(thumbs[1])
+    expect(screen.getByAltText('Alertas alt').getAttribute('src')).toBe('/sentinel-alerts.webp')
+    expect(thumbs[1].getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(thumbs[2])
+    expect(screen.getByAltText('OT alt').getAttribute('src')).toBe('/sentinel-ot.webp')
+    fireEvent.click(thumbs[3])
+    expect(screen.getByAltText('Hosts alt').getAttribute('src')).toBe('/sentinel-hosts.webp')
   })
 
   it('should render the SC-Sentinel architecture flow and status', () => {
