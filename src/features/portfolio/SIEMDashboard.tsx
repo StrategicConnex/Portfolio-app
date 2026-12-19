@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { useEffect, useState, useMemo, useCallback, memo } from 'react'
+import { useEffect, useState, useMemo, useCallback, memo, useRef } from 'react'
 import { X } from 'lucide-react'
 import SectionHeader from '@/components/ui/SectionHeader'
 import FadeIn from '@/components/ui/FadeIn'
@@ -33,7 +33,7 @@ import { getLastSiemCommand } from '@/lib/siem-command-bus'
  * calculado en cliente a partir de los conteos del payload.
  */
 
-const POLL_INTERVAL_MS = 10_000
+const POLL_INTERVAL_MS = 30_000
 const SIDEBAR_ROWS = 5
 
 const LEVEL_COLORS: Record<SIEMLevel, string> = {
@@ -144,6 +144,9 @@ export default function SIEMDashboard() {
   const [payload, setPayload] = useState<SiemFeedPayload | null>(null)
   /** Severidad por la que el copilot filtró el stream, o `null`. */
   const [levelFilter, setLevelFilter] = useState<SIEMLevel | null>(null)
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const [inView, setInView] = useState(true)
+  const [tabHidden, setTabHidden] = useState(false)
 
   /* Reloj de cabecera: SIEMPRE Argentina (UTC-3), independiente del TZ
      del visitante — el mismo horario que el event stream y los KPIs. */
@@ -154,10 +157,36 @@ export default function SIEMDashboard() {
     return () => clearInterval(id)
   }, [])
 
+  /* Visibilidad de la pestaña: pausa el sondeo cuando la pestaña está
+     oculta para no consumir cuota de Redis en segundo plano. */
+  useEffect(() => {
+    const update = () => setTabHidden(document.hidden)
+    update()
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
+
+  /* Visibilidad en viewport: pausa el sondeo cuando el panel sale de
+     pantalla (IntersectionObserver). Sin soporte, se asume visible. */
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      (entries) => {
+        setInView(entries[0]?.isIntersecting ?? true)
+      },
+      { threshold: 0 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   /* Sondeo del feed real. Dedupe por id (un IOC ya mostrado no se repite
      en la cola), las entradas nuevas entran por arriba y la cola queda
-     limitada a SIEM_LOG_LIMIT. */
+     limitada a SIEM_LOG_LIMIT. Pausa cuando la pestaña está oculta o el
+     panel sale de viewport. */
   useEffect(() => {
+    if (tabHidden || !inView) return
     let cancelled = false
     const load = async () => {
       try {
@@ -183,7 +212,7 @@ export default function SIEMDashboard() {
       cancelled = true
       clearInterval(id)
     }
-  }, [])
+  }, [tabHidden, inView])
 
   /* ─── Chat-to-UI: el copilot filtra el stream por severidad ─── */
 
@@ -288,7 +317,7 @@ export default function SIEMDashboard() {
         : t('siem.ui.connecting')
 
   return (
-    <section id="siem" className="console console-bg py-20 sm:py-28 px-6 lg:px-8">
+    <section ref={sectionRef} id="siem" className="console console-bg py-20 sm:py-28 px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <SectionHeader label={t('siem.label')} title={t('siem.title')} highlight={t('siem.highlight')} />
 

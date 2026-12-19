@@ -198,14 +198,17 @@ describe('GET /api/siem-feed', () => {
     expect(body.cacheTtlSeconds).toEqual({ feodo: 60, dshield: 300, payload: 30 })
   })
 
-  it('rate-limits at 60 requests per minute per client', async () => {
+  it('rate-limits at 60 requests per minute per client (cache misses)', async () => {
     feodo([])
     topPorts({})
     topIps([])
+    const { resetSiemFeedRouteCache } = await import('./route')
     for (let i = 0; i < 60; i++) {
+      resetSiemFeedRouteCache()
       const res = await callGet()
       expect(res.status, `iter ${i}`).toBe(200)
     }
+    resetSiemFeedRouteCache()
     const blocked = await callGet()
     expect(blocked.status).toBe(429)
     expect(blocked.headers.get('Retry-After')).toBeTruthy()
@@ -214,5 +217,24 @@ describe('GET /api/siem-feed', () => {
     // Otro cliente (último salto de x-forwarded-for) tiene su propia ventana.
     const other = await callGet({ 'x-forwarded-for': '203.0.113.5, 198.51.100.9' })
     expect(other.status).toBe(200)
+  })
+
+  it('does not execute checkRateLimit when serving a cached response', async () => {
+    feodo([])
+    topPorts({})
+    topIps([])
+
+    const first = await callGet()
+    expect(first.status).toBe(200)
+
+    const rl = await import('@/lib/rate-limit')
+    const spy = vi.spyOn(rl, 'checkRateLimit')
+    try {
+      const second = await callGet()
+      expect(second.status).toBe(200)
+      expect(spy).not.toHaveBeenCalled()
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

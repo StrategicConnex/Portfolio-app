@@ -114,13 +114,14 @@ Cerrar los huecos reales que quedan después de la remediación pre-spec, sin co
 | Content-Type, body cap (32 KB) y rechazo de CR/LF en `contact` y `ask-ai` (y `compact`) | Aplicado en las tres rutas; Zod sigue siendo la fuente de verdad; tests focales pasan |
 | CSP nonce en Report-Only | Aplicado detrás de flag `CSP_NONCE_REPORT_ONLY` (acepta `CSP_NONCE_ENABLED`/`ENABLE_CSP_NONCE`); módulo tipado `src/lib/csp.ts`; `proxy.ts` emite `Content-Security-Policy-Report-Only` con nonce, `strict-dynamic` y `unsafe-eval` solo en dev; layout y RumScript consumen `x-nonce` |
 | Política/retención del panel | Aplicado: retención count-based de MAX_EVENTS (10.000) en Redis (LTRIM) y en archivo (recorte a las últimas MAX_EVENTS líneas); IP cruda solo en el log privado (último hop de XFF), nunca en agregaciones públicas, logs del servidor ni URL; token con mínimo 8 (recomendado 16+), aviso si es débil, rotación invalida sesiones; backend durable vía seam `isDurableBackend`; ADR-003 |
+| Cuota Redis del sondeo SIEM | Aplicado: `SIEMDashboard` sondea cada 30 s, pausa con `visibilitychange` e `IntersectionObserver`; `/api/siem-feed` aplica rate limit solo en cache-miss (caché de ruta 30 s); respuesta cacheada no ejecuta `checkRateLimit` |
 
 ### 3.3 Trabajo pendiente
 
 1. **Política del panel:** ~~documentar y testear retención de eventos, no loggear IP cruda más de lo necesario, y definir rotación/fortaleza mínima de `DOWNLOAD_STATS_TOKEN`.~~ **Aplicado** (ver tabla "Ya aplicado" y ADR-003). Queda el testeo continuo de retención en el backend de archivo.
 2. **Eventos de seguridad estructurados:** ~~unificar `security_event` (JSON) con los eventos `security_rate_limited`, `panel_login_failed`, `csp_violation`, `csp_report_dropped` y `storage_unavailable`, sin PII y con retención acotada. Corregir `Report-To` con URL absoluta o usar solo `report-uri`. El panel debe mostrar un estado explícito cuando Redis falle.~~ **Aplicado** (ver `src/lib/security-events.ts`, csp-report/rate-limit/panel-auth/download-stats, next.config.ts report-uri only, ADR-003).
 3. **Auditoría de dependencias:** mantener el gate de CI; no “arreglar” advisories dev-only con overrides que rompan el árbol. Documentar los que no tienen fix upstream.
-4. **Cuota Redis por sondeo SIEM:** llevar `SIEMDashboard` a 30 s, pausar el sondeo con `document.hidden` y cuando el panel salga de viewport, y mover el rate limit a cache-miss si es viable; test de intervalo/pausa y de que una respuesta cacheada no ejecuta `checkRateLimit`.
+4. **Cuota Redis por sondeo SIEM:** ~~llevar `SIEMDashboard` a 30 s, pausar el sondeo con `document.hidden` y cuando el panel salga de viewport, y mover el rate limit a cache-miss si es viable; test de intervalo/pausa y de que una respuesta cacheada no ejecuta `checkRateLimit`.~~ **Aplicado**: `POLL_INTERVAL_MS = 30_000`, pausa por `visibilitychange` e `IntersectionObserver` en `SIEMDashboard`, rate limit solo en cache-miss en `/api/siem-feed` (caché de ruta 30 s), tests de intervalo/pausa y de respuesta cacheada.
 
 ### 3.4 Criterios de aceptación
 
