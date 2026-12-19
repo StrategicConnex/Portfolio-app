@@ -4,6 +4,8 @@ import './globals.css'
 import { LanguageProvider } from '@/context/LanguageContext'
 import { ThemeProvider } from '@/context/ThemeContext'
 import { SITE } from '@/lib/constants'
+import { languageAlternates } from '@/lib/seo'
+import { buildRootJsonLd, serializeJsonLd } from '@/lib/structured-data'
 import { LANGUAGE_COOKIE, detectLanguageServer } from '@/lib/language'
 import { THEME_COOKIE, THEME_INIT_SCRIPT, detectThemeServer } from '@/lib/theme'
 import React from 'react'
@@ -61,123 +63,10 @@ export const metadata: Metadata = {
     images: [`${SITE.url}/og/home-es.jpg`],
   },
   robots: { index: true, follow: true },
-  alternates: { canonical: SITE.url, languages: { 'es-AR': SITE.url, en: `${SITE.url}?lang=en` } },
+  alternates: { canonical: SITE.url, languages: languageAlternates('/') },
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Person',
-      '@id': `${SITE.url}/#person`,
-      name: SITE.name,
-      jobTitle: 'Arquitecto IT/OT – Ciberseguridad Industrial',
-      description: 'Especialista en ciberseguridad industrial con 20+ años en Oil & Gas. IEC 62443, NIST CSF, SCADA, Modelo Purdue. Basado en Neuquén, Argentina.',
-      url: SITE.url,
-      sameAs: [SITE.social.linkedin, SITE.social.github, SITE.social.twitter],
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Neuquén',
-        addressRegion: 'Neuquén',
-        addressCountry: 'AR',
-      },
-      knowsAbout: [
-        'Ciberseguridad Industrial Argentina', 'IEC 62443', 'NIST CSF', 'SCADA', 'Modelo Purdue',
-        'Oil & Gas Vaca Muerta', 'SIEM Security Onion', 'Arquitectura IT/OT',
-        'Infraestructura Crítica', 'Seguridad de Redes', 'Continuidad de Negocio',
-      ],
-    },
-    {
-      '@type': 'ProfessionalService',
-      name: 'Juan Felipe Palacios – Consultoría IT/OT Neuquén',
-      serviceType: 'Ciberseguridad para Oil & Gas en Vaca Muerta',
-      description: 'Servicios de consultoría en ciberseguridad industrial, arquitectura de redes IT/OT y gestión de infraestructura crítica para el sector Oil & Gas en Vaca Muerta.',
-      url: SITE.url,
-      // Perfiles verificados del dueño (LinkedIn confirmado 2026-12-18). GBP /
-      // Bing Places se sumarán aquí cuando el dueño los cree (Fase 4 / T15).
-      sameAs: [SITE.social.linkedin, SITE.social.github, SITE.social.twitter],
-      areaServed: ['Neuquén', 'Argentina', 'Vaca Muerta'],
-      // Servicio de área (service-area business): sin dirección postal calle
-      // ni coordenadas geo, porque no hay un local público declarado y las
-      // coordenadas no deben inventarse (decisión D4). Solo se afirma el área
-      // servida y la ciudad/región/país de residencia, que sí son reales.
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Neuquén',
-        addressRegion: 'Neuquén',
-        addressCountry: 'AR',
-      },
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: 'Servicios de Ciberseguridad IT/OT',
-        itemListElement: [
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Auditoría de Seguridad OT/IT' } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Implementación SIEM' } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Diseño Arquitectura Purdue' } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Consultoría IEC 62443 / NIST' } },
-        ],
-      },
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${SITE.url}/#website`,
-      url: SITE.url,
-      name: SITE.applicationName,
-      inLanguage: ['es-AR', 'en'],
-      publisher: { '@id': `${SITE.url}/#person` },
-    },
-    {
-      '@type': 'BreadcrumbList',
-      '@id': `${SITE.url}/breadcrumb`,
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
-        { '@type': 'ListItem', position: 2, name: 'Perfil Profesional', item: `${SITE.url}/#perfil` },
-        { '@type': 'ListItem', position: 3, name: 'Experiencia IT/OT', item: `${SITE.url}/#experiencia` },
-        { '@type': 'ListItem', position: 4, name: 'Servicios', item: `${SITE.url}/#servicios` },
-        { '@type': 'ListItem', position: 5, name: 'Certificaciones', item: `${SITE.url}/#certificaciones` },
-        { '@type': 'ListItem', position: 6, name: 'Contacto', item: `${SITE.url}/#contacto` },
-      ],
-    },
-    {
-      '@type': 'FAQPage',
-      '@id': `${SITE.url}/faq`,
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: '¿Qué servicios de ciberseguridad industrial ofreces?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Ofrezco auditorías de seguridad OT/IT, implementación de SIEM (Security Onion), diseño de arquitectura basada en el modelo Purdue, consultoría en IEC 62443 y NIST CSF, análisis de vulnerabilidades y respuesta a incidentes para infraestructura crítica.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: '¿Qué experiencia tienes en el sector Oil & Gas en Vaca Muerta?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Cuento con más de 20 años de trayectoria en operación y seguridad de infraestructura TI y OT en el sector Oil & Gas en Vaca Muerta, Neuquén. He liderado proyectos de seguridad perimetral, segmentación de redes y monitoreo continuo con Security Onion, cumpliendo con estándares internacionales como IEC 62443 y SOX.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: '¿Qué es el modelo Purdue en ciberseguridad OT?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'El modelo Purdue (ISA-95) es una arquitectura de referencia para redes industriales (OT) que segmenta los sistemas de control en seis niveles, desde sensores y actuadores (Nivel 0) hasta la red corporativa (Nivel 4). Su correcta implementación es clave para la seguridad de infraestructura crítica como la de Vaca Muerta.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: '¿Cómo puedo contactarte para consultoría IT/OT?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Puedes contactarme a través del formulario de contacto en mi sitio web, enviarme un mensaje por LinkedIn o descargar mi CV completo desde la sección de contacto. También puedes usar el asistente AI en la esquina inferior derecha para consultas rápidas.',
-          },
-        },
-      ],
-    },
-  ],
-}
+const jsonLd = serializeJsonLd(buildRootJsonLd())
 
 export default async function RootLayout({
   children,
@@ -224,7 +113,7 @@ export default async function RootLayout({
             so there is intentionally no hand-written <link rel="canonical">. */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
       </head>
       <body className="font-sans antialiased bg-background text-foreground">

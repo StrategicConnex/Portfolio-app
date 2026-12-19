@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import RecursosHubPage from './page'
-import VolumePage from './[volumen]/page'
+import VolumePage, { generateMetadata } from './[volumen]/page'
 import { RECURSO_FILES } from '@/data/recursos'
 import { VOLUMES } from '@/features/recursos/recursos-volumes'
 
@@ -92,6 +92,16 @@ describe('Volume detail page (/recursos/[volumen])', () => {
     expect(screen.getByText('1.1 ¿Qué es una VPN industrial?')).toBeDefined()
     // H3 entries are intentionally collapsed out of the index.
     expect(screen.queryByText('Detalle de nivel de prueba')).toBeNull()
+  })
+
+  it('publishes canonical and hreflang alternates with x-default', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ volumen: 'vol1' }) })
+    expect(meta.alternates?.canonical).toBe('https://juanpalacios.vercel.app/recursos/vol1')
+    expect(meta.alternates?.languages).toEqual({
+      'es-AR': 'https://juanpalacios.vercel.app/recursos/vol1?lang=es',
+      en: 'https://juanpalacios.vercel.app/recursos/vol1?lang=en',
+      'x-default': 'https://juanpalacios.vercel.app/recursos/vol1',
+    })
   })
 
   it('emits Book JSON-LD structured data', async () => {

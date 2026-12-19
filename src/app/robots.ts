@@ -1,4 +1,4 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
 import { SITE } from '@/lib/constants'
 
 export default function robots(): MetadataRoute.Robots {
@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: '/api/',
+      disallow: ['/api/', '/estadisticas-privadas'],
     },
     sitemap: `${SITE.url}/sitemap.xml`,
   }

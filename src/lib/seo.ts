@@ -90,8 +90,24 @@ export function absoluteUrl(path: string): string {
 
 /** Language-specific URL used by hreflang and the sitemap. */
 export function localizedUrl(locale: Locale, path: string): string {
-  const base = absoluteUrl(path)
-  return `${base}${base.includes('?') ? '&' : '?'}lang=${locale}`
+  return `${absoluteUrl(path)}?lang=${locale}`
+}
+
+/**
+ * Single source of truth for hreflang alternates: es-AR, en and x-default
+ * (the bare Spanish URL). Used by layout metadata, per-page metadata, volume
+ * pages and the sitemap so they cannot drift apart.
+ */
+export function languageAlternates(path: string): {
+  'es-AR': string
+  en: string
+  'x-default': string
+} {
+  return {
+    'es-AR': localizedUrl('es', path),
+    en: localizedUrl('en', path),
+    'x-default': absoluteUrl(path),
+  }
 }
 
 /**
@@ -112,10 +128,7 @@ export async function buildPageMetadata(page: PageKey): Promise<Metadata> {
     ...(seo.keywords ? { keywords: seo.keywords } : {}),
     alternates: {
       canonical,
-      languages: {
-        'es-AR': localizedUrl('es', seo.path),
-        en: localizedUrl('en', seo.path),
-      },
+      languages: languageAlternates(seo.path),
     },
     openGraph: {
       title: copy.title,

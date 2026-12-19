@@ -6,6 +6,7 @@ import { RECURSO_OUTLINE, type OutlineHeading } from '@/data/recursos-outline'
 import { VOLUMES, volumeBySlug } from '@/features/recursos/recursos-volumes'
 import { getServerT } from '@/lib/server-i18n'
 import { SITE } from '@/lib/constants'
+import { absoluteUrl, languageAlternates } from '@/lib/seo'
 
 export function generateStaticParams() {
   return VOLUMES.map((v) => ({ volumen: v.slug }))
@@ -22,11 +23,13 @@ export async function generateMetadata({
   const { language } = await getServerT()
   const copy = language === 'es' ? vol.es : vol.en
   const title = `${copy.name} — ${SITE.name}`
+  const path = `/recursos/${vol.slug}`
+  const canonical = absoluteUrl(path)
   return {
     title,
     description: copy.description,
-    alternates: { canonical: `${SITE.url}/recursos/${vol.slug}` },
-    openGraph: { title, description: copy.description, url: `${SITE.url}/recursos/${vol.slug}`, type: 'article' },
+    alternates: { canonical, languages: languageAlternates(path) },
+    openGraph: { title, description: copy.description, url: canonical, type: 'article' },
   }
 }
 
