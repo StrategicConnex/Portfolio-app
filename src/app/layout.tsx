@@ -4,7 +4,7 @@ import './globals.css'
 import { LanguageProvider } from '@/context/LanguageContext'
 import { ThemeProvider } from '@/context/ThemeContext'
 import { SITE } from '@/lib/constants'
-import { languageAlternates } from '@/lib/seo'
+import { languageAlternates, buildPageMetadata } from '@/lib/seo'
 import { buildRootJsonLd, serializeJsonLd } from '@/lib/structured-data'
 import { LANGUAGE_COOKIE, detectLanguageServer } from '@/lib/language'
 import { THEME_COOKIE, THEME_INIT_SCRIPT, detectThemeServer } from '@/lib/theme'
@@ -26,44 +26,18 @@ export const viewport: Viewport = {
   ],
 }
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
-  title: 'Juan Felipe Palacios – Consultoría IT/OT Neuquén | Ciberseguridad para Oil & Gas en Vaca Muerta',
-  description: SITE.description,
-  keywords: SITE.keywords,
-  authors: [{ name: SITE.name, url: SITE.social.linkedin }],
-  creator: SITE.creator,
-  applicationName: SITE.applicationName,
-  publisher: SITE.publisher,
-  openGraph: {
-    title: 'Juan Felipe Palacios – Consultoría IT/OT Neuquén | Ciberseguridad para Oil & Gas en Vaca Muerta',
-    description: 'Referente en ciberseguridad industrial y consultoría IT/OT para Oil & Gas en Neuquén y Vaca Muerta.',
-    type: 'website',
-    locale: SITE.locale,
-    url: SITE.url,
-    siteName: SITE.applicationName,
-    images: [
-      {
-        // Default social card for routes without page metadata; pages override
-        // it through `buildPageMetadata()` with their own 1200×630 card.
-        url: `${SITE.url}/og/home-es.jpg`,
-        type: 'image/jpeg',
-        alt: 'Juan Felipe Palacios — Ciberseguridad Industrial IT/OT',
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Juan Felipe Palacios – Consultoría IT/OT Neuquén | Ciberseguridad para Oil & Gas',
-    description: 'Consultoría IT/OT y Ciberseguridad Industrial para Oil & Gas en Vaca Muerta y Neuquén.',
-    creator: '@juanfpalacios',
-    site: '@juanfpalacios',
-    images: [`${SITE.url}/og/home-es.jpg`],
-  },
-  robots: { index: true, follow: true },
-  alternates: { canonical: SITE.url, languages: languageAlternates('/') },
+export async function generateMetadata(): Promise<Metadata> {
+  // Single source of truth for the home page metadata: reuse buildPageMetadata
+  // instead of duplicating title/description/OG/Twitter here.
+  const home = await buildPageMetadata('home')
+  return {
+    ...home,
+    metadataBase: new URL(SITE.url),
+    authors: [{ name: SITE.name, url: SITE.social.linkedin }],
+    creator: SITE.creator,
+    applicationName: SITE.applicationName,
+    publisher: SITE.publisher,
+  }
 }
 
 const jsonLd = serializeJsonLd(buildRootJsonLd())
