@@ -25,13 +25,44 @@ export const PANEL_COOKIE = 'panel_auth'
 export const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
 
 /**
- * Secreto de firma (= token de acceso). Se exige un mínimo de 8 caracteres
- * para que el HMAC no sea trivialmente fuerza-brutable; con menos de 16 se
- * avisa (el valor por defecto del proyecto tiene 9).
+ * Fortaleza y rotación del token del panel (política documentada).
+ *
+ * - Mínimo para que el HMAC no sea trivialmente fuerza-brutable:
+ *   PANEL_TOKEN_MIN_LENGTH (8). Por debajo, el panel no existe (404).
+ * - Recomendado para producción: PANEL_TOKEN_RECOMMENDED_LENGTH (16). Por
+ *   debajo se emite un aviso (best-effort) pero se acepta, para no romper
+ *   despliegues existentes.
+ * - Rotación: cambiar DOWNLOAD_STATS_TOKEN invalida TODAS las sesiones activas
+ *   (la clave HMAC cambia y verifyPanelCookie deja de validarlas). Las sesiones
+ *   expiran a los 30 días (PANEL_COOKIE_MAX_AGE). Recomendado rotar cada 90
+ *   días o ante sospecha de compromiso. No hay revocación individual de sesión:
+ *   para revocar, rotar el token.
  */
+export const PANEL_TOKEN_MIN_LENGTH = 8
+export const PANEL_TOKEN_RECOMMENDED_LENGTH = 16
+
+export type PanelTokenStrength = 'missing' | 'weak' | 'ok'
+
+/** Fuerza del token configurado (sin efectos secundarios). */
+export function panelTokenStrength(token?: string | null): PanelTokenStrength {
+  const t = token === undefined ? process.env.DOWNLOAD_STATS_TOKEN : token
+  if (!t) return 'missing'
+  if (t.length < PANEL_TOKEN_MIN_LENGTH) return 'missing'
+  if (t.length < PANEL_TOKEN_RECOMMENDED_LENGTH) return 'weak'
+  return 'ok'
+}
+
+let warnedWeakToken = false
+
 function panelSecret(): string | null {
   const token = process.env.DOWNLOAD_STATS_TOKEN
-  if (!token || token.length < 8) return null
+  if (!token || token.length < PANEL_TOKEN_MIN_LENGTH) return null
+  if (token.length < PANEL_TOKEN_RECOMMENDED_LENGTH && !warnedWeakToken) {
+    warnedWeakToken = true
+    console.warn(
+      `[panel-auth] DOWNLOAD_STATS_TOKEN tiene ${token.length} caracteres; se recomiendan al menos ${PANEL_TOKEN_RECOMMENDED_LENGTH} en producción.`,
+    )
+  }
   return token
 }
 

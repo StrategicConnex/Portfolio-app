@@ -208,16 +208,19 @@ Domain code lives in **feature modules**, not in the shared roots:
   `panel_auth` cookie (httpOnly, 30 days) and verification compares in
   constant time. With no `DOWNLOAD_STATS_TOKEN` configured, the panel page,
   the login page and the session route answer **404** rather than 401, so the
-  surface is invisible by default.
+  surface is invisible by default. Token policy: minimum 8 chars (below that
+  the panel does not exist), 16+ recommended; rotation of
+  `DOWNLOAD_STATS_TOKEN` invalidates all active sessions (no per-session
+  revocation — rotate to revoke). Session lifetime 30 days.
   Do not re-suggest a second token, a session store, or a non-constant-time
   comparison.
 - **Tracking route** (`src/app/api/track/download/route.ts`): records the
   event and redirects (307) to the static file. Its rate limit (30/min) is
-  **fail-open** — if Redis is down the download still works. Note the known
-  inconsistency: the limit keys on `getClientId()` (the **last**
-  `x-forwarded-for` entry) while the recorded event stores the **first**
-  entry; the latter is client-spoofable and is tracked as P1 debt in
-  `README.md` → "Deuda técnica conocida".
+  **fail-open** — if Redis is down the download still works. The recorded IP
+  is `getClientId()` (the **last**, trusted edge hop), aligned with the rate
+  limit; the previous "first hop" wording was stale. Raw IP is retained only
+  in this private log, subject to the same MAX_EVENTS retention; it never
+  reaches public aggregates, server logs or URLs.
 
 ## Resources library
 

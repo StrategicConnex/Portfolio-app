@@ -129,7 +129,7 @@ El producto comunica autoridad técnica con elementos visuales premium (glassmor
 - Agregaciones por archivo, día, volumen y país.
 - Backends: Upstash Redis REST (durable en Vercel) o NDJSON local (`.data/descargas.ndjson`, ruta configurable con `DOWNLOAD_STATS_FILE`); log acotado a los últimos 10.000 eventos.
 - El panel privado **responde 404** si `DOWNLOAD_STATS_TOKEN` no está configurada.
-- La sesión del panel es una cookie HMAC-SHA256 (`panel_auth`, httpOnly, 30 días) emitida por el route handler `/estadisticas-privadas/sesion` (la página `/estadisticas-privadas/login` solo postea a él); la clave de firma **es** `DOWNLOAD_STATS_TOKEN` (mín. 8 caracteres). El login compara en tiempo constante y tiene rate limit de 5/min por cliente.
+- La sesión del panel es una cookie HMAC-SHA256 (`panel_auth`, httpOnly, 30 días) emitida por el route handler `/estadisticas-privadas/sesion` (la página `/estadisticas-privadas/login` solo postea a él); la clave de firma **es** `DOWNLOAD_STATS_TOKEN` (mín. 8 caracteres, recomendado 16+). El login compara en tiempo constante y tiene rate limit de 5/min por cliente.
 
 ### RF-11 · Mapa global de ciberataques
 **Descripción:** `/cyber-attack-map` visualiza actividad de amenazas **real** en un globo 3D, distinguiendo siempre el dato del proveedor de la elección del propio mapa.

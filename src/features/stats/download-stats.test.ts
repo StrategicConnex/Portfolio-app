@@ -11,6 +11,7 @@ import {
   countByVolume,
   countByCountry,
   categoryForFile,
+  MAX_EVENTS,
   type DownloadEvent,
 } from './download-stats'
 
@@ -99,6 +100,20 @@ describe('file backend (NDJSON)', () => {
     await expect(
       recordDownload({ file: '/recursos/x.docx', ts: 'now', ip: '1.1.1.1' }),
     ).resolves.toBeUndefined()
+  })
+
+  it('retains only the last MAX_EVENTS events on the file backend', async () => {
+    const file = join(dir, 'descargas.ndjson')
+    // Pre-fill beyond the retention cap.
+    const seed = Array.from({ length: MAX_EVENTS + 5 }, (_, i) =>
+      JSON.stringify({ file: `/recursos/f${i}.docx`, ts: `2026-09-24T12:00:00.000Z`, ip: '1.1.1.1' }),
+    ).join('\n') + '\n'
+    await (await import('node:fs/promises')).writeFile(file, seed, 'utf8')
+    await recordDownload({ file: '/recursos/last.docx', ts: '2026-09-24T12:00:00.000Z', ip: '1.1.1.1' })
+    const raw = await (await import('node:fs/promises')).readFile(file, 'utf8')
+    const lines = raw.trim().split('\n')
+    expect(lines.length).toBe(MAX_EVENTS)
+    expect(JSON.parse(lines[lines.length - 1]).file).toBe('/recursos/last.docx')
   })
 })
 

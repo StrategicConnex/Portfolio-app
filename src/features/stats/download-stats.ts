@@ -14,7 +14,7 @@
  * privado agrega los contajes sobre ese log.
  */
 
-import { appendFile, mkdir, readFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { RECURSO_FILES, type RecursoCat } from '@/data/recursos'
 import { upstashRest, upstashConfig, isUpstashConfigured } from './upstash-rest'
@@ -24,7 +24,7 @@ export interface DownloadEvent {
   file: string
   /** ISO timestamp. */
   ts: string
-  /** IP real del cliente (`x-forwarded-for`, primer salto). */
+  /** IP del cliente: último salto de `x-forwarded-for` (edge confiable), nunca el primer hop (spoofeable). */
   ip: string
   /** País según el edge (Vercel/Cloudflare), si lo hay. */
   country?: string
@@ -36,7 +36,24 @@ export interface DownloadEvent {
 
 const TRACKED_EXT = /\.(docx|xlsx|pdf|md|csv|zip)$/i
 const REDIS_KEY = 'downloads:log'
-const MAX_EVENTS = 10_000
+
+/**
+ * Retención del log de descargas: se conservan los últimos MAX_EVENTS eventos
+ * (count-based). En Redis se aplica con LTRIM; en el backend de archivo se
+ * recorta el fichero a las últimas MAX_EVENTS líneas en cada append. No hay
+ * TTL temporal: la ventana es por cantidad de eventos, no por fecha.
+ *
+ * Política de privacidad asociada: el log guarda IP (último salto de
+ * x-forwarded-for, el que añade el edge confiable — nunca el primer hop,
+ * spoofeable), país de baja resolución, user-agent truncado y referrer. Esa
+ * telemetría cruda vive ÚNICAMENTE en este log y en el panel privado
+ * `/estadisticas-privadas`; nunca llega a las agregaciones públicas
+ * (`/estadisticas`), a los logs del servidor ni a la URL. Sujeta a la misma
+ * retención de MAX_EVENTS eventos.
+ */
+export const MAX_EVENTS = 10_000
+export const DOWNLOAD_STATS_MAX_EVENTS = MAX_EVENTS
+export const DOWNLOAD_STATS_RETENTION_EVENTS = MAX_EVENTS
 
 /**
  * Solo se registra y redirige rutas saneables bajo `/recursos/` con extensión
@@ -76,6 +93,19 @@ export async function recordDownload(ev: DownloadEvent): Promise<void> {
     const file = logFile()
     await mkdir(dirname(file), { recursive: true })
     await appendFile(file, `${line}\n`, 'utf8')
+    // Retención count-based: recortar el fichero a las últimas MAX_EVENTS
+    // líneas para que el almacenamiento no crezca sin límite en self-host.
+    try {
+      const raw = await readFile(/* turbopackIgnore: true */ file, 'utf8')
+      const lines = raw.split('\n')
+      if (lines[lines.length - 1] === '') lines.pop()
+      if (lines.length > MAX_EVENTS) {
+        const kept = lines.slice(-MAX_EVENTS).join('\n') + '\n'
+        await writeFile(file, kept, 'utf8')
+      }
+    } catch {
+      // El recorte es best-effort; no rompe la descarga.
+    }
   } catch (err) {
     console.warn('[download-stats] no se pudo registrar la descarga:', err)
   }

@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
-import { countByDay, countByFile, countByVolume, readRecent } from '@/features/stats/download-stats'
+import { countByDay, countByFile, countByVolume, isDurableBackend, readRecent } from '@/features/stats/download-stats'
 import { hasValidPanelSession, isPanelAuthConfigured, matchesPanelToken } from '@/features/stats/panel-auth'
 
 export const dynamic = 'force-dynamic'
@@ -54,9 +54,8 @@ export default async function EstadisticasDescargas({ searchParams }: Props) {
   const byVolume = countByVolume(events)
   const maxDay = Math.max(...byDay.map((d) => d.count), 1)
   const maxVolume = Math.max(...byVolume.map((v) => v.count), 1)
-  const durable = !!(
-    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-  )
+  // Seam compartido: misma detección de backend durable que el resto de la app.
+  const durable = isDurableBackend()
 
   const fmt = (iso: string) => {
     try {
