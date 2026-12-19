@@ -108,7 +108,7 @@ export default function Navbar() {
                 <li key={link.href}>
                   <a
                     href={hrefFor(link.href)}
-                    className={`nav-link whitespace-nowrap text-[10px] uppercase tracking-wider transition-colors duration-300 font-medium relative py-1 ${
+                    className={`nav-link whitespace-nowrap text-xs uppercase tracking-wider transition-colors duration-300 font-medium relative py-1 ${
                       isActive ? 'text-[var(--blue)]' : 'text-muted-foreground hover:text-[var(--blue)]'
                     }`}
                   >

@@ -89,7 +89,7 @@ export default function Recursos() {
   return (
     <section
       id="recursos"
-      className="py-20 sm:py-32 px-4 sm:px-6 md:px-8"
+      className="py-20 sm:py-28 px-6 lg:px-8"
       style={{ background: 'var(--bg2)' }}
     >
       <div ref={ref} className="max-w-[1100px] mx-auto">

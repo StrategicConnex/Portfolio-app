@@ -96,7 +96,7 @@ export function SslResultCard({ result }: Props) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="console rounded-xl border border-[var(--surface-border)] bg-slate-900/70 overflow-hidden"
+      className="console rounded-xl border border-[var(--surface-border)] bg-[var(--surface)]/70 overflow-hidden"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--surface-border)]/30 bg-[var(--surface-fill-strong)]/40">

@@ -16,6 +16,11 @@
   /* Brand primitives — intensity adjusted per theme for contrast */
   --blue: #0D5FA9;
   --gold: #82652C;
+  --hero-glow: rgba(13, 95, 169, 0.06);
+
+  /* Card tokens */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --card-radius: 1rem;
 
   /* Level 2 — semantic */
   --bg: #F4F6FA;
@@ -126,11 +131,6 @@ body {
 @media (max-width: 768px) {
   body {
     font-size: 15px;
-  }
-
-  section {
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
   }
 }
 
@@ -320,13 +320,6 @@ body {
   box-shadow: var(--glow-gold);
 }
 
-/* Data flow animation */
-@keyframes data-flow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
 /* Tag utility — alpha derived from the brand blue via color-mix, so it keeps
    contrast in both themes without extra tokens. */
 .tech-tag {
@@ -409,7 +402,7 @@ body {
   filter: grayscale(0) brightness(1) contrast(1) sepia(0) hue-rotate(0deg);
 }
 
-.night-vision-card::before {
+.dark .night-vision-card::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -449,7 +442,7 @@ body {
   overflow: hidden;
 }
 
-.scanline-container::after {
+.dark .scanline-container::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -458,10 +451,10 @@ body {
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(30, 144, 255, 0.05) 50%,
+    rgba(30, 144, 255, 0.03) 50%,
     transparent 100%
   );
-  animation: scanline 8s linear infinite;
+  animation: scanline 12s linear infinite;
   pointer-events: none;
   z-index: 10;
 }
@@ -483,6 +476,11 @@ body {
   /* Brand primitives — the console identity */
   --blue: #1E90FF;
   --gold: #C5A46D;
+  --hero-glow: rgba(30, 144, 255, 0.06);
+
+  /* Card tokens */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --card-radius: 1rem;
 
   /* Level 2 — semantic */
   --bg: #0A192F;

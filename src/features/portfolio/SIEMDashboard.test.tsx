@@ -14,6 +14,7 @@ vi.mock('framer-motion', () => ({
   },
   AnimatePresence: ({ children }: React.PropsWithChildren) => <>{children}</>,
   useInView: () => true,
+  useReducedMotion: () => false,
 }))
 
 const mockT = vi.fn((key: string) => {

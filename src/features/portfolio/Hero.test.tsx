@@ -4,7 +4,7 @@ import Hero from './Hero'
 
 vi.mock('framer-motion', async () => {
   const { createMotionMock } = await import('@/test-utils/framer-motion')
-  return { motion: createMotionMock(['div', 'h1', 'p', 'span', 'a']) }
+  return { motion: createMotionMock(['div', 'h1', 'p', 'span', 'a']), useReducedMotion: () => false }
 })
 
 vi.mock('next/image', async () => {

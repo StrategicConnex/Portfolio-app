@@ -4,7 +4,7 @@ import Contacto from './Contacto'
 
 vi.mock('framer-motion', async () => {
   const { createMotionMock } = await import('@/test-utils/framer-motion')
-  return { motion: createMotionMock(['a', 'div']) }
+  return { motion: createMotionMock(['a', 'div']), useReducedMotion: () => false }
 })
 
 const mockT = vi.fn((key: string) => {

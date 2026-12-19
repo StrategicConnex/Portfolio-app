@@ -53,6 +53,7 @@ vi.mock('framer-motion', () => ({
   },
   AnimatePresence: ({ children }: React.PropsWithChildren) => <>{children}</>,
   useInView: () => true,
+  useReducedMotion: () => false,
 }))
 
 vi.mock('next/image', () => ({

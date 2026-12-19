@@ -4,7 +4,12 @@ import Footer from './Footer'
 
 const mockT = vi.fn((key: string) => {
   const m: Record<string, string> = {
-    'footer.built_with': 'Construido con Next.js y TypeScript',
+    'footer.nav_label': 'Footer links',
+    'recursos.hub_label': 'Recursos',
+    'stats.footer_link': 'Estadísticas',
+    'footer.cookie_prefs': 'Cookies',
+    'footer.visits': 'Visitas',
+    'footer.chat_uses': 'Usos del chat',
   }
   return m[key] || key
 })
@@ -31,11 +36,6 @@ describe('Footer', () => {
   it('should render Neuquén, Argentina', () => {
     render(<Footer />)
     expect(screen.getByText(/Neuquén, Argentina/)).toBeDefined()
-  })
-
-  it('should render the built with message', () => {
-    render(<Footer />)
-    expect(screen.getByText('Construido con Next.js y TypeScript')).toBeDefined()
   })
 
   it('should render LinkedIn link', () => {

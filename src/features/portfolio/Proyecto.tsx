@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import dynamic from 'next/dynamic'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import SectionHeader from '@/components/ui/SectionHeader'
 
 import { useLanguage } from '@/context/LanguageContext'
@@ -83,6 +83,7 @@ const CASE_STUDIES = [
 
 export default function Proyecto() {
   const { t } = useLanguage()
+  const reduce = useReducedMotion()
   const [activeCase, setActiveCase] = useState(0)
   const [sliderPos, setSliderPos] = useState(50)
   const [isDragging, setIsDragging] = useState(false)
@@ -121,7 +122,7 @@ export default function Proyecto() {
   }
 
   return (
-    <section id="proyecto" className="py-24 sm:py-32 relative overflow-hidden">
+    <section id="proyecto" className="py-20 sm:py-28 px-6 lg:px-8 relative overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
         <SectionHeader 
           label={t('projects.label')} 
@@ -145,7 +146,7 @@ export default function Proyecto() {
                     : 'bg-[var(--surface-fill)] border-[var(--border-interactive)] hover:bg-[var(--surface-fill-strong)]'
                 }`}
               >
-                <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: 'var(--info)' }}>
+                <div className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: 'var(--info)' }}>
                   {t(cs.companyKey)}
                 </div>
                 <h3 className="font-bold mb-2 leading-tight" style={{ color: 'var(--text-primary)' }}>{t(cs.titleKey)}</h3>
@@ -167,7 +168,7 @@ export default function Proyecto() {
             <div className="mt-8 p-6 rounded-2xl bg-gradient-to-br from-emerald-500/10 to-blue-500/10 border border-emerald-500/20">
               <div className="flex items-center gap-2 mb-3">
                 <Zap size={16} className="text-[var(--ok)]" />
-                <span className="text-[11px] font-black text-[var(--ok)] uppercase tracking-wider">Impacto de Seniority</span>
+                <span className="text-xs font-bold text-[var(--ok)] uppercase tracking-wider">Impacto de Seniority</span>
               </div>
               <p className="text-xs text-[var(--text-muted)] leading-relaxed italic">
                 &quot;Juniors muestran código. <span className="font-bold" style={{ color: 'var(--text-primary)' }}>Seniors muestran impacto real y ROI operativo.</span>&quot;
@@ -184,11 +185,11 @@ export default function Proyecto() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5 }}
-                className="glass scanline-container rounded-3xl p-6 sm:p-10 border border-[var(--surface-border)] min-h-[600px] flex flex-col"
+                className="rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] p-6 sm:p-8 shadow-[var(--shadow-card)] min-h-[600px] flex flex-col"
               >
                 <div className="flex flex-col sm:flex-row justify-between gap-6 mb-10">
                   <div className="max-w-md">
-                    <h3 className="text-2xl sm:text-3xl font-black mb-4 leading-tight" style={{ color: 'var(--text-primary)' }}>
+                    <h3 className="text-2xl sm:text-3xl font-bold mb-4 leading-tight" style={{ color: 'var(--text-primary)' }}>
                       {t(CASE_STUDIES[activeCase].titleKey)}
                     </h3>
                     <p className="text-[var(--text-muted)] text-sm leading-relaxed">
@@ -201,8 +202,8 @@ export default function Proyecto() {
                         <div className={`absolute top-0 right-0 p-1 ${m.trend === 'up' ? 'text-[var(--ok)]' : 'text-[var(--blue)]'}`}>
                           <Zap size={10} className="animate-pulse" />
                         </div>
-                        <div className="text-2xl font-black mb-1 group-hover:scale-110 transition-transform duration-500" style={{ color: 'var(--text-primary)' }}>{m.value}</div>
-                        <div className="text-[9px] text-[var(--text-subtle)] font-bold uppercase tracking-widest leading-none">{t(m.labelKey)}</div>
+                        <div className="text-2xl font-bold mb-1 group-hover:scale-110 transition-transform duration-500" style={{ color: 'var(--text-primary)' }}>{m.value}</div>
+                        <div className="text-xs text-[var(--text-subtle)] font-bold uppercase tracking-widest leading-none">{t(m.labelKey)}</div>
                       </div>
                     ))}
                   </div>
@@ -223,7 +224,7 @@ export default function Proyecto() {
                   <div className="absolute inset-0 bg-[#0a0a0a] p-5 sm:p-8">
                     <div className="flex items-center gap-3 text-emerald-500 mb-6 sm:mb-8">
                       <ShieldCheck size={24} />
-                      <span className="text-sm font-black uppercase tracking-[3px]">{t('projects.after')}</span>
+                      <span className="text-sm font-bold uppercase tracking-[3px]">{t('projects.after')}</span>
                     </div>
                     <ul className="space-y-5">
                       {CASE_STUDIES[activeCase].after.map((itemKey, i) => (
@@ -235,7 +236,7 @@ export default function Proyecto() {
                           className="flex gap-4 text-[var(--text-secondary)] text-base font-medium items-start"
                         >
                           <div className="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center border border-emerald-500/30">
-                            <span className="text-emerald-500 text-[10px] font-bold">✓</span>
+                            <span className="text-emerald-500 text-xs font-bold">✓</span>
                           </div>
                           {t(itemKey)}
                         </motion.li>
@@ -250,13 +251,13 @@ export default function Proyecto() {
                   >
                     <div className="flex items-center gap-3 text-red-500 mb-6 sm:mb-8">
                       <ShieldAlert size={24} />
-                      <span className="text-sm font-black uppercase tracking-[3px]">{t('projects.before')}</span>
+                      <span className="text-sm font-bold uppercase tracking-[3px]">{t('projects.before')}</span>
                     </div>
                     <ul className="space-y-5">
                       {CASE_STUDIES[activeCase].before.map((itemKey, i) => (
                         <li key={i} className="flex gap-4 text-[var(--text-subtle)] text-base italic items-start">
                           <div className="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-red-500/10 flex items-center justify-center border border-red-500/20">
-                            <span className="text-red-900/50 text-[10px]">✕</span>
+                            <span className="text-red-900/50 text-xs">✕</span>
                           </div>
                           {t(itemKey)}
                         </li>
@@ -275,24 +276,24 @@ export default function Proyecto() {
                         <div className="w-0.5 h-3 bg-[var(--surface-fill)]0 rounded-full" />
                       </div>
                     </div>
-                    <div className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-black text-blue-400 uppercase tracking-widest bg-[var(--background)]/80 px-2 py-1 rounded border border-blue-500/30">
+                    <div className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-bold text-blue-400 uppercase tracking-widest bg-[var(--background)]/80 px-2 py-1 rounded border border-blue-500/30">
                       Slide to Compare
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-8 pt-8 border-t border-[var(--surface-border)] flex flex-wrap gap-4 items-center justify-between">
-                  <p className="w-full text-[10px] leading-relaxed text-[var(--text-subtle)] border-l-2 border-[var(--border-interactive)] pl-3">
+                  <p className="w-full text-xs leading-relaxed text-[var(--text-subtle)] border-l-2 border-[var(--border-interactive)] pl-3">
                     {t('projects.disclaimer')}
                   </p>
                   <div className="flex gap-6">
                     <div className="flex items-center gap-2 text-[var(--text-subtle)]">
                       <Lock size={14} className="text-blue-500/50" />
-                      <span className="text-[10px] font-bold uppercase tracking-wider">{t('projects.nda')}</span>
+                      <span className="text-xs font-bold uppercase tracking-wider">{t('projects.nda')}</span>
                     </div>
                     <div className="flex items-center gap-2 text-[var(--text-subtle)]">
                       <Database size={14} className="text-blue-500/50" />
-                      <span className="text-[10px] font-bold uppercase tracking-wider">{t('projects.iot')}</span>
+                      <span className="text-xs font-bold uppercase tracking-wider">{t('projects.iot')}</span>
                     </div>
                   </div>
                   <motion.button
@@ -301,7 +302,7 @@ export default function Proyecto() {
                     onClick={handleOpenCaseStudy}
                     className="flex items-center gap-3 bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/30 px-6 py-3 rounded-xl transition-all group"
                   >
-                    <span className="text-blue-400 text-xs font-black uppercase tracking-[2px]">{t('projects.view_project')}</span>
+                    <span className="text-blue-400 text-xs font-bold uppercase tracking-[2px]">{t('projects.view_project')}</span>
                     <ArrowRight size={16} className="text-blue-400 group-hover:translate-x-1 transition-transform" />
                   </motion.button>
                 </div>
@@ -333,7 +334,7 @@ export default function Proyecto() {
                 <div className="w-3 h-3 rounded-full bg-red-500/50 border border-red-500" />
                 <div className="w-3 h-3 rounded-full bg-amber-500/50 border border-amber-500" />
                 <div className="w-3 h-3 rounded-full bg-emerald-500/50 border border-emerald-500" />
-                <span className="text-[10px] text-blue-500/70 ml-auto uppercase tracking-widest font-bold">Secure_Terminal // auth_seq</span>
+                <span className="text-xs text-blue-500/70 ml-auto uppercase tracking-widest font-bold">Secure_Terminal // auth_seq</span>
               </div>
               <div className="flex flex-col gap-2 min-h-[150px] text-sm">
                 {terminalLines.map((line, i) => (
@@ -348,8 +349,8 @@ export default function Proyecto() {
                   </motion.div>
                 ))}
                 <motion.div
-                  animate={{ opacity: [1, 0] }}
-                  transition={{ repeat: Infinity, duration: 0.8 }}
+                  animate={reduce ? undefined : { opacity: [1, 0] }}
+                  transition={reduce ? undefined : { repeat: Infinity, duration: 0.8 }}
                   className="w-2.5 h-4 bg-emerald-500 mt-2 shadow-[0_0_10px_rgba(16,185,129,0.5)]"
                 />
               </div>

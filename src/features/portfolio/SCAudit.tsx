@@ -120,7 +120,7 @@ const SCAudit = () => {
   return (
     <section
       id="scaudit"
-      className="py-24 sm:py-32 relative overflow-hidden"
+      className="py-20 sm:py-28 px-6 lg:px-8 relative overflow-hidden"
       aria-label={t('scaudit.label')}
     >
       {/* ── Background separators ── */}
@@ -262,7 +262,7 @@ const SCAudit = () => {
               {METRICS.map((m) => (
                 <div key={m.label} className="px-5 py-4 flex flex-col gap-1 hover:bg-[var(--surface-fill)] transition-colors">
                   <span className="text-[0.58rem] text-[var(--text-subtle)] uppercase tracking-widest font-bold">{m.label}</span>
-                  <span className={`text-xl font-black font-mono ${statusColor(m.status).split(' ')[0]}`}>{m.value}</span>
+                  <span className={`text-xl font-bold font-mono ${statusColor(m.status).split(' ')[0]}`}>{m.value}</span>
                   <span className="text-[0.58rem] text-[var(--text-faint)] leading-tight">{m.sub}</span>
                 </div>
               ))}
@@ -279,7 +279,7 @@ const SCAudit = () => {
             {/* Left copy */}
             <div className="max-w-lg">
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-[0.58rem] font-extrabold uppercase tracking-[3px] text-[var(--blue)]">
+                <span className="text-[0.58rem] font-bold uppercase tracking-[3px] text-[var(--blue)]">
                   {t('scaudit.cta.badge')}
                 </span>
               </div>
@@ -527,7 +527,7 @@ const SCAudit = () => {
               {SENTINEL_METRICS.map((m) => (
                 <div key={m.label} className="px-5 py-4 flex flex-col gap-1 hover:bg-[var(--surface-fill)] transition-colors">
                   <span className="text-[0.58rem] text-[var(--text-subtle)] uppercase tracking-widest font-bold">{m.label}</span>
-                  <span className={`text-xl font-black font-mono ${statusColor(m.status).split(' ')[0]}`}>{m.value}</span>
+                  <span className={`text-xl font-bold font-mono ${statusColor(m.status).split(' ')[0]}`}>{m.value}</span>
                   <span className="text-[0.58rem] text-[var(--text-faint)] leading-tight">{m.sub}</span>
                 </div>
               ))}
@@ -543,7 +543,7 @@ const SCAudit = () => {
           >
             <div className="max-w-lg">
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-[0.58rem] font-extrabold uppercase tracking-[3px] text-[var(--ok)]">
+                <span className="text-[0.58rem] font-bold uppercase tracking-[3px] text-[var(--ok)]">
                   {t('sentinel.cta.badge')}
                 </span>
               </div>

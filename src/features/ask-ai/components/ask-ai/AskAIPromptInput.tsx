@@ -30,7 +30,7 @@ export function AskAIPromptInput({
       : 'Pregunta sobre IT/OT, ciberseguridad...';
 
   return (
-    <div className="p-3 border-t border-slate-800 bg-[var(--surface-fill)] flex-shrink-0">
+    <div className="p-3 border-t border-[var(--surface-border)] bg-[var(--surface-fill)] flex-shrink-0">
       <form onSubmit={onSubmit} className="relative flex items-center gap-2">
         {/* Command-line prompt marker — decorative, skipped by SR */}
         <span aria-hidden className="mono text-sm font-bold text-[var(--text-subtle)] select-none flex-shrink-0">
@@ -40,7 +40,7 @@ export function AskAIPromptInput({
           value={input}
           onChange={(e) => onInputChange(e.target.value)}
           placeholder={placeholder || defaultPlaceholder}
-          className="flex-1 mono bg-slate-900 border border-[var(--border-interactive)] text-[var(--text-secondary)] placeholder-slate-500 rounded-lg px-3.5 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 mono bg-[var(--surface)] border border-[var(--border-interactive)] text-[var(--text-secondary)] placeholder-[var(--text-subtle)] rounded-lg px-3.5 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={isLoading}
         />
         {isLoading ? (

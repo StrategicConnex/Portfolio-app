@@ -6,7 +6,7 @@ import { useLanguage } from '@/context/LanguageContext'
 import { openConsentPreferences } from '@/lib/consent'
 
 export default function Footer() {
-  const { t, language } = useLanguage()
+  const { t } = useLanguage()
   const [counts, setCounts] = useState<{ visits: number; chat: number } | null>(null)
 
   useEffect(() => {
@@ -50,29 +50,25 @@ export default function Footer() {
         {' · '}IT/OT Cybersecurity Architect
         {' · '}Neuquén, Argentina
       </p>
-      <p className="mt-1 text-xs" style={{ color: 'var(--text-subtle)' }}>
-        {t('footer.built_with')}
-      </p>
       {counts && (
         <p className="mt-1 text-xs" style={{ color: 'var(--text-subtle)' }} data-testid="site-counts">
           {t('footer.visits')}: {counts.visits.toLocaleString()} · {t('footer.chat_uses')}: {counts.chat.toLocaleString()}
         </p>
       )}
-      <p className="mt-3 text-xs" style={{ color: 'var(--text-subtle)' }}>
-        <Link href="/recursos" className="underline mr-3" style={{ color: 'inherit' }}>{t('recursos.hub_label')}</Link>
-        <Link href="/estadisticas" className="underline mr-3" style={{ color: 'inherit' }}>{t('stats.footer_link')}</Link>
-        <a href="https://linkedin.com/in/juanfpalacios" target="_blank" rel="noopener noreferrer" className="underline mr-3" style={{ color: 'inherit' }}>LinkedIn</a>
-        <a href="https://github.com/StrategicConnex/" target="_blank" rel="noopener noreferrer" className="underline mr-3" style={{ color: 'inherit' }}>GitHub</a>
-        <a href="https://www.credly.com/users/juan-palacios.88e7ba6c" target="_blank" rel="noopener noreferrer" className="underline mr-3" style={{ color: 'inherit' }}>Credly</a>
+      <nav aria-label={t('footer.nav_label')} className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs" style={{ color: 'var(--text-subtle)' }}>
+        <Link href="/recursos" className="py-2 underline underline-offset-4 hover:underline">{t('recursos.hub_label')}</Link>
+        <Link href="/estadisticas" className="py-2 underline underline-offset-4 hover:underline">{t('stats.footer_link')}</Link>
+        <a href="https://linkedin.com/in/juanfpalacios" target="_blank" rel="noopener noreferrer" className="py-2 underline underline-offset-4 hover:underline">LinkedIn</a>
+        <a href="https://github.com/StrategicConnex/" target="_blank" rel="noopener noreferrer" className="py-2 underline underline-offset-4 hover:underline">GitHub</a>
+        <a href="https://www.credly.com/users/juan-palacios.88e7ba6c" target="_blank" rel="noopener noreferrer" className="py-2 underline underline-offset-4 hover:underline">Credly</a>
         <button
           type="button"
           onClick={openConsentPreferences}
-          className="underline cursor-pointer"
-          style={{ color: 'inherit' }}
+          className="py-2 underline underline-offset-4 hover:underline cursor-pointer"
         >
           {t('footer.cookie_prefs')}
         </button>
-      </p>
+      </nav>
     </footer>
   )
 }

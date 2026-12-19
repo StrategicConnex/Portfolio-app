@@ -34,7 +34,7 @@ export function TechStackResultCard({ result }: Props) {
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
-      className="console rounded-xl border border-[var(--surface-border)] bg-slate-900/70 overflow-hidden">
+      className="console rounded-xl border border-[var(--surface-border)] bg-[var(--surface)]/70 overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--surface-border)]/30 bg-[var(--surface-fill-strong)]/40">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-7 h-7 rounded-lg bg-violet-500/15 border border-violet-500/25 flex items-center justify-center">

@@ -8,6 +8,7 @@ import { LANGUAGE_COOKIE, detectLanguageServer } from '@/lib/language'
 import { THEME_COOKIE, THEME_INIT_SCRIPT, detectThemeServer } from '@/lib/theme'
 import React from 'react'
 import { ObservabilityProvider } from '@/components/observability/ObservabilityProvider'
+import MotionProvider from '@/components/ui/MotionProvider'
 import { RumScript } from '@/components/observability/RumScript'
 import { ConsentBanner } from '@/components/consent/ConsentBanner'
 import { HtmlLangUpdater } from '@/features/portfolio/HtmlLangUpdater'
@@ -230,8 +231,9 @@ export default async function RootLayout({
         <SkipToContent />
         <LanguageProvider initialLanguage={initialLang}>
           <ThemeProvider initialPreference={initialTheme}>
-            <HtmlLangUpdater />
-            <ObservabilityProvider>
+            <MotionProvider>
+              <HtmlLangUpdater />
+              <ObservabilityProvider>
               {/* Chrome global en TODAS las rutas: sin esto, cualquier página
                   fuera de la home (p. ej. /recursos) queda huérfana — sin menú,
                   sin footer y sin copiloto, un callejón sin salida para quien
@@ -253,6 +255,7 @@ export default async function RootLayout({
                 />
               )}
             </ObservabilityProvider>
+            </MotionProvider>
           </ThemeProvider>
         </LanguageProvider>
       </body>

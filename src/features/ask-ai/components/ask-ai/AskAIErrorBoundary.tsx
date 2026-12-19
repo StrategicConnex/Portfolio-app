@@ -31,7 +31,7 @@ export class AskAIErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="console fixed bottom-6 right-6 z-50 w-[380px] sm:w-[420px] bg-slate-950/95 backdrop-blur-xl border border-red-800/50 shadow-2xl rounded-2xl overflow-hidden">
+        <div className="console fixed bottom-6 right-6 z-50 w-[380px] sm:w-[420px] bg-[var(--background)]/95 backdrop-blur-xl border border-red-800/50 shadow-2xl rounded-2xl overflow-hidden">
           <div className="flex flex-col items-center justify-center p-8 text-center">
             <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4">
               <AlertTriangle className="w-6 h-6 text-red-400" />

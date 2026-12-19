@@ -109,7 +109,7 @@ function LoadingCard({ toolName, args }: { toolName: string; args?: Record<strin
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="console rounded-xl border border-[var(--surface-border)] bg-slate-900/70 overflow-hidden"
+      className="console rounded-xl border border-[var(--surface-border)] bg-[var(--surface)]/70 overflow-hidden"
     >
       <button
         onClick={() => setOpen(!open)}
@@ -176,7 +176,7 @@ function ErrorCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="console rounded-xl border border-red-800/40 bg-slate-900/70 overflow-hidden"
+      className="console rounded-xl border border-red-800/40 bg-[var(--surface)]/70 overflow-hidden"
     >
       <button
         onClick={() => setOpen(!open)}
@@ -259,14 +259,14 @@ function FallbackCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="console rounded-xl border border-[var(--surface-border)] bg-slate-900/70 overflow-hidden"
+      className="console rounded-xl border border-[var(--surface-border)] bg-[var(--surface)]/70 overflow-hidden"
     >
       <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between px-4 py-3 border-b border-[var(--surface-border)]/30 bg-[var(--surface-fill-strong)]/40 hover:bg-[var(--surface-fill-strong)]/60 transition-colors"
       >
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-slate-700/50 border border-[var(--surface-border-strong)]/50 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-[var(--surface-fill-strong)] border border-[var(--surface-border-strong)]/50 flex items-center justify-center">
             <Wrench className="w-3.5 h-3.5 text-[var(--text-muted)]" />
           </div>
           <span className="text-sm font-semibold text-[var(--text-primary)]">{t(displayName)}</span>

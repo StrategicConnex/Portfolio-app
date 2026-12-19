@@ -146,7 +146,7 @@ export function AskAIMessageList({
         {/* Loading indicator */}
         {isLoading && lastMessage?.role === 'user' && (
           <div className="flex items-start mb-4">
-            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[var(--surface-fill)] border border-slate-800">
+            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[var(--surface-fill)] border border-[var(--surface-border)]">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-orange-500" />
               <span className="text-xs text-[var(--text-muted)]">
                 {retrying

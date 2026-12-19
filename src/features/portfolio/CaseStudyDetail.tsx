@@ -79,11 +79,11 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-black uppercase tracking-widest mb-6 flex items-center gap-2"
+              className="px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-widest mb-6 flex items-center gap-2"
             >
               <Zap size={14} /> Disponibilidad Laboral
             </motion.div>
-            <h1 className="text-4xl sm:text-6xl font-black text-white mb-4 tracking-tight drop-shadow-2xl">
+            <h1 className="text-4xl sm:text-6xl font-bold text-white mb-4 tracking-tight drop-shadow-2xl">
               {caseData.meta.title}
             </h1>
             <p className="text-xl sm:text-2xl text-[var(--text-muted)] font-medium max-w-2xl">
@@ -95,7 +95,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
         {/* SECCIÓN 2: EL PROBLEMA */}
         <section className="py-24 border-b border-[var(--surface-border)] relative">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-red-900/10 via-[#0a0a0f] to-[#0a0a0f] -z-10" />
-          <h2 className="text-3xl font-black text-white mb-12 flex items-center gap-3">
+          <h2 className="text-3xl font-bold text-white mb-12 flex items-center gap-3">
             <ShieldAlert className="text-red-500" size={32} /> El Problema Inicial
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -113,7 +113,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
                   <Activity size={100} />
                 </div>
                 <div className="relative z-10">
-                  <p className="text-xs font-black text-red-400 uppercase tracking-widest mb-2">{data.label}</p>
+                  <p className="text-xs font-bold text-red-400 uppercase tracking-widest mb-2">{data.label}</p>
                   <p className="text-4xl font-mono text-white mb-1">{data.value}</p>
                   <p className="text-sm text-[var(--text-muted)]">{data.unit}</p>
                   {(data as CaseStudyMetric).sub && <p className="text-xs text-red-400/80 mt-2 font-medium">{(data as CaseStudyMetric).sub}</p>}
@@ -126,7 +126,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
         {/* SECCIÓN 3: LA SOLUCIÓN (ARQUITECTURA) */}
         <section className="py-24 border-b border-[var(--surface-border)] relative overflow-hidden">
           <div className="absolute inset-0 bg-[#00d4ff]/5 opacity-20" style={{ backgroundImage: 'radial-gradient(#00d4ff 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
-          <h2 className="text-3xl font-black text-white mb-12 flex items-center gap-3 relative z-10">
+          <h2 className="text-3xl font-bold text-white mb-12 flex items-center gap-3 relative z-10">
             <Server className="text-[#00d4ff]" size={32} /> Arquitectura Purdue Model
           </h2>
           <div className="relative z-10 space-y-4">
@@ -142,7 +142,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
                 <div className="absolute inset-0 bg-gradient-to-r from-[#00d4ff]/0 via-[#00d4ff]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="bg-[#111116] border border-[var(--surface-border)] hover:border-[#00d4ff]/50 transition-colors rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                   <div className="flex items-center gap-6">
-                    <div className="w-16 h-16 rounded-full bg-[#00d4ff]/10 border border-[#00d4ff]/30 flex items-center justify-center text-xl font-black text-[#00d4ff]">
+                    <div className="w-16 h-16 rounded-full bg-[#00d4ff]/10 border border-[#00d4ff]/30 flex items-center justify-center text-xl font-bold text-[#00d4ff]">
                       L{level.id}
                     </div>
                     <h3 className="text-xl font-bold text-white">{level.name}</h3>
@@ -162,7 +162,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
 
         {/* SECCIÓN 4: RESULTADOS DASHBOARD */}
         <section className="py-24 border-b border-[var(--surface-border)]">
-          <h2 className="text-3xl font-black text-white mb-12 flex items-center gap-3">
+          <h2 className="text-3xl font-bold text-white mb-12 flex items-center gap-3">
             <ShieldCheck className="text-[#00ff88]" size={32} /> Resultados del Proyecto
           </h2>
           
@@ -190,14 +190,14 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
               <div className="lg:col-span-2 bg-[#16181d] rounded-xl p-6 border border-[var(--surface-border)]">
                 <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-6">Ahorro estimado</p>
                 <div className="flex items-end gap-4">
-                  <h4 className="text-5xl font-black text-[#00ff88]">${(caseData.after.savings.value / 1000)}k</h4>
+                  <h4 className="text-5xl font-bold text-[#00ff88]">${(caseData.after.savings.value / 1000)}k</h4>
                   <p className="text-sm text-[var(--text-subtle)] mb-2">USD / año en downtime evitado</p>
                 </div>
               </div>
               
               <div className="bg-[#16181d] rounded-xl p-6 border border-[var(--surface-border)]">
                 <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-4">MTTR</p>
-                <div className="text-4xl font-black text-white mb-2">{caseData.after.mttr.value} <span className="text-lg text-[var(--text-subtle)]">min</span></div>
+                <div className="text-4xl font-bold text-white mb-2">{caseData.after.mttr.value} <span className="text-lg text-[var(--text-subtle)]">min</span></div>
                 <div className="flex items-center gap-2 text-xs font-bold text-[#00ff88] bg-[#00ff88]/10 w-fit px-2 py-1 rounded">
                   ↓ 94% vs Inicial
                 </div>
@@ -205,7 +205,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
 
               <div className="bg-[#16181d] rounded-xl p-6 border border-[var(--surface-border)]">
                 <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-4">Cobertura</p>
-                <div className="text-4xl font-black text-white mb-2">{caseData.after.coverage.value}%</div>
+                <div className="text-4xl font-bold text-white mb-2">{caseData.after.coverage.value}%</div>
                 <div className="flex items-center gap-2 text-xs font-bold text-[#00ff88] bg-[#00ff88]/10 w-fit px-2 py-1 rounded">
                   {caseData.before.coverage.value}% → {caseData.after.coverage.value}%
                 </div>
@@ -216,7 +216,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
 
         {/* SECCIÓN 5: STORYTELLING INCIDENTE */}
         <section className="py-24 border-b border-[var(--surface-border)]">
-          <h2 className="text-3xl font-black text-white mb-3 flex items-center gap-3">
+          <h2 className="text-3xl font-bold text-white mb-3 flex items-center gap-3">
             <Clock className="text-[#ff6b00]" size={32} /> Incidente representativo: {caseData.incident.date}
           </h2>
           <p className="text-xs text-[var(--text-subtle)] mb-12 max-w-2xl leading-relaxed">
@@ -239,7 +239,7 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
                   <div className="absolute left-[-21px] md:left-1/2 w-8 h-8 rounded-full bg-[#0a0a0f] border-4 border-[#ff6b00] -translate-x-1/2 flex items-center justify-center z-10" />
                   
                   <div className={`md:w-1/2 ${i % 2 === 0 ? 'md:pl-12' : 'md:pr-12 md:text-right'} mb-2 md:mb-0`}>
-                    <p className="text-sm font-black text-[#ff6b00] uppercase tracking-widest">{step.time}</p>
+                    <p className="text-sm font-bold text-[#ff6b00] uppercase tracking-widest">{step.time}</p>
                   </div>
                   
                   <div className={`md:w-1/2 ${i % 2 === 0 ? 'md:pr-12 md:text-right' : 'md:pl-12'}`}>
@@ -259,25 +259,25 @@ export default function CaseStudyDetail({ onClose }: { onClose: () => void }) {
             className="mt-16 bg-[#00ff88]/10 border border-[#00ff88]/30 rounded-2xl p-8 text-center max-w-2xl mx-auto"
           >
             <CheckCircle2 size={48} className="text-[#00ff88] mx-auto mb-4" />
-            <h3 className="text-2xl font-black text-white mb-2">Impacto Evitado</h3>
+            <h3 className="text-2xl font-bold text-white mb-2">Impacto Evitado</h3>
             <p className="text-3xl font-mono text-[#00ff88]">{caseData.incident.impactAvoided}</p>
           </motion.div>
         </section>
 
         {/* SECCIÓN 6: CTA */}
         <section className="py-24 text-center">
-          <h2 className="text-3xl font-black text-white mb-8">¿Listo para optimizar tu infraestructura?</h2>
+          <h2 className="text-3xl font-bold text-white mb-8">¿Listo para optimizar tu infraestructura?</h2>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
               href="#contacto"
               onClick={onClose}
-              className="flex items-center justify-center gap-3 bg-[#00d4ff] hover:bg-[#00b0d4] text-[#0a0a0f] font-black uppercase tracking-widest px-8 py-4 rounded-xl transition-transform hover:scale-105"
+              className="flex items-center justify-center gap-3 bg-[#00d4ff] hover:bg-[#00b0d4] text-[#0a0a0f] font-bold uppercase tracking-widest px-8 py-4 rounded-xl transition-transform hover:scale-105"
             >
               <ShieldCheck size={20} /> Hablar del proyecto
             </a>
             <button 
               onClick={onClose}
-              className="flex items-center justify-center gap-3 bg-[var(--surface-fill)] hover:bg-[var(--surface-fill-strong)] text-white font-black uppercase tracking-widest px-8 py-4 rounded-xl border border-[var(--border-interactive)] transition-transform hover:scale-105"
+              className="flex items-center justify-center gap-3 bg-[var(--surface-fill)] hover:bg-[var(--surface-fill-strong)] text-white font-bold uppercase tracking-widest px-8 py-4 rounded-xl border border-[var(--border-interactive)] transition-transform hover:scale-105"
             >
               <ArrowLeft size={20} /> Volver al Perfil
             </button>

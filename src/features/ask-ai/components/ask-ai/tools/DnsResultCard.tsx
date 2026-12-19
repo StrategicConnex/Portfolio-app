@@ -37,7 +37,7 @@ export function DnsResultCard({ result }: Props) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="console rounded-xl border border-[var(--surface-border)] bg-slate-900/70 overflow-hidden"
+      className="console rounded-xl border border-[var(--surface-border)] bg-[var(--surface)]/70 overflow-hidden"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--surface-border)]/30 bg-[var(--surface-fill-strong)]/40">
@@ -95,7 +95,7 @@ export function DnsResultCard({ result }: Props) {
 
       {/* Records */}
       {hasRecords ? (
-        <div className="divide-y divide-slate-700/20">
+        <div className="divide-y divide-[var(--surface-border)]/40">
           {result.records.map((record) => {
             const colors = RECORD_COLORS[record.type];
             return (

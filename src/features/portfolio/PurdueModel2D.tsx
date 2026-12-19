@@ -1,12 +1,13 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useState, useMemo } from 'react'
 import Image from 'next/image'
 import { useLanguage } from '@/context/LanguageContext'
 
 export default function PurdueModel2D() {
   const { t } = useLanguage()
+  const reduce = useReducedMotion()
   const [activeNode, setActiveNode] = useState<string | null>(null)
 
   const levels = useMemo(() => [
@@ -253,8 +254,8 @@ export default function PurdueModel2D() {
                             background: level.color,
                             boxShadow: `0 0 10px ${level.color}`
                           }}
-                          animate={{ opacity: [1, 0.4, 1] }}
-                          transition={{ repeat: Infinity, duration: 1.5 }}
+                          animate={reduce ? undefined : { opacity: [1, 0.4, 1] }}
+                          transition={reduce ? undefined : { repeat: Infinity, duration: 1.5 }}
                         />
                       )}
                     </motion.div>

@@ -34,8 +34,8 @@ export function AskAISourcesSidebar({
     : SOURCE_ITEMS.map((item) => ({ title: t(item.titleKey), href: item.href }));
 
   return (
-    <div className="hidden sm:flex flex-col w-60 border-l border-slate-800 bg-slate-900/30 flex-shrink-0">
-      <div className="px-4 py-3 border-b border-slate-800">
+    <div className="hidden sm:flex flex-col w-60 border-l border-[var(--surface-border)] bg-[var(--surface)]/30 flex-shrink-0">
+      <div className="px-4 py-3 border-b border-[var(--surface-border)]">
         <h4 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-2">
           <BookOpen className="w-3.5 h-3.5" /> {language === 'en' ? 'Sources' : 'Fuentes'}
         </h4>
@@ -56,7 +56,7 @@ export function AskAISourcesSidebar({
             </SourcesContent>
           </Sources>
 
-          <div className="pt-3 border-t border-slate-800/50">
+          <div className="pt-3 border-t border-[var(--surface-border)]/60">
             <h5 className="text-[10px] font-semibold text-[var(--text-subtle)] uppercase tracking-wider mb-2">
               Stats
             </h5>
@@ -94,4 +94,4 @@ export function AskAISourcesSidebar({
       </ScrollArea>
     </div>
   );
-}
+}

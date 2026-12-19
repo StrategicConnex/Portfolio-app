@@ -1014,11 +1014,11 @@ export default function CyberAttackMap3D() {
     >
       {/* Badge superior izquierdo */}
       <div className="absolute top-4 left-4 z-10 bg-black/70 backdrop-blur-md px-4 py-3 rounded-lg border border-blue-500/30">
-        <div className="text-[10px] text-blue-400 font-bold tracking-[2px] mb-1">
+        <div className="text-xs text-blue-400 font-bold tracking-[2px] mb-1">
           {flatMode ? t('threatmap.badge.flat') : t('threatmap.badge.title')}
         </div>
         <div
-          className={`text-[10px] flex items-center gap-2 ${
+          className={`text-xs flex items-center gap-2 ${
             hasLiveOrigins ? 'text-emerald-400' : 'text-amber-400'
           }`}
         >
@@ -1029,19 +1029,19 @@ export default function CyberAttackMap3D() {
           />
           {hasLiveOrigins ? t('threatmap.status.live') : t('threatmap.status.degraded')}
         </div>
-        <div className="text-[9px] text-gray-400 mt-1" suppressHydrationWarning>
+        <div className="text-xs text-gray-400 mt-1" suppressHydrationWarning>
           {t('threatmap.status.updated')} {lastUpdate || '--:--:--'}
         </div>
       </div>
 
       {/* Leyenda de tipos */}
       <div className="absolute top-4 right-4 z-10 bg-black/70 backdrop-blur-md px-4 py-3 rounded-lg border border-blue-500/30">
-        <div className="text-[9px] text-gray-400 mb-2 font-bold tracking-wider">
+        <div className="text-xs text-gray-400 mb-2 font-bold tracking-wider">
           {t('threatmap.legend.types')}
         </div>
         <div className="space-y-1.5">
           {ATTACK_TYPES.map((t) => (
-            <div key={t.code} className="flex items-center gap-2 text-[10px]">
+            <div key={t.code} className="flex items-center gap-2 text-xs">
               <div
                 className="w-3 h-0.5 rounded-full"
                 style={{ backgroundColor: t.color, boxShadow: `0 0 6px ${t.color}` }}
@@ -1050,7 +1050,7 @@ export default function CyberAttackMap3D() {
             </div>
           ))}
         </div>
-        <div className="mt-2 pt-2 border-t border-blue-500/20 flex items-center gap-2 text-[10px]">
+        <div className="mt-2 pt-2 border-t border-blue-500/20 flex items-center gap-2 text-xs">
           <div
             className="w-2 h-2 rounded-full bg-pink-400"
             style={{ boxShadow: '0 0 6px #ff2d78' }}
@@ -1058,7 +1058,7 @@ export default function CyberAttackMap3D() {
           <span className="text-pink-200">{t('threatmap.legend.protected')}</span>
         </div>
         {/* Estado real de cada feed: la leyenda no afirma lo que no hay. */}
-        <div className="mt-2 pt-2 border-t border-blue-500/20 text-[9px] space-y-1">
+        <div className="mt-2 pt-2 border-t border-blue-500/20 text-xs space-y-1">
           <div className="text-gray-400 font-bold tracking-wider">
             {t('threatmap.legend.sources')}
           </div>
@@ -1084,7 +1084,7 @@ export default function CyberAttackMap3D() {
           className="absolute top-4 left-1/2 z-10 flex max-w-[55%] -translate-x-1/2 items-center gap-2 rounded-lg border border-cyan-500/40 bg-black/80 px-3 py-2 backdrop-blur-md"
         >
           <Filter className="h-3.5 w-3.5 flex-shrink-0 text-cyan-300" aria-hidden="true" />
-          <span className="text-[10px] text-cyan-100">
+          <span className="text-xs text-cyan-100">
             {interpolate(
               t(
                 mapCountryEventCount === 0
@@ -1267,10 +1267,10 @@ export default function CyberAttackMap3D() {
       >
         {statCells.map((cell) => (
           <div key={cell.code} title={cell.title} className="flex flex-col items-center gap-1">
-            <span className="bg-blue-700 text-white font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm tabular-nums">
+            <span className="bg-blue-700 text-white font-mono text-xs font-bold px-1.5 py-0.5 rounded-sm tabular-nums">
               {cell.value}
             </span>
-            <span className="bg-emerald-950/90 border border-emerald-500/30 text-emerald-100 font-mono text-[9px] px-2 py-0.5">
+            <span className="bg-emerald-950/90 border border-emerald-500/30 text-emerald-100 font-mono text-xs px-2 py-0.5">
               {cell.code}
             </span>
           </div>
@@ -1280,7 +1280,7 @@ export default function CyberAttackMap3D() {
       {/* Pie honesto */}
       <div className="absolute bottom-4 left-4 right-4 z-10 bg-black/70 backdrop-blur-md px-4 py-2 rounded-lg border border-blue-500/30 flex justify-between items-center flex-wrap gap-2">
         <div
-          className={`text-[9px] font-medium ${
+          className={`text-xs font-medium ${
             hasLiveOrigins ? 'text-emerald-400' : 'text-amber-400'
           }`}
         >

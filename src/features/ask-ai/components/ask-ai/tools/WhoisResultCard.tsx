@@ -65,7 +65,7 @@ export function WhoisResultCard({ result }: Props) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="console rounded-xl border border-[var(--surface-border)] bg-slate-900/70 overflow-hidden"
+      className="console rounded-xl border border-[var(--surface-border)] bg-[var(--surface)]/70 overflow-hidden"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--surface-border)]/30 bg-[var(--surface-fill-strong)]/40">
@@ -127,7 +127,7 @@ export function WhoisResultCard({ result }: Props) {
                   Domain Timeline
                 </span>
               </div>
-              <div className="relative pl-6 space-y-3 before:absolute before:left-[7px] before:top-[4px] before:bottom-[4px] before:w-px before:bg-slate-700/50">
+              <div className="relative pl-6 space-y-3 before:absolute before:left-[7px] before:top-[4px] before:bottom-[4px] before:w-px before:bg-[var(--surface-fill-strong)]">
                 {timeline.map((event) => {
                   const formatted = formatDate(event.date);
                   return (

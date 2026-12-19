@@ -4,7 +4,6 @@ import { useRef, memo } from 'react'
 import { motion, useInView } from 'framer-motion'
 import SectionHeader from '@/components/ui/SectionHeader'
 import FadeIn from '@/components/ui/FadeIn'
-import Icon from '@/components/ui/Icon'
 import { JOBS } from '@/data/experiencia'
 import { hexToRgba } from '@/lib/utils'
 import { useLanguage } from '@/context/LanguageContext'
@@ -69,13 +68,11 @@ const TimelineItem = memo(({ job, index }: { job: Job; index: number }) => {
       {/* Header Info */}
       <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
         <div className="space-y-1">
-          <div style={{ color: textColor(job.color) }} className="text-[11px] font-bold tracking-[1px] uppercase">
+          <div style={{ color: textColor(job.color) }} className="text-xs font-bold tracking-[1px] uppercase">
             {t(job.periodKey)}
           </div>
-          <h3 className="text-lg md:text-xl font-extrabold text-[var(--text-primary)]">{job.company}</h3>
-          <div style={{ color: textColor(job.color) }} className="text-sm font-medium">
-            {t(job.roleKey)}
-          </div>
+          <h3 className="text-lg md:text-xl font-semibold text-[var(--text-primary)]">{t(job.roleKey)}</h3>
+          <p className="text-sm text-[var(--text-secondary)]">{job.company}</p>
         </div>
         
         <span 
@@ -84,7 +81,7 @@ const TimelineItem = memo(({ job, index }: { job: Job; index: number }) => {
             background: hexToRgba(job.color, 0.12),
             borderColor: hexToRgba(job.color, 0.2)
           }}
-          className="border rounded-full px-3 py-0.5 text-[10px] font-bold shrink-0 self-start mt-1"
+          className="border rounded-full px-3 py-0.5 text-xs font-bold shrink-0 self-start mt-1"
         >
           {t(job.badgeKey)}
         </span>
@@ -94,8 +91,7 @@ const TimelineItem = memo(({ job, index }: { job: Job; index: number }) => {
       <div className="flex flex-wrap gap-2 mb-4">
         {job.achievements.map((a: Achievement) => (
           <div key={a.textKey} className="flex items-center gap-2.5 bg-[var(--surface-fill)] border border-[var(--surface-border)] rounded-lg p-2 px-3">
-            <Icon name={a.icon} label={t(a.textKey)} size={20} />
-            <span className="text-xs text-[var(--text-secondary)]">{t(a.textKey)}</span>
+            <span className="text-sm text-[var(--text-secondary)]">{t(a.textKey)}</span>
           </div>
         ))}
       </div>
@@ -103,7 +99,7 @@ const TimelineItem = memo(({ job, index }: { job: Job; index: number }) => {
       {/* Detail Bullets */}
       <ul className="space-y-1.5 mb-5">
         {job.bullets.map((bKey: string, i: number) => (
-          <li key={i} className="text-sm text-[var(--text-muted)] pl-4 relative leading-relaxed">
+          <li key={i} className="text-sm text-[var(--text-secondary)] pl-4 relative leading-relaxed">
             <span style={{ color: textColor(job.color) }} className="absolute left-0">▸</span>
             {t(bKey)}
           </li>
@@ -119,7 +115,7 @@ const TimelineItem = memo(({ job, index }: { job: Job; index: number }) => {
               background: hexToRgba(job.color, 0.08),
               borderColor: hexToRgba(job.color, 0.15)
             }}
-            className="border rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+            className="border rounded-full px-2.5 py-0.5 text-xs font-medium"
           >
             {t(tag)}
           </span>
@@ -135,12 +131,12 @@ TimelineItem.displayName = 'TimelineItem'
 export default function Experiencia() {
   const { t } = useLanguage()
   return (
-    <section id="experiencia" className="py-20 sm:py-32 px-4 sm:px-6 md:px-8" style={{ background: 'var(--bg)' }}>
+    <section id="experiencia" className="py-20 sm:py-28 px-6 lg:px-8" style={{ background: 'var(--bg)' }}>
       <div className="max-w-6xl mx-auto">
         <SectionHeader label={t('experience.label')} title={t('experience.title')} highlight={t('experience.highlight')} />
 
         <FadeIn delay={0.05} variant="blur">
-          <div className="flex flex-wrap gap-3 mb-10 md:mb-14">
+          <div className="flex flex-wrap gap-3 mb-8 md:mb-12">
             {[
               { label: t('experience.badge.years'), color: '#C5A46D' },
               { label: t('experience.badge.location'), color: '#1E90FF' },
@@ -152,7 +148,7 @@ export default function Experiencia() {
                   background: hexToRgba(b.color, 0.1),
                   borderColor: hexToRgba(b.color, 0.2)
                 }}
-                className="border rounded-full px-4 py-1.5 text-xs font-bold"
+                className="border rounded-full px-4 py-1.5 text-sm font-bold"
               >
                 ✦ {b.label}
               </span>
@@ -173,7 +169,7 @@ export default function Experiencia() {
         </div>
 
         <p
-          className="mt-10 text-[10px] leading-relaxed border-l-2 pl-3"
+          className="mt-10 text-xs leading-relaxed border-l-2 pl-3"
           style={{ color: 'var(--text-subtle)', borderColor: 'var(--border)' }}
         >
           {t('experience.metrics.disclaimer')}

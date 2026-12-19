@@ -175,7 +175,7 @@ function ModalViewer({ file, onClose }: ModalViewerProps) {
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3.5 border-b flex-shrink-0" style={{ borderColor: 'var(--border)' }}>
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded flex-shrink-0"
+                <span className="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded flex-shrink-0"
                   style={{
                     color: 'var(--accent)',
                     background: 'var(--accent)',
@@ -242,10 +242,10 @@ function ModalViewer({ file, onClose }: ModalViewerProps) {
             </div>
 
             {/* Footer hint */}
-            <div className="flex items-center justify-center px-5 py-2.5 border-t border-[var(--border)] flex-shrink-0 text-[11px] text-[var(--text-muted)] bg-[var(--card)]">
+            <div className="flex items-center justify-center px-5 py-2.5 border-t border-[var(--border)] flex-shrink-0 text-xs text-[var(--text-muted)] bg-[var(--card)]">
               <span>
                 {t('certs.reading_mode')}{' '}
-                <kbd className="px-1 py-0.5 rounded font-mono text-[11px] bg-[var(--muted)] border border-[var(--surface-border)] text-[var(--text-muted)]">
+                <kbd className="px-1 py-0.5 rounded font-mono text-xs bg-[var(--muted)] border border-[var(--surface-border)] text-[var(--text-muted)]">
                   Esc
                 </kbd>
                 {' '}{t('certs.close_hint')}
@@ -279,12 +279,12 @@ export default function Certificaciones() {
     <>
       <ModalViewer file={activeFile} onClose={closeFile} />
 
-      <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-8" style={{ background: 'var(--bg2)' }}>
+      <section className="py-20 sm:py-28 px-6 lg:px-8" style={{ background: 'var(--bg2)' }}>
         <div ref={ref} className="max-w-[1100px] mx-auto">
           <SectionHeader label={t('certs.label')} title={t('certs.title')} highlight={t('certs.highlight')} />
 
           {/* Featured Certifications */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-fr mb-16">
             {certs.map((c, i) => (
               <motion.div
                 key={i}
@@ -385,7 +385,7 @@ export default function Certificaciones() {
                       role="tab"
                       aria-selected={isActive}
                       aria-controls={`certs-panel-${cat.key}`}
-                      className={`relative text-xs px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer select-none flex items-center gap-1.5 ${
+                      className={`relative min-h-11 px-4 py-1.5 rounded-lg font-medium transition-colors cursor-pointer select-none flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
                         isActive ? '' : 'hover:opacity-80'
                       }`}
                     >
@@ -444,7 +444,7 @@ export default function Certificaciones() {
                         }`}>
                           <Icon name={isPdf ? 'document' : 'image'} label={t(c.nameKey)} size={20} />
                         </div>
-                        <span className={`text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded border ${
+                        <span className={`text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded border ${
                           isPdf
                             ? 'bg-amber-500/10 border-amber-500/20'
                             : 'bg-blue-500/10 border-blue-500/20'

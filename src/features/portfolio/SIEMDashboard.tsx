@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useEffect, useState, useMemo, useCallback, memo } from 'react'
 import { X } from 'lucide-react'
 import SectionHeader from '@/components/ui/SectionHeader'
@@ -91,7 +91,7 @@ const LogScroller = memo(({ logs }: { logs: SIEMLog[] }) => {
   const [hovered, setHovered] = useState<string | null>(null)
 
   return (
-    <div className="font-mono text-[10px] sm:text-[0.72rem] leading-relaxed min-h-[160px] overflow-x-auto">
+    <div className="font-mono text-xs sm:text-[0.72rem] leading-relaxed min-h-[160px] overflow-x-auto">
       <AnimatePresence initial={false}>
         {logs.map((line) => (
           <motion.div
@@ -119,7 +119,7 @@ const LogScroller = memo(({ logs }: { logs: SIEMLog[] }) => {
             </span>
             <span className="text-[var(--text-secondary)] flex-1 min-w-[120px]">{line.msg}</span>
             {line.mitigation && (
-              <span className="text-amber-500 text-[9px] self-center opacity-70 hidden sm:inline">▸</span>
+              <span className="text-amber-500 text-xs self-center opacity-70 hidden sm:inline">▸</span>
             )}
             <AnimatePresence>
               {hovered === line.id && line.mitigation && (
@@ -138,6 +138,7 @@ LogScroller.displayName = 'LogScroller'
 
 export default function SIEMDashboard() {
   const { t } = useLanguage()
+  const reduce = useReducedMotion()
   const [timeStr, setTimeStr] = useState('')
   const [logs, setLogs] = useState<SIEMLog[]>([])
   const [payload, setPayload] = useState<SiemFeedPayload | null>(null)
@@ -287,7 +288,7 @@ export default function SIEMDashboard() {
         : t('siem.ui.connecting')
 
   return (
-    <section id="siem" className="console console-bg py-20 sm:py-32 px-4 sm:px-6 md:px-8">
+    <section id="siem" className="console console-bg py-20 sm:py-28 px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <SectionHeader label={t('siem.label')} title={t('siem.title')} highlight={t('siem.highlight')} />
 
@@ -295,7 +296,7 @@ export default function SIEMDashboard() {
           <p className="text-[var(--text-muted)] mb-2 text-sm max-w-2xl">
             {t('siem.map_desc')}
           </p>
-          <p className="text-[10px] tracking-wider mb-6 font-mono" style={{ color: 'var(--danger)' }}>
+          <p className="text-xs tracking-wider mb-6 font-mono" style={{ color: 'var(--danger)' }}>
             {t('siem.hover_hint')}
           </p>
         </FadeIn>
@@ -329,17 +330,17 @@ export default function SIEMDashboard() {
           <div className="glass rounded-t-2xl p-4 flex flex-wrap items-center justify-between gap-4 border-b-0">
             <div className="flex items-center gap-2.5">
               <motion.div
-                animate={{ opacity: [1, 0.3, 1] }}
-                transition={{ repeat: Infinity, duration: 1.5 }}
+                animate={reduce ? undefined : { opacity: [1, 0.3, 1] }}
+                transition={reduce ? undefined : { repeat: Infinity, duration: 1.5 }}
                 className="w-2 h-2 rounded-full bg-emerald-500"
               />
-              <span className="font-mono text-[10px] md:text-xs text-emerald-500 font-bold uppercase tracking-tight">
+              <span className="font-mono text-xs md:text-xs text-emerald-500 font-bold uppercase tracking-tight">
                 {t('siem.live_badge')}
               </span>
             </div>
 
             <div className="flex gap-4 items-center flex-1 justify-end">
-              <span className="hidden md:inline font-mono text-[10px] text-[var(--text-subtle)]">
+              <span className="hidden md:inline font-mono text-xs text-[var(--text-subtle)]">
                 IEC 62443 | NIST CSF | ISO 27001
               </span>
               <span className="font-mono text-xs text-[var(--text-muted)]">{timeStr} UTC-3</span>
@@ -352,7 +353,7 @@ export default function SIEMDashboard() {
             {/* Main Log Area */}
             <div className="lg:col-span-2 space-y-8">
               <div>
-                <h4 className="text-[10px] text-blue-400 tracking-[2px] uppercase mb-4 font-bold">
+                <h4 className="text-xs text-blue-400 tracking-[2px] uppercase mb-4 font-bold">
                   ▶ {t('siem.ui.event_stream')}
                 </h4>
                 {levelFilter && (
@@ -365,7 +366,7 @@ export default function SIEMDashboard() {
                       className="h-2 w-2 flex-shrink-0 rounded-full"
                       style={{ background: LEVEL_COLORS[levelFilter] }}
                     />
-                    <span className="font-mono text-[10px] text-[var(--text-secondary)]">
+                    <span className="font-mono text-xs text-[var(--text-secondary)]">
                       {interpolate(
                         t(
                           visibleLogs.length === 1
@@ -403,7 +404,7 @@ export default function SIEMDashboard() {
               </div>
 
               <div>
-                <h4 className="text-[10px] text-blue-400 tracking-[2px] uppercase mb-4 font-bold">
+                <h4 className="text-xs text-blue-400 tracking-[2px] uppercase mb-4 font-bold">
                   {t('siem.ui.feed_status')}
                 </h4>
                 <div className="bg-black/30 border border-[var(--surface-border)] rounded-xl p-3">
@@ -420,7 +421,7 @@ export default function SIEMDashboard() {
                           background: feed.live ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
                           color: feed.live ? '#10B981' : '#EF4444',
                         }}
-                        className="rounded-full px-2 py-0.5 text-[10px] font-bold font-mono"
+                        className="rounded-full px-2 py-0.5 text-xs font-bold font-mono"
                       >
                         {feed.live ? t('siem.feed.live') : t('siem.feed.down')}
                       </span>
@@ -434,16 +435,16 @@ export default function SIEMDashboard() {
             <div className="space-y-8">
               {/* Threat Summary */}
               <div>
-                <h4 className="text-[10px] text-red-500 tracking-[2px] uppercase mb-4 font-bold">
+                <h4 className="text-xs text-red-500 tracking-[2px] uppercase mb-4 font-bold">
                   {t('siem.ui.threat_summary')}
                 </h4>
                 <div className="grid grid-cols-2 gap-2" aria-live="polite" aria-label={t('siem.ui.threat_summary_aria')}>
                   {levels.map((level) => (
                     <div key={level.label} className="bg-black/30 border border-[var(--surface-border)] rounded-lg p-3 flex justify-between items-center transition-hover hover:border-[var(--surface-border)]">
-                      <span style={{ color: level.color }} className="text-[10px] font-bold font-mono">{level.label}</span>
+                      <span style={{ color: level.color }} className="text-xs font-bold font-mono">{level.label}</span>
                       <span
                         style={{ background: `${level.color}20`, color: level.color }}
-                        className="rounded-full px-2 py-0.5 text-[10px] font-black"
+                        className="rounded-full px-2 py-0.5 text-xs font-bold"
                       >
                         {level.count}
                       </span>
@@ -454,7 +455,7 @@ export default function SIEMDashboard() {
 
               {/* Feed KPIs */}
               <div>
-                <h4 className="text-[10px] text-amber-500 tracking-[2px] uppercase mb-4 font-bold">
+                <h4 className="text-xs text-amber-500 tracking-[2px] uppercase mb-4 font-bold">
                   {t('siem.ui.live_metrics')}
                 </h4>
                 <div className="space-y-0.5">
@@ -475,19 +476,19 @@ export default function SIEMDashboard() {
                   { title: t('siem.ui.botnet_families'), rows: malwareRows },
                 ].map((section) => (
                   <div key={section.title}>
-                    <h4 className="text-[10px] text-blue-400 tracking-[2px] uppercase mb-3 font-bold">
+                    <h4 className="text-xs text-blue-400 tracking-[2px] uppercase mb-3 font-bold">
                       {section.title}
                     </h4>
                     <div className="space-y-1.5">
                       {section.rows.length > 0 ? (
                         section.rows.map((row) => (
-                          <div key={row.label} className="flex justify-between px-1 text-[11px] text-[var(--text-secondary)]">
+                          <div key={row.label} className="flex justify-between px-1 text-xs text-[var(--text-secondary)]">
                             <span className="truncate">{row.label}</span>
                             <span className="text-amber-500 font-bold">{row.value}</span>
                           </div>
                         ))
                       ) : (
-                        <div className="text-[11px] text-[var(--text-subtle)] px-1">—</div>
+                        <div className="text-xs text-[var(--text-subtle)] px-1">—</div>
                       )}
                     </div>
                   </div>

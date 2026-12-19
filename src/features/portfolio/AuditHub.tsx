@@ -98,7 +98,7 @@ const SeverityBadge = ({ severity }: { severity: string }) => {
                 t('audit.severity.low')
 
   return (
-    <span className={`text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded border uppercase font-bold tracking-wider ${colors[severity as keyof typeof colors]}`}>
+    <span className={`text-xs sm:text-xs px-1.5 py-0.5 rounded border uppercase font-bold tracking-wider ${colors[severity as keyof typeof colors]}`}>
       {label}
     </span>
   )
@@ -112,7 +112,7 @@ const StatusBadge = ({ status }: { status: string }) => {
                 t('audit.status.planned')
 
   return (
-    <span className={`text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded-full border flex items-center gap-1 font-mono ${
+    <span className={`text-xs sm:text-xs px-1.5 py-0.5 rounded-full border flex items-center gap-1 font-mono ${
       isDone ? 'text-[var(--ok)] bg-emerald-500/10 border-emerald-500/20' : 'text-[var(--text-muted)] bg-[var(--surface-fill)] border-[var(--surface-border)] italic'
     }`}>
       {isDone && <span className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />}
@@ -132,7 +132,7 @@ const AuditHub = () => {
   }, [severityFilter])
 
   return (
-    <section id="audit-hub" className="py-24 sm:py-32 relative overflow-hidden">
+    <section id="audit-hub" className="py-20 sm:py-28 px-6 lg:px-8 relative overflow-hidden">
       {/* Background FX */}
       <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#3B82F640] to-transparent" />
       <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#3B82F620] to-transparent" />
@@ -159,7 +159,7 @@ const AuditHub = () => {
 
           {/* ─── Column 2: Main Console ─── */}
           <div className="xl:col-span-9 order-1 xl:order-2">
-            <div className="glass scanline-container rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
+            <div className="glass rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
               
               {/* Console Header / Tabs */}
               <div className="flex border-b border-[var(--surface-border)] bg-[var(--surface-fill)]">

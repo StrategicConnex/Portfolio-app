@@ -82,7 +82,7 @@ export default function TrustBadges() {
   const { t } = useLanguage()
 
   return (
-    <section id="confianza" className="py-16 sm:py-24 px-4 sm:px-6 md:px-8" style={{ background: 'var(--bg2)', borderTop: '1px solid var(--border)' }}>
+    <section id="confianza" className="py-20 sm:py-28 px-6 lg:px-8" style={{ background: 'var(--bg2)', borderTop: '1px solid var(--border)' }}>
       <div style={{ maxWidth: 1100, margin: 'auto' }}>
         <SectionHeader label={t('trust.label')} title={t('trust.title')} highlight={t('trust.highlight')} />
 

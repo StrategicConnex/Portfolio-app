@@ -57,7 +57,7 @@ export function AskAIHeader({
       {/* Chassis edge — gold fading out */}
       <div className="console-accent-line" />
 
-      <div className="px-4 pt-3 pb-2.5 border-b border-slate-800 bg-[var(--surface-fill)]">
+      <div className="px-4 pt-3 pb-2.5 border-b border-[var(--surface-border)] bg-[var(--surface-fill)]">
         {/* ── Identity row ── */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -141,7 +141,7 @@ export function AskAIHeader({
               title={activePersonaDescription}
               value={persona}
               onChange={(event) => onPersonaChange(normalizePersona(event.target.value))}
-              className="mono text-[10px] uppercase tracking-wide bg-slate-900 text-[var(--text-secondary)] border border-[var(--surface-border)] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-orange-500"
+              className="mono text-[10px] uppercase tracking-wide bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--surface-border)] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-orange-500"
             >
               {PERSONA_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>

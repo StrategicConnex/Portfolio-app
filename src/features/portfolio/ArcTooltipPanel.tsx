@@ -25,19 +25,19 @@ export default function ArcTooltipPanel({ attack }: { attack: ArcTooltipSource }
 
   return (
     <div>
-      <div className="text-[10px] font-bold tracking-[2px] text-blue-300 uppercase">
+      <div className="text-xs font-bold tracking-[2px] text-blue-300 uppercase">
         {tooltip.title}
       </div>
       {tooltip.source && (
-        <div className="text-[9px] text-gray-400 mt-0.5">{tooltip.source}</div>
+        <div className="text-xs text-gray-400 mt-0.5">{tooltip.source}</div>
       )}
 
       <dl className="mt-2 space-y-1">
         {tooltip.rows.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-3">
-            <dt className="text-[9px] tracking-wide text-gray-400 uppercase">{row.label}</dt>
+            <dt className="text-xs tracking-wide text-gray-400 uppercase">{row.label}</dt>
             <dd
-              className={`min-w-0 text-right font-mono text-[10px] break-all ${
+              className={`min-w-0 text-right font-mono text-xs break-all ${
                 row.real ? 'text-emerald-300' : 'text-gray-500'
               }`}
             >
@@ -48,7 +48,7 @@ export default function ArcTooltipPanel({ attack }: { attack: ArcTooltipSource }
       </dl>
 
       {tooltip.notice && (
-        <p className="mt-2 text-[9px] leading-snug text-amber-300/90">{tooltip.notice}</p>
+        <p className="mt-2 text-xs leading-snug text-amber-300/90">{tooltip.notice}</p>
       )}
     </div>
   )

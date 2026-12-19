@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import SectionHeader from '@/components/ui/SectionHeader'
 import FadeIn from '@/components/ui/FadeIn'
 import { useLanguage } from '@/context/LanguageContext'
@@ -55,11 +55,12 @@ const actions = [
 
 export default function Contacto() {
   const { t } = useLanguage()
+  const reduce = useReducedMotion()
 
   return (
     <section
       id="contacto"
-      className="py-20 sm:py-32 px-4 sm:px-6 md:px-8"
+      className="py-20 sm:py-28 px-6 lg:px-8"
       style={{
         background: 'var(--bg2)',
       }}
@@ -96,19 +97,19 @@ export default function Contacto() {
                 rel={a.download ? undefined : 'noopener noreferrer'}
                 {...(a.download ? { download: true } : {})}
                 whileHover={{
-                  y: -3,
+                  y: -2,
                   borderColor: a.hoverBorder,
-                  boxShadow: `0 8px 32px ${a.color}22`,
                 }}
                 transition={{ duration: 0.2 }}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '1rem',
-                  padding: '1.1rem 1.4rem',
+                  padding: '1.25rem',
                   background: a.bg,
-                  border: `1px solid ${a.border}`,
-                  borderRadius: 14,
+                  border: `${i === 0 ? 2 : 1}px solid ${a.border}`,
+                  borderRadius: 16,
+                  boxShadow: 'var(--shadow-card)',
                   textDecoration: 'none',
                   color: 'var(--text)',
                   cursor: 'pointer',
@@ -117,8 +118,8 @@ export default function Contacto() {
                 {/* Icon circle */}
                 <div
                   style={{
-                    width: 46,
-                    height: 46,
+                    width: 44,
+                    height: 44,
                     borderRadius: '50%',
                     background: `${a.color}20`,
                     border: `1px solid ${a.border}`,
@@ -134,12 +135,12 @@ export default function Contacto() {
 
                 {/* Text */}
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text)', marginBottom: 2 }}>
+                  <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text)', marginBottom: 2 }}>
                     {a.labelKey ? t(a.labelKey) : a.label}
                   </div>
                   <div
                     style={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       color: 'var(--text-muted)',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
@@ -171,14 +172,14 @@ export default function Contacto() {
         <FadeIn delay={0.5}>
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
             <motion.div
-              animate={{
+              animate={reduce ? undefined : {
                 boxShadow: [
                   '0 0 0px rgba(74,222,128,0)',
                   '0 0 18px rgba(74,222,128,0.2)',
                   '0 0 0px rgba(74,222,128,0)',
                 ],
               }}
-              transition={{ repeat: Infinity, duration: 2.5 }}
+              transition={reduce ? undefined : { repeat: Infinity, duration: 2.5 }}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -195,8 +196,8 @@ export default function Contacto() {
               }}
             >
               <motion.div
-                animate={{ opacity: [1, 0.3, 1] }}
-                transition={{ repeat: Infinity, duration: 1.8 }}
+                animate={reduce ? undefined : { opacity: [1, 0.3, 1] }}
+                transition={reduce ? undefined : { repeat: Infinity, duration: 1.8 }}
                 style={{
                   width: 8,
                   height: 8,

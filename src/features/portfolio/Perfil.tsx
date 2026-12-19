@@ -90,7 +90,7 @@ function MetricCard({ num, labelKey, color, icon, img, delay }: { num: string; l
           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}22`, border: `1px solid ${color}44` }}>
             <Icon name={icon} label={label} size={18} />
           </div>
-          <div className="text-[1.8rem] font-black text-white tracking-tight">{num}</div>
+          <div className="text-[1.8rem] font-bold text-white tracking-tight">{num}</div>
         </div>
         <div className="text-sm text-white/70 leading-tight font-medium">{label}</div>
       </div>
@@ -105,7 +105,7 @@ export default function Perfil() {
   const { t, language } = useLanguage()
 
   return (
-    <section id="perfil" className="py-20 sm:py-32 px-4 sm:px-6 md:px-8" style={{ background: 'var(--bg)' }}>
+    <section id="perfil" className="py-20 sm:py-28 px-6 lg:px-8" style={{ background: 'var(--bg)' }}>
       <div className="max-w-[1100px] mx-auto">
         <SectionHeader label={t('profile.label')} title={t('profile.title')} highlight={t('profile.highlight')} />
 
@@ -156,7 +156,7 @@ export default function Perfil() {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3 md:gap-5 mb-3 md:mb-4">
           {metrics.map((m, i) => <MetricCard key={m.labelKey} {...m} delay={i * 0.1 + 0.2} />)}
         </div>
-        <p className="mb-10 md:mb-14 text-[10px] leading-relaxed" style={{ color: 'var(--text-subtle)' }}>
+        <p className="mb-10 md:mb-14 text-xs leading-relaxed" style={{ color: 'var(--text-subtle)' }}>
           {t('profile.metrics.disclaimer')}
         </p>
 
