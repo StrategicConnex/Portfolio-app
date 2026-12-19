@@ -86,16 +86,16 @@
 
   | Metric | Value |
   |---|---|
-  | Unit tests | 95 files / 877 tests |
+  | Unit tests | 98 files / 887 tests (re-measured 2026-12-19) |
   | E2E | 13 specs / 47 tests |
   | Axe advisories | 0 (8 passed in `e2e/accessibility.spec.ts`) |
-  | Lighthouse local | `/` perf **0.38**, `/recursos` 0.57, `/estadisticas` 0.64; a11y/bp/seo 1.00 |
+  | Lighthouse local | `/` perf **0.38**, `/recursos` 0.57, `/estadisticas` 0.64; a11y/bp/seo 1.00 (medido 2026-12-18) |
   | Perf budget | 0.35 (`lighthouserc.json`, `src/lighthouse-budget.test.ts`) |
   | `<motion.*>` tags | 88 |
   | `useReducedMotion` uses | 4 (all in `src/components/ui/FadeIn.tsx`) |
-  | `whileInView` without `once` | 9 sites (see T3) |
+  | `whileInView` without `once` | 9 sites in app code (see T3) |
   | `repeat: Infinity` | 6 sites (see T4) |
-  | Native `<img>` in app code | 0 (only the test mock in `src/test-utils/framer-motion.tsx` and `accessibility.test.tsx`) |
+  | Native `<img>` in app code | 0 (only test mocks) |
   | `text-slate/bg-slate/border-slate-*` in portfolio | **0** (21 in `src/features/ask-ai/**`, inside the `.console` scope) |
   | `opacity-50` text / micro-text | `text-[8px]`–`text-[11px]` in Hero and several cards |
 
@@ -171,7 +171,7 @@
 
 **Why:** 12 `whileInView` declarations exist but only some set `once`. Re-animating every scroll feels cheap and wastes frames.
 
-**Files:** `AuditHub.tsx:53`, `CaseStudyDetail.tsx:106,137,235,258`, `Blog.tsx:15`, `Perfil.tsx:175`, `SCAudit.tsx:208,399`.
+**Files:** `AuditHub.tsx:53`, `CaseStudyDetail.tsx:106,137,235,258`, `Blog.tsx:15`, `Perfil.tsx:175`, `SCAudit.tsx:219,421`.
 
 - [ ] **Step 1:** For each site above, add `viewport={{ once: true, margin: '-80px' }}` (keep any existing `viewport` merge; do not duplicate the prop). Leave the 4 `whileInView` in test files untouched.
 - [ ] **Step 2:** Confirm no `whileInView` remains without `once`:
@@ -261,7 +261,7 @@ Keep the structure (radar wrapper, photo, copy, CTAs). Change:
   - `Blog.tsx:20` (article card),
   - `Proyecto.tsx:187` (case-study shell),
   - `AuditHub.tsx:162` (hub shell).
-  Keep it only on instrument panels: `SIEMDashboard.tsx:350`, `PurdueModel2D.tsx:115`, `SCAudit.tsx:237,453`.
+  Keep it only on instrument panels: `SIEMDashboard.tsx:350`, `PurdueModel2D.tsx:115`, `SCAudit.tsx:248,515`.
 - [ ] **Step 3: Night-vision overlay leak fix** — `.night-vision-card::before` (the green scanline + `nv-flicker`) is currently NOT gated to `.dark`, only the `filter` is. Move the `::before` block under `.dark .night-vision-card::before` so light mode has no green flicker. Keep the dark filter as-is (already gated).
 - [ ] **Step 4: Drop dead CSS** — `@keyframes data-flow` has no callers in `src/` (grep confirms). Delete the keyframes block. Keep `.gradient-text`, `.glow-blue`, `.glow-gold`, `.tech-tag`, `.sec-divider` (verify each has at least one call site first with grep; delete any that is unused).
 - [ ] **Step 5: Verify**

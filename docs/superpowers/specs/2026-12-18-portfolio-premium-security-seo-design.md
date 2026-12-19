@@ -18,8 +18,8 @@ Esta revisión separa **lo aplicado**, **lo pendiente** y **lo que depende del d
 | Fase | Estado real al 2026-12-18 | Trabajo que queda |
 |---|---|---|
 | 1. Estética premium | Parcial: tokens, tema y accesibilidad base existen; el plan `2026-12-18-premium-aesthetics-phase1.md` sigue sin ejecutar | Motion governance, efectos, tipografía/espaciado, cards, Hero, Experiencia, Certificaciones, Contacto/Footer, imágenes y medición Lighthouse |
-| 2. Security hardening | Mayormente aplicado: CSP con `base-uri`/`form-action`, COOP, X-DNS-Prefetch, HSTS, Zod + rate limit en APIs, panel con 404 real, SRI, Sentry retirado | Cookies `Secure`, rate limit de `threat-intel`, content-type/CRLF/caps en `contact` y `ask-ai`, limpieza de `connect-src`, CSP nonce en Report-Only, política del panel y logging estructurado |
-| 3. SEO local Neuquén | Parcial: metadata local, canonical/hreflang, sitemap, `ProfessionalService`/`Person` y guard D4 existen | Reescritura service-area, schema condicionado a datos reales, FAQ/breadcrumbs solo si son visibles, contenido local, limpieza de sitemap y checklist off-site del dueño |
+| 2. Security hardening | Aplicado: CSP con `base-uri`/`form-action`, COOP, X-DNS-Prefetch, HSTS, Zod + rate limit en APIs, panel con 404 real, SRI, Sentry retirado, plus F-01..F-10 del reporte (XSS Streamdown, prompt injection, DNS rebinding, CSP unsafe-eval, caps, rate limiter hardening, daily caps, skipModels allowlist, output clamp, tool-error sanitization) | Cookies `Secure` en idioma/tema/consentimiento, rate limit de `threat-intel`, content-type/CRLF/caps en `contact` y `ask-ai`, limpieza de `connect-src`, CSP nonce en Report-Only, política/retención del panel, cuota Redis del sondeo SIEM, logging estructurado y observabilidad |
+| 3. SEO local Neuquén | Parcial: metadata local, canonical/hreflang, sitemap, `ProfessionalService`/`Person` y guard D4 existen | Reescritura service-area, schema condicionado a datos reales, limpieza de FAQ/breadcrumbs, contenido local, limpieza de canonical/sitemap y checklist off-site del dueño |
 
 **Regla transversal:** ninguna fase puede introducir datos inventados, servicios pagos, Sentry, COEP ni optimización de imágenes on-demand.
 
@@ -60,6 +60,7 @@ Elevar la percepción de calidad sin rehacer la identidad visual: menos efectos 
 - Quitar scanlines de cards de contenido; conservarlas, si aportan, solo en el Hero o el mapa.
 - Eliminar `@keyframes data-flow` si no tiene consumidores.
 - Mantener el mapa 3D como pieza diferencial, pero sin cargarlo dos veces ni duplicar `priority`.
+- Retirar el override móvil global `section { padding-left/right: 1.25rem !important; }` y reemplazarlo por el ritmo responsivo con tokens/`sm:` para no pisar el espaciado de secciones.
 
 #### C. Tipografía, espaciado y cards
 
@@ -75,7 +76,7 @@ Elevar la percepción de calidad sin rehacer la identidad visual: menos efectos 
 - **Experiencia:** rol como heading, menos iconos decorativos, bullets legibles y métricas con su descargo.
 - **Certificaciones:** grid uniforme, filtros de 44 px, `aria-pressed` y foco visible.
 - **Contacto/Footer:** CTA claro, sin promesas de disponibilidad no verificadas, enlaces y textos legales consistentes.
-- **Imágenes:** conservar WebP pre-generados, `width`/`height`/`sizes`, `alt` útil; las texturas del globo mantienen el guard `<400 KB` y las 3 texturas; las OG siguen en JPG/PNG.
+- **Imágenes:** conservar WebP pre-generados, `width`/`height`/`sizes`, `alt` útil; las texturas del globo mantienen el guard `<400 KB` y las 3 texturas; las OG siguen en JPG/PNG. Auditar `next.config.ts` y declarar la estrategia: si se mantiene el pipeline pre-generado, configurar `unoptimized` o un loader estático compatible con las variantes `sharp`; mantener el guard de texturas y agregar un test que fije la configuración elegida.
 
 ### 2.3 Criterios de aceptación
 
@@ -110,22 +111,25 @@ Cerrar los huecos reales que quedan después de la remediación pre-spec, sin co
 
 ### 3.3 Trabajo pendiente
 
-1. **Cookies `Secure` en producción:** la cookie de sesión del panel y cualquier cookie de consentimiento deben llevar `Secure` cuando `NODE_ENV === 'production'`; en local puede omitirse para no romper HTTP.
+1. **Cookies funcionales con `Secure` en producción:** añadir `secure` condicionado a `NODE_ENV === 'production'`/HTTPS a las cookies de idioma, tema y consentimiento, manteniéndolas legibles por JS (sin `httpOnly`). La cookie del panel ya tiene `httpOnly`, `SameSite` y `Secure` en producción y no se toca. Agregar test de atributos y e2e de persistencia de preferencias.
 2. **Rate limit de `/api/threat-intel`:** añadir el mismo seam `checkRateLimit(getClientId(req), N, 60_000)` con respuesta 429 y `Retry-After`; test de agotamiento.
 3. **Endurecer `contact` y `ask-ai`:** validar `Content-Type`, limitar tamaño del body antes de parsear, rechazar CR/LF en campos que van a email/headers y mantener Zod como fuente de verdad.
 4. **Limpiar `connect-src`:** retirar `https://openrouter.ai` del CSP del navegador si ninguna llamada del cliente lo usa; las llamadas al modelo son server-side. Verificar con test de CSP.
-5. **CSP nonce en Report-Only:** implementar el flujo en `src/proxy.ts` detrás de un flag, desplegar primero `Content-Security-Policy-Report-Only`, revisar `/api/csp-report` durante una ventana acordada y solo después promover. Aceptar que las páginas afectadas pasan a dinámicas y que eso consume invocaciones de Hobby.
+5. **CSP nonce en Report-Only:** implementar el flujo en `src/proxy.ts` detrás de un flag, desplegar primero `Content-Security-Policy-Report-Only`, revisar `/api/csp-report` durante una ventana acordada y solo después promover. Extraer la política a un módulo tipado importado por runtime y tests; verificar en navegador que `application/ld+json` y `next/script` reciben el nonce; separar `unsafe-eval` por entorno (dev mantiene HMR, producción no); activar con flag y documentar rollback. Aceptar que las páginas afectadas pasan a dinámicas y que eso consume invocaciones de Hobby.
 6. **Política del panel:** documentar y testear retención de eventos, no loggear IP cruda más de lo necesario, y definir rotación/fortaleza mínima de `DOWNLOAD_STATS_TOKEN`.
-7. **Eventos de seguridad estructurados:** unificar `security_event` (JSON) para rate limit, panel 404, CSP y auth fallida; sin PII y con retención acotada.
+7. **Eventos de seguridad estructurados:** unificar `security_event` (JSON) con los eventos `security_rate_limited`, `panel_login_failed`, `csp_violation`, `csp_report_dropped` y `storage_unavailable`, sin PII y con retención acotada. Corregir `Report-To` con URL absoluta o usar solo `report-uri` (sin cabecera `Reporting-Endpoints` no hay destino válido para `report-to`). El panel debe mostrar un estado explícito cuando Redis falle en lugar de “cero descargas”.
 8. **Auditoría de dependencias:** mantener el gate de CI; no “arreglar” advisories dev-only con overrides que rompan el árbol. Documentar los que no tienen fix upstream.
+9. **Cuota Redis por sondeo SIEM:** llevar `SIEMDashboard` a 30 s, pausar el sondeo con `document.hidden` y cuando el panel salga de viewport, y mover el rate limit a cache-miss si es viable; test de intervalo/pausa y de que una respuesta cacheada no ejecuta `checkRateLimit`.
 
 ### 3.4 Criterios de aceptación
 
 - `npm audit --omit=dev --audit-level=moderate` sigue en 0.
-- Todas las APIs públicas tienen Zod, rate limit y respuesta 429 testeada.
+- Todas las APIs públicas tienen validación de entrada (Zod o validador explícito equivalente en rutas sin body), rate limit y respuesta 429 testeada.
 - Cookies de producción con `Secure`, `HttpOnly` cuando corresponda y `SameSite` explícito.
 - CSP sin `openrouter.ai` en `connect-src`; `base-uri`/`form-action` pinneados por test.
-- Report-Only desplegado y revisado antes de cualquier enforcement; rollback documentado.
+- Report-Only desplegado, verificado en navegador con tráfico real y revisado antes de cualquier enforcement; rollback documentado.
+- Reportes CSP y fallos de almacenamiento dejan eventos contables; el panel distingue Redis caído de cero descargas.
+- El dashboard no sondea cada 10 s en segundo plano; no multiplica comandos Upstash por pestaña con caché caliente.
 - Cero secretos, tokens o PII en logs y en el repositorio.
 - `securityheaders.com`/Observatory se reportan como **observación externa**, no como bloqueo de release.
 
@@ -170,30 +174,33 @@ Para no bloquear la fase:
      locality: string;
      region: string;
      country: string;
-     streetAddress?: string;
-     postalCode?: string;
-     telephone?: string;
-     geo?: { latitude: number; longitude: number };
-     openingHours?: string[];
+     streetAddress: string | null;
+     postalCode: string | null;
+     telephone: string | null;
+     geo: { latitude: number; longitude: number } | null;
+     openingHours: string[] | null;
    }
    ```
-2. Los campos sensibles son opcionales y `status` empieza en `'pending'`.
-3. Un validador `buildLocalBusinessJsonLd(profile)` devuelve `null` si `status !== 'verified'` o si falta cualquier campo obligatorio. **Falla cerrado.**
+2. Mientras `status === 'pending'`, todos los campos sensibles (`streetAddress`, `postalCode`, `telephone`, `geo`, `openingHours`) deben ser `null`; no se aceptan strings vacíos ni valores provisorios.
+3. `buildLocalBusinessJsonLd(profile)` devuelve `null` si `status !== 'verified'`, si falta o está vacío un campo obligatorio, si `geo`/`openingHours` están incompletos o si cualquier string contiene un token de placeholder (`OWNER-PENDING`, `example`, `dummy`, `pendiente`, sin distinguir mayúsculas). **Falla cerrado** y rechaza también placeholders camuflados en `name`/`locality`/`region`/`country`.
 4. `src/app/layout.tsx` no importa el builder hasta que exista un perfil verificado; el HTML público no contiene placeholders.
 5. Tests:
-   - `pending` → `null` y el HTML no contiene `LocalBusiness`.
+   - `pending` con campos sensibles en `null` → `null`; el objeto serializado (`JSON.stringify` y el JSON-LD) no contiene `streetAddress`, `GeoCoordinates`, `latitude`, `longitude`, `openingHours`, `telephone`, `aggregateRating` ni `review`; el HTML no contiene `LocalBusiness`.
    - `verified` con datos completos → schema válido.
-   - `verified` con un campo faltante → `null`/error, nunca un schema parcial.
-   - El guard D4 de `src/lib/seo.test.ts` sigue prohibiendo `GeoCoordinates`, `streetAddress`, `telephone`, `aggregateRating`, etc. en el layout fuente.
+   - `verified` con un campo faltante, `geo` parcial o un token de placeholder → `null`, nunca un schema parcial.
+   - `src/lib/seo.test.ts` amplía el guard D4 para detectar claves JSON entrecomilladas (`"latitude"`, `"longitude"`, etc.) y verificar la salida del builder.
 
 Cuando el dueño entregue los datos, se cambia `status` a `'verified'`, se añaden los campos y se actualiza el guard para permitir solo el bloque validado. Hasta entonces, la fase on-site avanza sin NAP.
 
 ### 4.4 Trabajo on-site
 
 - **Metadata:** título y descripción localizados con Neuquén/Vaca Muerta, canonical estable, `hreflang` `es-AR`/`en`/`x-default`, OG/Twitter 1200×630.
+- **Canonical/hreflang:** un único helper en `src/lib/seo.ts` alimenta layout, metadata por página, volúmenes y sitemap; incluir `es-AR`, `en` y `x-default`; el dueño confirma canonical de español (URL desnuda recomendada o `?lang=es`).
 - **Contenido local:** una sección real sobre servicios en Neuquén (IT/OT, IEC 62443, SIEM, redes industriales, automatización), sin cifras ni clientes inventados; enlaces internos a recursos, estadísticas y mapa.
 - **Schema:** `ProfessionalService`, `Person`, `WebSite`, `Service`; FAQ/Breadcrumb solo si son visibles.
-- **Sitemap/robots:** incluir home, recursos y volúmenes, estadísticas y mapa; excluir rutas privadas y `noindex`; canonical host consistente.
+- **Datos estructurados existentes:** retirar `FAQPage` mientras no exista FAQ visible (o publicar una FAQ bilingüe real) y corregir o retirar `BreadcrumbList` global mientras `/#servicios` no exista como jerarquía navegable.
+- **Sitemap/robots:** incluir home, recursos y volúmenes, estadísticas y mapa; excluir rutas privadas y `noindex`; quitar fragmentos `#...`, no usar `lastModified: new Date()` dinámico por request, reutilizar `localizedUrl()`, agregar `alternates.languages` en volúmenes y evaluar `Disallow: /estadisticas-privadas`.
+- **Perfiles y copy:** unificar el enlace de GitHub del footer con `sameAs`, quitar la línea técnica del footer, consolidar metadata de home en una sola fuente y no agregar email/teléfono/formulario sin autorización del dueño; regenerar OG con `npm run og:generate` si cambia copy.
 - **Imágenes:** `alt` descriptivo y localizado; no repetir “imagen de” innecesariamente.
 - **Accesibilidad/SEO técnico:** headings jerárquicos, un H1 por página, enlaces descriptivos, sin texto en imágenes.
 
@@ -214,6 +221,7 @@ Se entrega como checklist con estado `pendiente` y no se marca como hecho hasta 
 
 - Rich Results Test válido para los schemas emitidos; cero errores de campos prohibidos.
 - HTML público sin `LocalBusiness` mientras `status: 'pending'`.
+- Sin `FAQPage`/`BreadcrumbList` de contenido no visible ni anclas inexistentes.
 - Canonical y `hreflang` correctos en ES/EN; sitemap 200 y sin URLs privadas.
 - Lighthouse SEO ≥ 0.90 (umbral actual de CI); 0.95 es aspiracional y no bloquea.
 - GSC y local pack se reportan como resultados externos, no como criterio de código.
@@ -225,7 +233,7 @@ Se entrega como checklist con estado `pendiente` y no se marca como hecho hasta 
 
 1. **Reparar documentación y medición:** actualizar el plan de estética con conteos reales, marcar lo ya aplicado y congelar la línea base de Lighthouse.
 2. **Fase 1:** movimiento → efectos → tipografía/espaciado → cards → secciones → imágenes → verificación.
-3. **Fase 2:** cookies/rate limit/content-type → CSP Report-Only → logging → auditoría final.
+3. **Fase 2:** cookies/rate limit/content-type → cuota Redis del sondeo SIEM (30 s + pausa por visibilidad) → CSP Report-Only → logging/observabilidad → auditoría final.
 4. **Fase 3:** schema service-area + metadata/contenido on-site → sitemap/hreflang → checklist off-site.
 
 Cada fase termina con typecheck, lint, tests, build y una verificación específica. No se abre la siguiente fase con la anterior en rojo.
@@ -240,7 +248,7 @@ Cada fase termina con typecheck, lint, tests, build y una verificación específ
 | El nonce CSP vuelve dinámicas páginas estáticas | Report-Only primero; se acepta el coste solo con medición de invocaciones. |
 | Los placeholders NAP se filtran al HTML | Configuración no renderizada + validador fail-closed + tests + guard D4. |
 | El dueño no entrega NAP/GBP | La fase on-site no se bloquea; el off-site queda como checklist pendiente. |
-| El polling del SIEM consume Redis | 30 s + pausa con `visibilitychange`; limitar solo en cache miss; no bloquear la UI. |
+| El polling del SIEM consume Redis | 30 s + pausa con `visibilitychange`/`IntersectionObserver`; limitar solo en cache miss; no bloquear la UI. |
 | Advisories dev-only sin fix | Se documentan; no se fuerzan overrides que rompan el árbol. |
 | Cambios masivos de estilos | Migración incremental por tokens; no reescribir 190 hex de una vez. |
 
@@ -257,6 +265,7 @@ Cada fase termina con typecheck, lint, tests, build y una verificación específ
 7. Estrategia de optimización de imágenes (mantener pre-generadas o aceptar coste).
 8. Política de retención/IP del panel de estadísticas.
 9. Confirmación de que el umbral 0.35 se mantiene hasta nueva medición.
+10. Política canonical de español (URL desnuda recomendada o `?lang=es`) y decisión de H1 (mantener nombre y reforzar rol/Neuquén en subtítulo o cambiar copy).
 
 ---
 
@@ -286,3 +295,5 @@ Una fase se considera terminada cuando:
 ## 10. Registro de cambios
 
 - **2026-12-18:** reescritura contra el estado real del repo. Se separan fases aplicadas/pendientes, se corrige D4, se elimina Sentry/COEP del alcance, se reemplazan los objetivos Lighthouse 90/95 por la línea base medida y se define la estrategia de placeholders NAP no renderizados con validación fail-closed.
+- **2026-12-19:** aplicación de hallazgos Goldfish (auto accept): contrato NAP fail-closed con `null` y rechazo de placeholders, tarea y criterio para cuota Redis del sondeo SIEM, limpieza explícita de `FAQPage`/`BreadcrumbList`, cookies funcionales `Secure`, helper canonical/sitemap, guardrails del nonce CSP, eventos de seguridad y `Report-To`, correcciones de perfiles/copy/H1 y precisión del criterio Zod.
+- **2026-12-19 (Fase 0):** realineación con el estado real del repo tras aplicar F-01..F-10 y añadir contadores de visitas/usos del chatbot en el footer. Línea base de tests actualizada a 98 archivos / 887 tests (2026-12-19). Plan Fase 1 corregido: conteos de activos (33 WebP, 8 OG JPG, 3 texturas), líneas reales de `SCAudit` (248/515) y `whileInView` (9 sitios en código de app).
