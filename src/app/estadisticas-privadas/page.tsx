@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { countByDay, countByFile, countByVolume, isDurableBackend, isStorageAvailable, readRecent } from '@/features/stats/download-stats'
+import { countByCountry as countPageViewsByCountry, countByPath, readPageViews } from '@/features/stats/page-view-stats'
 import { hasValidPanelSession, isPanelAuthConfigured, matchesPanelToken } from '@/features/stats/panel-auth'
 
 export const dynamic = 'force-dynamic'
@@ -46,6 +47,9 @@ export default async function EstadisticasDescargas({ searchParams }: Props) {
   }
 
   const events = await readRecent(10_000)
+  const pageViews = await readPageViews(10_000)
+  const pageViewsByCountry = countPageViewsByCountry(pageViews)
+  const pageViewsByPath = countByPath(pageViews)
   const counts = countByFile(events)
   const total = events.length
   const last = events[events.length - 1]
@@ -219,6 +223,60 @@ export default async function EstadisticasDescargas({ searchParams }: Props) {
                     <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[var(--warn)]">{ev.ip}</td>
                     <td className="px-3 py-1.5 text-muted-foreground">{ev.country || '—'}</td>
                     <td className="max-w-[16rem] truncate px-3 py-1.5 text-muted-foreground" title={ev.ua}>{ev.ua || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-xs font-bold uppercase tracking-[2px] text-foreground">Visitas por país (page views)</h2>
+        {pageViews.length === 0 ? (
+          <p className="rounded-xl border border-[var(--surface-border)] bg-[var(--card)] p-6 text-muted-foreground">
+            Sin visitas registradas todavía.
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-[var(--surface-border)]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[var(--card)] text-[10px] uppercase tracking-wider text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2">País</th>
+                  <th className="px-3 py-2 text-right">Visitas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageViewsByCountry.map((c, i) => (
+                  <tr key={c.country} className={i % 2 ? 'bg-[var(--card)]' : ''}>
+                    <td className="px-3 py-1.5 text-foreground">{c.country}</td>
+                    <td className="px-3 py-1.5 text-right font-bold text-[var(--blue)]">{c.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-xs font-bold uppercase tracking-[2px] text-foreground">Páginas más visitadas</h2>
+        {pageViewsByPath.length === 0 ? (
+          <p className="rounded-xl border border-[var(--surface-border)] bg-[var(--card)] p-6 text-muted-foreground">—</p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-[var(--surface-border)]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[var(--card)] text-[10px] uppercase tracking-wider text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2">Ruta</th>
+                  <th className="px-3 py-2 text-right">Visitas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageViewsByPath.map((p, i) => (
+                  <tr key={p.path} className={i % 2 ? 'bg-[var(--card)]' : ''}>
+                    <td className="max-w-xl truncate px-3 py-1.5 font-mono text-[11px] text-foreground">{p.path}</td>
+                    <td className="px-3 py-1.5 text-right font-bold text-[var(--blue)]">{p.count}</td>
                   </tr>
                 ))}
               </tbody>

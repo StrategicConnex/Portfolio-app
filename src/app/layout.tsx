@@ -13,6 +13,7 @@ import { ObservabilityProvider } from '@/components/observability/ObservabilityP
 import MotionProvider from '@/components/ui/MotionProvider'
 import { RumScript } from '@/components/observability/RumScript'
 import { ConsentBanner } from '@/components/consent/ConsentBanner'
+import { PageViewTracker } from '@/components/analytics/PageViewTracker'
 import { HtmlLangUpdater } from '@/features/portfolio/HtmlLangUpdater'
 import { SkipToContent } from '@/components/ui/SkipToContent'
 import Navbar from '@/features/portfolio/Navbar'
@@ -108,6 +109,7 @@ export default async function RootLayout({
               <AskAICopilotShell />
               <Footer />
               <ConsentBanner />
+              <PageViewTracker />
               {/* SCAudit RUM: consent-gated + SRI. Localhost never loads it.
                   The script posts to the same-origin `/api/rum` proxy, so the
                   browser never talks to scaudit.vercel.app. */}
