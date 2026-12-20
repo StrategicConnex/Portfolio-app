@@ -10,7 +10,10 @@ test.describe('Hero IT/OT universe', () => {
     await page.goto('/')
 
     await expect(page.locator(LEGEND)).toBeVisible()
-    await expect(page.locator('[data-hero-universe-chip]')).toHaveCount(6)
+    await expect(
+      page.locator(`${LEGEND} [data-hero-universe-key-chips] [data-hero-universe-chip]`),
+    ).toHaveCount(6)
+    await expect(page.locator('[data-hero-universe-chip]')).toHaveCount(36)
     await expect(page.locator(`${LEGEND} [data-protocol="https"]`)).toBeVisible()
 
     await expect(page.locator(UNIVERSE)).toHaveAttribute('data-hero-universe', 'live', {
