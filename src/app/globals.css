@@ -172,11 +172,6 @@
   section:has([data-hero-universe="live"]) .hero-universe-hint { display: block; }
 }
 
-.hero-content {
-  display: flex;
-  flex-direction: column;
-}
-
 section {
   scroll-margin-top: 92px;
 }

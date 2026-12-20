@@ -71,6 +71,11 @@ describe('hero universe architecture guard', () => {
     }
   })
 
+  it('never overrides the responsive hero-content layout from globals.css', () => {
+    const css = read('src/app/globals.css')
+    expect(css).not.toMatch(/\.hero-content\s*\{[^}]*flex-direction/s)
+  })
+
   it('exports the bilingual protocol universe copy in both languages', () => {
     const translations = read('src/context/translations/hero.ts')
     const keys = [
