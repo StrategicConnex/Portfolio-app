@@ -3,16 +3,24 @@
 import { useEffect, useRef } from 'react'
 import {
   DEFAULT_EXCLUSION,
+  LABEL_HEIGHT,
+  LABEL_MARK_WIDTH,
+  LABEL_PAD_X,
   UNIVERSE_BANDS,
   UNIVERSE_PROTOCOLS,
   buildUniverseScene,
   clamp,
   findProbeNeighbors,
+  labelWindow,
+  placeUniverseLabels,
   type ColorToken,
   type ExclusionRect,
+  type PixelRect,
   type ProbeNeighbor,
+  type UniverseLabelRequest,
   type UniverseNode,
   type UniverseScene,
+  type UniverseZone,
 } from './heroUniverseModel'
 
 export interface HeroUniverseCanvasProps {
@@ -38,6 +46,38 @@ const TAU = Math.PI * 2
 const MAX_DPR = 2
 const MAX_FRAME_DELTA = 0.05
 
+/**
+ * One node per protocol for scene labels, interleaved across IT, DMZ and OT so
+ * every rotation page shows protocols from all three zones.
+ */
+function uniqueProtocolNodes(nodes: readonly UniverseNode[]): UniverseNode[] {
+  // Keep the highest node per protocol: the top strip is always clear of the
+  // hero content and the legend, so labels on every page stay readable.
+  const highest = new Map<string, UniverseNode>()
+  for (const node of nodes) {
+    const current = highest.get(node.protocolId)
+    if (!current || node.y < current.y) highest.set(node.protocolId, node)
+  }
+
+  const buckets = new Map<UniverseZone, UniverseNode[]>()
+  for (const node of highest.values()) {
+    const bucket = buckets.get(node.zone) ?? []
+    bucket.push(node)
+    buckets.set(node.zone, bucket)
+  }
+
+  const zones: UniverseZone[] = ['it', 'dmz', 'ot']
+  const ordered: UniverseNode[] = []
+  const longest = Math.max(0, ...zones.map((zone) => buckets.get(zone)?.length ?? 0))
+  for (let i = 0; i < longest; i++) {
+    for (const zone of zones) {
+      const node = buckets.get(zone)?.[i]
+      if (node) ordered.push(node)
+    }
+  }
+  return ordered
+}
+
 function readPalette(): Palette {
   const style = getComputedStyle(document.documentElement)
   const read = (name: string, fallback: string) =>
@@ -60,19 +100,38 @@ function tokenColor(token: ColorToken, palette: Palette): string {
   return palette.gold
 }
 
-function measureExclusion(
-  canvasRect: DOMRect,
-  contentRect: DOMRect | null,
-): ExclusionRect | null {
-  if (!contentRect || canvasRect.width <= 0 || canvasRect.height <= 0) return null
-  if (contentRect.width <= 0 || contentRect.height <= 0) return null
+interface LayoutBox {
+  left: number
+  top: number
+  width: number
+  height: number
+}
 
-  const padX = 14 / canvasRect.width
-  const padY = 14 / canvasRect.height
-  const x0 = clamp((contentRect.left - canvasRect.left) / canvasRect.width - padX, 0, 1)
-  const x1 = clamp((contentRect.right - canvasRect.left) / canvasRect.width + padX, 0, 1)
-  const y0 = clamp((contentRect.top - canvasRect.top) / canvasRect.height - padY, 0, 1)
-  const y1 = clamp((contentRect.bottom - canvasRect.top) / canvasRect.height + padY, 0, 1)
+/** Layout box relative to the hero section; ignores transform animations. */
+function layoutBox(el: HTMLElement | null): LayoutBox | null {
+  if (!el || el.offsetWidth <= 0 || el.offsetHeight <= 0) return null
+  return {
+    left: el.offsetLeft,
+    top: el.offsetTop,
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+  }
+}
+
+function measureExclusion(
+  width: number,
+  height: number,
+  box: LayoutBox | null,
+  padPx = 14,
+): ExclusionRect | null {
+  if (!box || width <= 0 || height <= 0) return null
+
+  const padX = padPx / width
+  const padY = padPx / height
+  const x0 = clamp(box.left / width - padX, 0, 1)
+  const x1 = clamp((box.left + box.width) / width + padX, 0, 1)
+  const y0 = clamp(box.top / height - padY, 0, 1)
+  const y1 = clamp((box.top + box.height) / height + padY, 0, 1)
 
   if (x1 <= x0 || y1 <= y0) return null
   return { x0, y0, x1, y1 }
@@ -133,6 +192,10 @@ export default function HeroUniverseCanvas({
     let scene: UniverseScene = buildUniverseScene()
     let sceneKey = exclusionKey(DEFAULT_EXCLUSION)
     let nodeById = new Map(scene.nodes.map((node) => [node.id, node]))
+    let labelCandidates = uniqueProtocolNodes(scene.nodes)
+    let labelExclusion: ExclusionRect = DEFAULT_EXCLUSION
+    let topInset = 0
+    let avoidedRects: PixelRect[] = []
 
     const pointer = {
       active: false,
@@ -179,6 +242,7 @@ export default function HeroUniverseCanvas({
       sceneKey = nextKey
       scene = buildUniverseScene({ exclusion: nextExclusion })
       nodeById = new Map(scene.nodes.map((node) => [node.id, node]))
+      labelCandidates = uniqueProtocolNodes(scene.nodes)
       pointer.neighbors.length = 0
       updateChipsFromProbe()
     }
@@ -199,9 +263,27 @@ export default function HeroUniverseCanvas({
       }
       context.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      const contentRect = content ? content.getBoundingClientRect() : null
-      const measured = measureExclusion(rect, contentRect) ?? DEFAULT_EXCLUSION
+      const contentBox = layoutBox(content)
+      const measured = measureExclusion(width, height, contentBox) ?? DEFAULT_EXCLUSION
       rebuildSceneIfNeeded(measured)
+      // Labels use the exact content box, not the 14 px node padding, so the
+      // strip between the navbar and the badge stays usable.
+      labelExclusion = measureExclusion(width, height, contentBox, 0) ?? measured
+
+      const navbar = document.querySelector('nav')
+      topInset = navbar
+        ? Math.max(0, navbar.getBoundingClientRect().bottom - section.getBoundingClientRect().top)
+        : 0
+      avoidedRects = []
+      const legendBox = layoutBox(legend)
+      if (legendBox) {
+        avoidedRects.push({
+          x0: legendBox.left,
+          y0: legendBox.top,
+          x1: legendBox.left + legendBox.width,
+          y1: legendBox.top + legendBox.height,
+        })
+      }
     }
 
     const nodeX = (node: UniverseNode) =>
@@ -330,6 +412,75 @@ export default function HeroUniverseCanvas({
       }
     }
 
+    const drawLabels = () => {
+      if (labelCandidates.length === 0) return
+      const { start, count, alpha } = labelWindow(labelCandidates.length, elapsed)
+      if (count === 0 || alpha <= 0.01) return
+
+      const requests: UniverseLabelRequest[] = []
+      for (let i = 0; i < count; i++) {
+        const node = labelCandidates[start + i]
+        if (!node) continue
+        if (highlightedProtocol === node.protocolId) continue
+        const protocol = PROTOCOL_MAP.get(node.protocolId)
+        if (!protocol) continue
+        requests.push({
+          nodeId: node.id,
+          protocolId: node.protocolId,
+          label: protocol.name,
+          nodeX: nodeX(node),
+          nodeY: nodeY(node),
+          width: labelWidths.get(protocol.name) ?? context.measureText(protocol.name).width,
+        })
+      }
+
+      const placements = placeUniverseLabels(requests, {
+        width,
+        height,
+        exclusion: labelExclusion,
+        topInset,
+        avoid: avoidedRects,
+      })
+      if (placements.length === 0) return
+
+      context.save()
+      context.font = LABEL_FONT
+      context.textBaseline = 'middle'
+      context.textAlign = 'left'
+      for (const placement of placements) {
+        const protocol = PROTOCOL_MAP.get(placement.protocolId)
+        const color = tokenColor(protocol?.token ?? '--blue', palette)
+
+        context.globalAlpha = alpha * 0.86
+        context.fillStyle = palette.bg
+        context.fillRect(placement.x, placement.y, placement.boxWidth, LABEL_HEIGHT)
+
+        context.globalAlpha = alpha * 0.6
+        context.strokeStyle = palette.border
+        context.lineWidth = 1
+        context.strokeRect(
+          placement.x + 0.5,
+          placement.y + 0.5,
+          placement.boxWidth - 1,
+          LABEL_HEIGHT - 1,
+        )
+
+        context.globalAlpha = alpha
+        context.fillStyle = color
+        context.beginPath()
+        context.arc(placement.x + LABEL_PAD_X + 1, placement.y + LABEL_HEIGHT / 2, 2, 0, TAU)
+        context.fill()
+
+        context.fillStyle = palette.text
+        context.fillText(
+          placement.label,
+          placement.x + LABEL_PAD_X + LABEL_MARK_WIDTH + 1,
+          placement.y + LABEL_HEIGHT / 2 + 0.5,
+        )
+      }
+      context.restore()
+    }
+
     const drawProbe = () => {
       if (!pointer.active || pointer.neighbors.length === 0) return
 
@@ -412,6 +563,7 @@ export default function HeroUniverseCanvas({
       drawFlows(elapsed)
       drawLinks()
       drawNodes()
+      drawLabels()
       drawProbe()
     }
 
@@ -530,6 +682,8 @@ export default function HeroUniverseCanvas({
         if (!running) start()
       })
       resizeObserver.observe(canvas)
+      if (content) resizeObserver.observe(content)
+      if (legend) resizeObserver.observe(legend)
     }
     window.addEventListener('resize', resize)
 

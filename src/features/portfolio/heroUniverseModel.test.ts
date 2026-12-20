@@ -4,6 +4,7 @@ import {
   DMZ_BOUNDARY_X,
   MIN_DESKTOP_WIDTH,
   UNIVERSE_BANDS,
+  UNIVERSE_CATEGORIES,
   UNIVERSE_COUNTS,
   UNIVERSE_PROTOCOLS,
   UNIVERSE_ZONES,
@@ -13,7 +14,10 @@ import {
   createRng,
   findProbeNeighbors,
   isInsideExclusion,
+  labelWindow,
+  placeUniverseLabels,
   protocolById,
+  protocolsForZone,
   resolveUniverseMode,
   type UniverseEnv,
   type UniverseScene,
@@ -118,6 +122,35 @@ describe('protocol catalog and DMZ semantics', () => {
     expect(new Set(UNIVERSE_PROTOCOLS.map((protocol) => protocol.id)).size).toBe(
       UNIVERSE_PROTOCOLS.length,
     )
+  })
+
+  it('ships 36 popular protocols: 15 IT, 6 DMZ and 15 OT, each with category and gloss key', () => {
+    expect(UNIVERSE_PROTOCOLS).toHaveLength(36)
+    expect(protocolsForZone('it')).toHaveLength(15)
+    expect(protocolsForZone('dmz')).toHaveLength(6)
+    expect(protocolsForZone('ot')).toHaveLength(15)
+    const categoryIds = new Set(UNIVERSE_CATEGORIES.map((category) => category.id))
+    for (const protocol of UNIVERSE_PROTOCOLS) {
+      expect(categoryIds.has(protocol.category), protocol.id).toBe(true)
+      expect(protocol.glossKey).toBe(`hero.universe.gloss.${protocol.id}`)
+    }
+  })
+
+  it('keeps six featured chips and gives every protocol at least one node in its zone', () => {
+    const featured = UNIVERSE_PROTOCOLS.filter(
+      (protocol) => 'featured' in protocol && protocol.featured === true,
+    )
+    expect(featured).toHaveLength(6)
+    for (const zone of UNIVERSE_ZONES) {
+      const nodeProtocols = new Set(
+        STATIC_UNIVERSE_SCENE.nodes
+          .filter((node) => node.zone === zone.id)
+          .map((node) => node.protocolId),
+      )
+      for (const protocol of protocolsForZone(zone.id)) {
+        expect(nodeProtocols.has(protocol.id), `${zone.id}:${protocol.id}`).toBe(true)
+      }
+    }
   })
 })
 
@@ -245,5 +278,88 @@ describe('clamp', () => {
     expect(clamp(-1, 0, 1)).toBe(0)
     expect(clamp(2, 0, 1)).toBe(1)
     expect(clamp(0.5, 0, 1)).toBe(0.5)
+  })
+})
+
+describe('labelWindow', () => {
+  it('shows up to eight labels per page, fades at page edges and wraps around', () => {
+    expect(labelWindow(0, 0)).toEqual({ start: 0, count: 0, alpha: 0 })
+    const early = labelWindow(36, 0.4)
+    expect(early.start).toBe(0)
+    expect(early.count).toBe(8)
+    expect(early.alpha).toBeCloseTo(0.5)
+    expect(labelWindow(36, 3).alpha).toBe(1)
+    const second = labelWindow(36, 6.4)
+    expect(second.start).toBe(8)
+    expect(second.count).toBe(8)
+    const last = labelWindow(36, 24.4)
+    expect(last.start).toBe(32)
+    expect(last.count).toBe(4)
+    const wrapped = labelWindow(36, 30.4)
+    expect(wrapped.start).toBe(0)
+  })
+})
+
+describe('placeUniverseLabels', () => {
+  const exclusion = { x0: 0.1, y0: 0.2, x1: 0.9, y1: 0.8 }
+
+  it('keeps labels below the navbar inset and outside the content exclusion', () => {
+    const requests = [
+      { nodeId: 'top', protocolId: 'tcp' as const, label: 'TCP', nodeX: 40, nodeY: 20, width: 30 },
+      { nodeId: 'near-top', protocolId: 'opcua' as const, label: 'OPC UA', nodeX: 500, nodeY: 158, width: 48 },
+      { nodeId: 'center', protocolId: 'modbus' as const, label: 'Modbus TCP', nodeX: 500, nodeY: 400, width: 70 },
+      { nodeId: 'below', protocolId: 'mqtt' as const, label: 'MQTT + TLS', nodeX: 500, nodeY: 700, width: 75 },
+    ]
+    const placed = placeUniverseLabels(requests, {
+      width: 1000,
+      height: 800,
+      exclusion,
+      topInset: 80,
+    })
+    expect(placed.map((label) => label.nodeId)).toEqual(['top', 'near-top', 'center', 'below'])
+    for (const label of placed) {
+      expect(label.y).toBeGreaterThanOrEqual(84)
+      const intersects =
+        label.x < exclusion.x1 * 1000 &&
+        label.x + label.boxWidth > exclusion.x0 * 1000 &&
+        label.y < exclusion.y1 * 800 &&
+        label.y + label.boxHeight > exclusion.y0 * 800
+      expect(intersects, label.nodeId).toBe(false)
+    }
+  })
+
+  it('avoids the legend rect and never overlaps two labels', () => {
+    const excludedLegend = [{ x0: 0, y0: 700, x1: 1000, y1: 800 }]
+    const requests = [
+      { nodeId: 'a', protocolId: 'modbus' as const, label: 'Modbus TCP', nodeX: 60, nodeY: 740, width: 70 },
+      { nodeId: 'b', protocolId: 'profinet' as const, label: 'PROFINET', nodeX: 60, nodeY: 60, width: 60 },
+      { nodeId: 'c', protocolId: 'dnp3' as const, label: 'DNP3', nodeX: 62, nodeY: 62, width: 30 },
+    ]
+    const placed = placeUniverseLabels(requests, {
+      width: 1000,
+      height: 800,
+      exclusion,
+      topInset: 80,
+      avoid: excludedLegend,
+    })
+    const labelA = placed.find((label) => label.nodeId === 'a')
+    expect(labelA).toBeDefined()
+    expect((labelA?.y ?? 0) + (labelA?.boxHeight ?? 0)).toBeLessThanOrEqual(700)
+    for (const label of placed) {
+      expect(label.x + label.boxWidth).toBeLessThanOrEqual(1000 - 4)
+      expect(label.y + label.boxHeight).toBeLessThanOrEqual(800 - 4)
+    }
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = i + 1; j < placed.length; j++) {
+        const a = placed[i]
+        const b = placed[j]
+        const overlap =
+          a.x < b.x + b.boxWidth &&
+          a.x + a.boxWidth > b.x &&
+          a.y < b.y + b.boxHeight &&
+          a.y + a.boxHeight > b.y
+        expect(overlap).toBe(false)
+      }
+    }
   })
 })

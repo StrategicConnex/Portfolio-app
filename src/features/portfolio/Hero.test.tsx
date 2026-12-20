@@ -175,14 +175,30 @@ describe('Hero', () => {
 
     const legend = container.querySelector('[data-hero-universe-legend]')
     expect(legend).not.toBeNull()
-    const chips = container.querySelectorAll('[data-hero-universe-chip]')
-    expect(chips).toHaveLength(6)
-    for (const name of ['HTTPS/TLS', 'Syslog', 'OPC UA', 'MQTT + TLS', 'Modbus TCP', 'PROFINET']) {
+    const keyChips = container.querySelectorAll(
+      '[data-hero-universe-key-chips] [data-hero-universe-chip]',
+    )
+    expect(keyChips).toHaveLength(6)
+    expect(container.querySelectorAll('[data-hero-universe-chip]')).toHaveLength(36)
+    const catalog = container.querySelector<HTMLDetailsElement>('[data-hero-universe-catalog]')
+    expect(catalog).not.toBeNull()
+    expect(catalog?.open).toBe(false)
+    for (const name of [
+      'HTTPS/TLS',
+      'Syslog',
+      'OPC UA',
+      'MQTT + TLS',
+      'Modbus TCP',
+      'PROFINET',
+      'EtherCAT',
+      'DNP3',
+      'DNS',
+    ]) {
       expect(screen.getByText(name)).toBeDefined()
     }
-    expect(screen.getByText('hero.universe.zone.it')).toBeDefined()
-    expect(screen.getByText('hero.universe.zone.dmz')).toBeDefined()
-    expect(screen.getByText('hero.universe.zone.ot')).toBeDefined()
+    expect(screen.getAllByText('hero.universe.zone.it').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText('hero.universe.zone.dmz').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText('hero.universe.zone.ot').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('hero.universe.sr_description')).toBeDefined()
     expect(screen.getByText(/hero\.universe\.note/)).toBeDefined()
   })

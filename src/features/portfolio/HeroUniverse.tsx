@@ -13,11 +13,14 @@ import { useLanguage } from '@/context/LanguageContext'
 import {
   STATIC_UNIVERSE_SCENE,
   UNIVERSE_BANDS,
+  UNIVERSE_CATEGORIES,
   UNIVERSE_PROTOCOLS,
   UNIVERSE_ZONES,
+  protocolsForZone,
   resolveUniverseMode,
   readUniverseEnv,
   type ColorToken,
+  type UniverseProtocol,
 } from './heroUniverseModel'
 import type { HeroUniverseCanvasProps } from './HeroUniverseCanvas'
 
@@ -331,10 +334,49 @@ export function HeroUniverse() {
   )
 }
 
+function isFeatured(protocol: UniverseProtocol): boolean {
+  return protocol.featured === true
+}
+
+const ZONE_SUMMARIES = UNIVERSE_ZONES.map((zone) => {
+  const protocols = protocolsForZone(zone.id)
+  return {
+    zone,
+    count: protocols.length,
+    featured: protocols.filter(isFeatured),
+    groups: UNIVERSE_CATEGORIES.map((category) => ({
+      category,
+      protocols: protocols.filter(
+        (protocol) => !isFeatured(protocol) && protocol.category === category.id,
+      ),
+    })).filter((group) => group.protocols.length > 0),
+  }
+})
+
+function ProtocolChip({ protocol }: { protocol: UniverseProtocol }) {
+  const { t } = useLanguage()
+  return (
+    <button
+      type="button"
+      data-hero-universe-chip
+      data-protocol={protocol.id}
+      className="hero-universe-chip inline-flex flex-wrap items-baseline gap-x-1 gap-y-0.5 rounded-lg border border-[var(--surface-border)] px-2 py-1 text-left text-[11px] leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue)]"
+    >
+      <span className="font-semibold text-[var(--text-primary)]">{protocol.name}</span>
+      <span>· {t(protocol.glossKey)}</span>
+      <span className="sr-only">
+        {' '}
+        · {t(`hero.universe.policy.${protocol.policy}`)}
+      </span>
+    </button>
+  )
+}
+
 /**
  * Always-visible DOM legend. It doubles as the accessible description of the
  * universe and the probe target surface: hovering/focusing a chip highlights
- * the matching protocol in the enhanced canvas.
+ * the matching protocol in the enhanced canvas. Six key chips stay visible and
+ * the remaining catalog opens in a native details panel.
  */
 export function HeroUniverseLegend() {
   const { t } = useLanguage()
@@ -356,10 +398,7 @@ export function HeroUniverseLegend() {
       </div>
 
       <ul className="m-0 mt-2.5 grid list-none grid-cols-1 gap-2 p-0 text-left sm:grid-cols-3 sm:gap-2.5">
-        {UNIVERSE_ZONES.map((zone) => {
-          const protocols = UNIVERSE_PROTOCOLS.filter(
-            (protocol) => protocol.zone === zone.id,
-          )
+        {ZONE_SUMMARIES.map(({ zone, count, featured }) => {
           return (
             <li
               key={zone.id}
@@ -373,34 +412,69 @@ export function HeroUniverseLegend() {
                   {t(zone.labelKey)}
                 </span>
                 <span className="text-right text-[11px] text-[var(--text-muted)]">
-                  {t(zone.descriptionKey)}
+                  {t(zone.descriptionKey)} · {count}{' '}
+                  {t('hero.universe.zone.count')}
                 </span>
               </div>
 
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {protocols.map((protocol) => (
-                  <button
-                    key={protocol.id}
-                    type="button"
-                    data-hero-universe-chip
-                    data-protocol={protocol.id}
-                    className="hero-universe-chip inline-flex flex-wrap items-baseline gap-x-1 gap-y-0.5 rounded-lg border border-[var(--surface-border)] px-2 py-1 text-left text-[11px] leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue)]"
-                  >
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      {protocol.name}
-                    </span>
-                    <span>· {t(protocol.glossKey)}</span>
-                    <span className="sr-only">
-                      {' '}
-                      · {t(`hero.universe.policy.${protocol.policy}`)}
-                    </span>
-                  </button>
+              <div
+                data-hero-universe-key-chips
+                className="mt-1.5 flex flex-wrap gap-1.5"
+              >
+                {featured.map((protocol) => (
+                  <ProtocolChip key={protocol.id} protocol={protocol} />
                 ))}
               </div>
             </li>
           )
         })}
       </ul>
+
+      <details
+        data-hero-universe-catalog
+        className="group mt-2 rounded-xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--surface)_72%,transparent)] backdrop-blur-sm"
+      >
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-primary)] transition-colors hover:text-[var(--blue)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue)] [&::-webkit-details-marker]:hidden">
+          <span>{t('hero.universe.show_all')}</span>
+          <svg
+            viewBox="0 0 12 12"
+            width="12"
+            height="12"
+            aria-hidden="true"
+            focusable="false"
+            className="shrink-0 transition-transform group-open:rotate-180"
+          >
+            <path d="M2 4 L6 8 L10 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </summary>
+
+        <div className="grid grid-cols-1 gap-3 border-t border-[var(--surface-border)] p-3 text-left sm:grid-cols-3">
+          {ZONE_SUMMARIES.map(({ zone, groups }) => {
+            return (
+              <div key={zone.id}>
+                <p
+                  className="text-[11px] font-bold uppercase tracking-[0.18em]"
+                  style={{ color: `var(${zone.token})` }}
+                >
+                  {t(zone.labelKey)}
+                </p>
+                {groups.map(({ category, protocols }) => (
+                  <div key={category.id} className="mt-1.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                      {t(category.labelKey)}
+                    </p>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {protocols.map((protocol) => (
+                        <ProtocolChip key={protocol.id} protocol={protocol} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )
+          })}
+        </div>
+      </details>
 
       <p className="mt-2 text-left text-[11px] leading-relaxed text-[var(--text-muted)]">
         {t('hero.universe.note')}{' '}

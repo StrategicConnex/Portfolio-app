@@ -78,17 +78,24 @@ describe('hero universe architecture guard', () => {
 
   it('exports the bilingual protocol universe copy in both languages', () => {
     const translations = read('src/context/translations/hero.ts')
-    const keys = [
+    const model = read('src/features/portfolio/heroUniverseModel.ts')
+    const keys = new Set<string>([
       'hero.universe.legend.title',
       'hero.universe.zone.it',
       'hero.universe.zone.dmz',
       'hero.universe.zone.ot',
-      'hero.universe.gloss.https',
-      'hero.universe.gloss.opcua',
+      'hero.universe.zone.count',
+      'hero.universe.show_all',
       'hero.universe.note',
       'hero.universe.hint',
       'hero.universe.sr_description',
-    ]
+    ])
+    for (const match of model.matchAll(/glossKey:\s*'([^']+)'/g)) keys.add(match[1])
+    for (const match of model.matchAll(/labelKey:\s*'(hero\.universe\.category\.[^']+)'/g)) {
+      keys.add(match[1])
+    }
+
+    expect(keys.size).toBeGreaterThanOrEqual(36 + 8)
     for (const key of keys) {
       const occurrences = translations.split(`'${key}'`).length - 1
       expect(occurrences, key).toBeGreaterThanOrEqual(2)
