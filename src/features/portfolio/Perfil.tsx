@@ -144,7 +144,7 @@ export default function Perfil() {
             <div className="flex-1 min-w-0">
               {/* Headline de valor */}
               <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.65rem] font-semibold uppercase tracking-wide" style={{ background: 'rgba(34,197,94,0.12)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)' }}>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.65rem] font-semibold uppercase tracking-wide" style={{ background: 'rgba(34,197,94,0.12)', color: '#14532d', border: '1px solid rgba(34,197,94,0.3)' }}>
                   {t('profile.availability')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.65rem] font-medium" style={{ background: 'var(--surface-fill)', color: 'var(--text-secondary)', border: '1px solid var(--surface-border)' }}>
