@@ -1,4 +1,5 @@
 import { countByCountry, countByDay, countByFile, countByVolume, readRecent } from '@/features/stats/download-stats'
+import { readCounts } from '@/features/stats/site-counters'
 import { reportRouteError } from '@/lib/observability/route-errors'
 import { getServerT } from '@/lib/server-i18n'
 import { buildPageMetadata } from '@/lib/seo'
@@ -36,6 +37,7 @@ type StatsData = {
   maxDay: number
   maxVolume: number
   maxCountry: number
+  siteCounts: Awaited<ReturnType<typeof readCounts>>
 }
 
 export default async function EstadisticasPublicas() {
@@ -58,6 +60,7 @@ export default async function EstadisticasPublicas() {
     const sparkPath = sparklinePath(byDay)
     const byVolume = countByVolume(events)
     const byCountry = countByCountry(events)
+    const siteCounts = await readCounts()
     const maxDay = Math.max(...byDay.map((d) => d.count), 1)
     const maxVolume = Math.max(...byVolume.map((v) => v.count), 1)
     const maxCountry = Math.max(...byCountry.map((c) => c.count), 1)
@@ -79,6 +82,7 @@ export default async function EstadisticasPublicas() {
       maxDay,
       maxVolume,
       maxCountry,
+      siteCounts,
     }
   } catch (err) {
     reportRouteError('/estadisticas', err)
@@ -104,6 +108,7 @@ export default async function EstadisticasPublicas() {
     maxDay,
     maxVolume,
     maxCountry,
+    siteCounts,
   } = data!
 
   const dayLabel = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`
@@ -306,6 +311,21 @@ export default async function EstadisticasPublicas() {
             </section>
           </>
         )}
+
+        <section aria-label={dict['stats.site.title']} className="mb-10 grid grid-cols-2 gap-4">
+          <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4">
+            <div className="text-[10px] font-bold uppercase tracking-[2px] text-muted-foreground">
+              {dict['stats.site.visits']}
+            </div>
+            <div className="mt-1 text-xl font-bold text-[var(--blue)]">{siteCounts.visits}</div>
+          </div>
+          <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4">
+            <div className="text-[10px] font-bold uppercase tracking-[2px] text-muted-foreground">
+              {dict['stats.site.chat']}
+            </div>
+            <div className="mt-1 text-xl font-bold text-[var(--blue)]">{siteCounts.chat}</div>
+          </div>
+        </section>
 
         <p className="mt-10 text-center text-xs" style={{ color: 'var(--text-subtle)' }}>{dict['stats.footer_note']}</p>
       </div>
