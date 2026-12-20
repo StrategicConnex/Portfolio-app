@@ -39,6 +39,7 @@ type StatsData = {
 }
 
 export default async function EstadisticasPublicas() {
+  try {
   let loadError: unknown = null
   let data: StatsData | null = null
 
@@ -313,5 +314,12 @@ export default async function EstadisticasPublicas() {
       </div>
     </main>
   )
+} catch (err) {
+    reportRouteError('/estadisticas', err, { evt: 'render_error' })
+    const message = err instanceof Error ? err.message : String(err)
+    const stack = err instanceof Error ? err.stack : undefined
+    const digest = typeof err === 'object' && err !== null && 'digest' in err ? String((err as { digest?: unknown }).digest) : undefined
+    return <DegradedStats message={message} stack={stack} digest={digest} />
+  }
 }
 

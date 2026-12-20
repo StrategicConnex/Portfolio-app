@@ -6,10 +6,10 @@ import { DegradedStats } from './DegradedStats'
 
 export default function EstadisticasError({
   error,
-  retry,
+  reset,
 }: {
   error: Error & { digest?: string }
-  retry: () => void
+  reset: () => void
 }) {
   useEffect(() => {
     console.error('[estadisticas] error boundary caught:', error)
@@ -20,7 +20,7 @@ export default function EstadisticasError({
   return (
     <DegradedStats message={message} digest={error?.digest}>
       <button
-        onClick={retry}
+        onClick={reset}
         className="px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer"
         style={{ background: 'var(--gold)', color: '#0a0d12' }}
       >
