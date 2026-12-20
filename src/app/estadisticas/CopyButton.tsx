@@ -11,12 +11,14 @@ import { useRef, useState } from 'react'
  * Fallback silencioso si el portapapeles no está disponible (http, permisos).
  */
 export function CopyButton({
+  text,
   getText,
   label,
   copiedLabel,
   className,
 }: {
-  getText: () => string
+  text?: string
+  getText?: () => string
   label: string
   copiedLabel: string
   className?: string
@@ -26,7 +28,7 @@ export function CopyButton({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(getText())
+      await navigator.clipboard.writeText(text ?? getText?.() ?? '')
       setCopied(true)
       if (timer.current) clearTimeout(timer.current)
       timer.current = setTimeout(() => setCopied(false), 2000)

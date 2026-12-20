@@ -39,7 +39,6 @@ type StatsData = {
 }
 
 export default async function EstadisticasPublicas() {
-  try {
   let loadError: unknown = null
   let data: StatsData | null = null
 
@@ -283,9 +282,7 @@ export default async function EstadisticasPublicas() {
                 <CopyButton
                   label={dict['stats.trend.copy']}
                   copiedLabel={dict['stats.trend.copied']}
-                  getText={() =>
-                    ['Documento\tDescargas', ...byFile.map((c) => `${c.file}\t${c.count}`)].join('\n')
-                  }
+                  text={['Documento\tDescargas', ...byFile.map((c) => `${c.file}\t${c.count}`)].join('\n')}
                 />
               </div>
               <div className="overflow-x-auto rounded-2xl border border-[var(--surface-border)]">
@@ -314,12 +311,5 @@ export default async function EstadisticasPublicas() {
       </div>
     </main>
   )
-} catch (err) {
-    reportRouteError('/estadisticas', err, { evt: 'render_error' })
-    const message = err instanceof Error ? err.message : String(err)
-    const stack = err instanceof Error ? err.stack : undefined
-    const digest = typeof err === 'object' && err !== null && 'digest' in err ? String((err as { digest?: unknown }).digest) : undefined
-    return <DegradedStats message={message} stack={stack} digest={digest} />
-  }
 }
 
