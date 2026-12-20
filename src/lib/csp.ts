@@ -77,9 +77,11 @@ export function buildCspPolicy(options: BuildCspPolicyOptions): string {
     'blob:',
     ...(isDev ? ["'unsafe-eval'"] : []),
   ].join(' ');
-  const styleSrc = isDev
-    ? "'self' 'unsafe-inline'"
-    : `'self' 'nonce-${nonce}'`;
+  // Keep `unsafe-inline` for styles in all environments: React renders many
+  // inline `style="…"` attributes and strict style-src (nonce only) would
+  // block them. The finding we close here is `unsafe-inline` in *script-src*,
+  // not in styles.
+  const styleSrc = "'self' 'unsafe-inline'";
 
   const parts: string[] = [
     `default-src ${CSP_BASE_DIRECTIVES['default-src']}`,

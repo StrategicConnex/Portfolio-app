@@ -29,7 +29,7 @@ const page = (k?: string) =>
 
 describe('estadisticas-privadas', () => {
   beforeEach(() => {
-    vi.stubEnv('DOWNLOAD_STATS_TOKEN', 'secreta-123')
+    vi.stubEnv('DOWNLOAD_STATS_TOKEN', 'secreta-12345678')
     vi.mocked(readRecent).mockResolvedValue(FIXTURES)
     cookieStore.get.mockReset()
   })
@@ -67,7 +67,7 @@ describe('estadisticas-privadas', () => {
     // Sin cookie pero con el token correcto: el panel deriva al route handler
     // de login (el cual emite la cookie y regresa al panel con URL limpia).
     cookieStore.get.mockReturnValue(undefined)
-    await expect(page('secreta-123')).rejects.toThrow('NEXT_REDIRECT')
+    await expect(page('secreta-12345678')).rejects.toThrow('NEXT_REDIRECT')
   })
 
   it('renders totals, per-file counts and the IP of each event', async () => {

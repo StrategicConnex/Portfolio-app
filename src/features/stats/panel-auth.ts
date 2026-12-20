@@ -28,7 +28,7 @@ export const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
  * Fortaleza y rotación del token del panel (política documentada).
  *
  * - Mínimo para que el HMAC no sea trivialmente fuerza-brutable:
- *   PANEL_TOKEN_MIN_LENGTH (8). Por debajo, el panel no existe (404).
+ *   PANEL_TOKEN_MIN_LENGTH (16). Por debajo, el panel no existe (404).
  * - Recomendado para producción: PANEL_TOKEN_RECOMMENDED_LENGTH (16). Por
  *   debajo se emite un aviso (best-effort) pero se acepta, para no romper
  *   despliegues existentes.
@@ -38,7 +38,7 @@ export const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
  *   días o ante sospecha de compromiso. No hay revocación individual de sesión:
  *   para revocar, rotar el token.
  */
-export const PANEL_TOKEN_MIN_LENGTH = 8
+export const PANEL_TOKEN_MIN_LENGTH = 16
 export const PANEL_TOKEN_RECOMMENDED_LENGTH = 16
 
 export type PanelTokenStrength = 'missing' | 'weak' | 'ok'

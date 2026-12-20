@@ -44,9 +44,23 @@ function degraded() {
 export async function GET(request: Request) {
   const now = Date.now()
 
-  // Cache hit: sirve el payload cacheado SIN ejecutar el rate limit (la
-  // respuesta no consume cuota de Redis ni dispara un build).
+  // Cache hit: sirve el payload cacheado. Se aplica rate limit también en
+  // cache hit para evitar lecturas ilimitadas del caché (F-05); el coste es
+  // un INCR en Redis (o en memoria) por petición.
   if (routeCache && routeCache.expiresAt > now) {
+    const limit = await checkRateLimit(`siem-feed:${getClientId(request)}`, RATE_LIMIT_PER_MIN)
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(Math.ceil(limit.resetIn / 1000)),
+            'Cache-Control': 'no-store',
+          },
+        },
+      )
+    }
     return NextResponse.json(routeCache.payload)
   }
 

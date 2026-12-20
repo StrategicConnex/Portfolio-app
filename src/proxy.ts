@@ -82,11 +82,10 @@ export function proxy(request: NextRequest) {
   // exposes it to the layout via `x-nonce` so theme/JSON-LD scripts can carry
   // it. When the flag is off this is a no-op and the enforced CSP from
   // next.config.ts remains the only policy.
-  const nonceEnabled = isCspNonceReportOnlyEnabled()
-  const nonce = nonceEnabled ? generateNonce() : null
-  if (nonce) {
-    requestHeaders.set('x-nonce', nonce)
-  }
+  // Nonce is always generated so the layout can attach it to inline scripts
+  // and so the enforced CSP (set below in production) can use it.
+  const nonce = generateNonce()
+  requestHeaders.set('x-nonce', nonce)
 
   if (requestedLang) {
     const cookieParts = (requestHeaders.get('cookie') ?? '')
@@ -127,9 +126,18 @@ export function proxy(request: NextRequest) {
     })
   }
 
-  if (nonceEnabled && nonce) {
-    const isDev =
-      process.env.NODE_ENV === 'development' || process.env.NODE_ENV === undefined
+  const isDev =
+    process.env.NODE_ENV === 'development' || process.env.NODE_ENV === undefined
+
+  // Enforced CSP with nonce (overrides the next.config.ts fallback for HTML
+  // pages): removes `unsafe-inline` from script-src in production.
+  if (!isDev) {
+    const enforcedPolicy = buildCspPolicy({ nonce, isDev, reportOnly: false })
+    response.headers.set('Content-Security-Policy', enforcedPolicy)
+  }
+
+  // Optional Report-Only policy (behind flag) for rollout validation.
+  if (isCspNonceReportOnlyEnabled()) {
     const reportOnlyPolicy = buildCspPolicy({ nonce, isDev, reportOnly: true })
     response.headers.set('Content-Security-Policy-Report-Only', reportOnlyPolicy)
   }

@@ -59,6 +59,16 @@ export function corsOrigins(): true | string[] {
   const origins = env.ALLOWED_ORIGINS.split(',')
     .map((o) => o.trim())
     .filter(Boolean);
-  if (origins.includes('*')) return true;
+  // Wildcard is a development convenience only: in production it would expose
+  // the API to every origin (with credentials disabled, but still unsafe).
+  // Fail fast instead of silently allowing all.
+  if (origins.includes('*')) {
+    if (env.NODE_ENV === 'production') {
+      throw new Error(
+        'ALLOWED_ORIGINS must not contain "*" in production. List explicit origins.',
+      );
+    }
+    return true;
+  }
   return origins;
 }

@@ -219,7 +219,7 @@ describe('GET /api/siem-feed', () => {
     expect(other.status).toBe(200)
   })
 
-  it('does not execute checkRateLimit when serving a cached response', async () => {
+  it('applies rate limit even when serving a cached response (F-05)', async () => {
     feodo([])
     topPorts({})
     topIps([])
@@ -232,7 +232,7 @@ describe('GET /api/siem-feed', () => {
     try {
       const second = await callGet()
       expect(second.status).toBe(200)
-      expect(spy).not.toHaveBeenCalled()
+      expect(spy).toHaveBeenCalled()
     } finally {
       spy.mockRestore()
     }
