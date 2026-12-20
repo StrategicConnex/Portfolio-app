@@ -142,6 +142,39 @@ export default function Perfil() {
 
             {/* Bio text — right */}
             <div className="flex-1 min-w-0">
+              {/* Headline de valor */}
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.65rem] font-semibold uppercase tracking-wide" style={{ background: 'rgba(34,197,94,0.12)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)' }}>
+                  {t('profile.availability')}
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.65rem] font-medium" style={{ background: 'var(--surface-fill)', color: 'var(--text-secondary)', border: '1px solid var(--surface-border)' }}>
+                  {t('profile.modality')}
+                </span>
+              </div>
+              <h3 className="text-xl md:text-2xl font-bold leading-tight mb-2" style={{ color: 'var(--text)' }}>
+                {t('profile.headline')}
+              </h3>
+              <p className="text-sm md:text-[0.97rem] mb-4 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {t('profile.headline_sub')}
+              </p>
+              <div className="flex flex-wrap gap-2 mb-5">
+                {['IEC 62443', 'NIST CSF', 'Purdue Model', 'ISO 27001', 'SOX'].map(std => (
+                  <span key={std} className="text-xs font-medium px-2 py-1 rounded-full bg-[var(--surface-fill)] text-white/90 border border-[var(--surface-border)]">
+                    {std}
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-3 mb-5">
+                <a href="/CV-JuanFelipePalacios.pdf" download className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: 'var(--blue)', color: '#fff' }}>
+                  {t('profile.cta.cv')}
+                </a>
+                <a href="#contacto" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: 'var(--surface-fill)', color: 'var(--text)', border: '1px solid var(--surface-border)' }}>
+                  {t('profile.cta.schedule')}
+                </a>
+                <a href="https://linkedin.com/in/juanfpalacios" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: 'var(--surface-fill)', color: 'var(--text)', border: '1px solid var(--surface-border)' }}>
+                  {t('profile.cta.linkedin')}
+                </a>
+              </div>
               <p className="text-sm md:text-[0.97rem] mb-5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                 {t('profile.description1')}
               </p>
@@ -159,6 +192,23 @@ export default function Perfil() {
         <p className="mb-10 md:mb-14 text-xs leading-relaxed" style={{ color: 'var(--text-subtle)' }}>
           {t('profile.metrics.disclaimer')}
         </p>
+
+        {/* Logros destacados */}
+        <FadeIn delay={0.25}>
+          <div className="mb-10 md:mb-14">
+            <p className="text-[0.65rem] md:text-[0.72rem] text-[var(--blue)] tracking-[3px] uppercase mb-3 md:mb-5">
+              {t('profile.achievements_header')}
+            </p>
+            <ul className="rounded-2xl p-5 md:p-6 space-y-3" style={{ background: 'var(--card)', border: '1px solid var(--border)' }}>
+              {[1, 2, 3, 4].map(n => (
+                <li key={n} className="flex gap-3 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  <span style={{ color: '#10B981' }} aria-hidden="true">▸</span>
+                  <span>{t(`profile.achievement.${n}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </FadeIn>
 
         {/* Competencias grouped */}
         <FadeIn delay={0.3}>
