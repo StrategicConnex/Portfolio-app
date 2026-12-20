@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { recordPageView } from '@/features/stats/page-view-stats'
+import { incrementCounter } from '@/features/stats/site-counters'
 import { checkRateLimit, getClientId } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
@@ -7,7 +8,8 @@ export const dynamic = 'force-dynamic'
 const VIEWS_PER_MIN = 60
 
 export async function POST(req: NextRequest) {
-  const limit = await checkRateLimit(`track-pageview:${getClientId(req)}`, VIEWS_PER_MIN)
+  const clientId = getClientId(req)
+  const limit = await checkRateLimit(`track-pageview:${clientId}`, VIEWS_PER_MIN)
   if (!limit.allowed) {
     return new NextResponse(null, {
       status: 429,
@@ -31,7 +33,7 @@ export async function POST(req: NextRequest) {
   const ev = {
     path,
     ts: new Date().toISOString(),
-    ip: getClientId(req),
+    ip: clientId,
     country:
       req.headers.get('x-vercel-ip-country') ||
       req.headers.get('cf-ipcountry') ||
@@ -40,6 +42,12 @@ export async function POST(req: NextRequest) {
     ref: (typeof body.ref === 'string' ? body.ref : req.headers.get('referer'))?.slice(0, 500) || undefined,
   }
   await recordPageView(ev)
+
+  // Consolidated visit counter: at most one counted visit per client per minute.
+  const visitLimit = await checkRateLimit(`visit:${clientId}`, 1, 60_000)
+  if (visitLimit.allowed) {
+    await incrementCounter('visits')
+  }
 
   return new NextResponse(null, { status: 204 })
 }

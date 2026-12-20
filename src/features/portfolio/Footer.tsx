@@ -11,16 +11,6 @@ export default function Footer() {
   const [counts, setCounts] = useState<{ visits: number; chat: number } | null>(null)
 
   useEffect(() => {
-    // Count one visit per browser session.
-    try {
-      if (typeof window !== 'undefined' && !sessionStorage.getItem('site:visited')) {
-        sessionStorage.setItem('site:visited', '1')
-        void fetch('/api/track/visit', { method: 'POST' }).catch(() => {})
-      }
-    } catch {
-      // ignore storage errors
-    }
-
     // Load global counters.
     let cancelled = false
     fetch('/api/stats/counts')
