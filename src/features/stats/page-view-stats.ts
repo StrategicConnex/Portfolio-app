@@ -140,3 +140,11 @@ export function countByPath(events: PageViewEvent[]): { path: string; count: num
     .map(([path, count]) => ({ path, count }))
     .sort((a, b) => b.count - a.count || a.path.localeCompare(b.path))
 }
+
+export function countByIp(events: PageViewEvent[]): { ip: string; count: number }[] {
+  const counts = new Map<string, number>()
+  for (const ev of events) counts.set(ev.ip, (counts.get(ev.ip) ?? 0) + 1)
+  return [...counts.entries()]
+    .map(([ip, count]) => ({ ip, count }))
+    .sort((a, b) => b.count - a.count || a.ip.localeCompare(b.ip))
+}

@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { countByDay, countByFile, countByVolume, isDurableBackend, isStorageAvailable, readRecent } from '@/features/stats/download-stats'
-import { countByCountry as countPageViewsByCountry, countByPath, readPageViews } from '@/features/stats/page-view-stats'
+import { countByCountry as countPageViewsByCountry, countByIp as countPageViewsByIp, countByPath, readPageViews } from '@/features/stats/page-view-stats'
 import { countChatByCountry, countChatByIp, readChatUsage } from '@/features/stats/chat-usage-stats'
 import { hasValidPanelSession, isPanelAuthConfigured, matchesPanelToken } from '@/features/stats/panel-auth'
 
@@ -51,6 +51,7 @@ export default async function EstadisticasDescargas({ searchParams }: Props) {
   const pageViews = await readPageViews(10_000)
   const pageViewsByCountry = countPageViewsByCountry(pageViews)
   const pageViewsByPath = countByPath(pageViews)
+  const pageViewsByIp = countPageViewsByIp(pageViews)
   const chatUsage = await readChatUsage(10_000)
   const chatUsageByCountry = countChatByCountry(chatUsage)
   const chatUsageByIp = countChatByIp(chatUsage)
@@ -281,6 +282,32 @@ export default async function EstadisticasDescargas({ searchParams }: Props) {
                   <tr key={p.path} className={i % 2 ? 'bg-[var(--card)]' : ''}>
                     <td className="max-w-xl truncate px-3 py-1.5 font-mono text-[11px] text-foreground">{p.path}</td>
                     <td className="px-3 py-1.5 text-right font-bold text-[var(--blue)]">{p.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-xs font-bold uppercase tracking-[2px] text-foreground">Visitas por IP</h2>
+        {pageViewsByIp.length === 0 ? (
+          <p className="rounded-xl border border-[var(--surface-border)] bg-[var(--card)] p-6 text-muted-foreground">Sin visitas registradas todavía.</p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-[var(--surface-border)]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[var(--card)] text-[10px] uppercase tracking-wider text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2">IP</th>
+                  <th className="px-3 py-2 text-right">Visitas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageViewsByIp.map((c, i) => (
+                  <tr key={c.ip} className={i % 2 ? 'bg-[var(--card)]' : ''}>
+                    <td className="px-3 py-1.5 font-mono text-[var(--warn)]">{c.ip}</td>
+                    <td className="px-3 py-1.5 text-right font-bold text-[var(--blue)]">{c.count}</td>
                   </tr>
                 ))}
               </tbody>
