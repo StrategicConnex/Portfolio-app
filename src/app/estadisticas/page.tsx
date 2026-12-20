@@ -3,6 +3,7 @@ import { reportRouteError } from '@/lib/observability/route-errors'
 import { getServerT } from '@/lib/server-i18n'
 import { buildPageMetadata } from '@/lib/seo'
 import { CopyButton } from './CopyButton'
+import { DegradedStats } from './DegradedStats'
 import { pctDelta, sparklinePath, sumLastDays, trendDirection } from './trends'
 
 export const dynamic = 'force-dynamic'
@@ -37,7 +38,7 @@ type StatsData = {
   maxCountry: number
 }
 
-async function EstadisticasContent() {
+export default async function EstadisticasPublicas() {
   let loadError: unknown = null
   let data: StatsData | null = null
 
@@ -87,28 +88,7 @@ async function EstadisticasContent() {
   if (loadError) {
     const message = loadError instanceof Error ? loadError.message : String(loadError)
     const stack = loadError instanceof Error ? loadError.stack : undefined
-    return (
-      <main id="main-content" className="min-h-screen bg-[var(--bg)] px-4 pt-28 pb-20 sm:px-6">
-        <div className="mx-auto max-w-5xl">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[4px] text-[var(--blue)]">
-            Sistema degradado
-          </p>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            Estadísticas no disponibles
-          </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Ocurrió un error al cargar las métricas. La causa real se registró en el servidor.
-          </p>
-          <pre
-            className="mt-6 overflow-x-auto rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4 text-xs text-foreground"
-            data-testid="estadisticas-error-cause"
-          >
-            {message}
-            {stack ? `\n\n${stack}` : ''}
-          </pre>
-        </div>
-      </main>
-    )
+    return <DegradedStats message={message} stack={stack} />
   }
 
   const {
@@ -130,7 +110,6 @@ async function EstadisticasContent() {
   const dayTooltip = (day: string, count: number) =>
     `${dayLabel(day)}: ${count} ${count === 1 ? dict['stats.day_one'] : dict['stats.day_many']}`
 
-  try {
   return (
     <main id="main-content" className="min-h-screen bg-[var(--bg)] px-4 pt-28 pb-20 sm:px-6">
       <div className="mx-auto max-w-5xl">
@@ -304,7 +283,7 @@ async function EstadisticasContent() {
                   label={dict['stats.trend.copy']}
                   copiedLabel={dict['stats.trend.copied']}
                   getText={() =>
-                    ['Documento\\tDescargas', ...byFile.map((c) => `${c.file}\\t${c.count}`)].join('\\n')
+                    ['Documento\tDescargas', ...byFile.map((c) => `${c.file}\t${c.count}`)].join('\n')
                   }
                 />
               </div>
@@ -334,24 +313,5 @@ async function EstadisticasContent() {
       </div>
     </main>
   )
-  } catch (err) {
-    reportRouteError('/estadisticas', err)
-    const message = err instanceof Error ? err.message : String(err)
-    const stack = err instanceof Error ? err.stack : undefined
-    return (
-      <main id="main-content" className="min-h-screen bg-[var(--bg)] px-4 pt-28 pb-20 sm:px-6">
-        <div className="mx-auto max-w-5xl">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[4px] text-[var(--blue)]">Sistema degradado</p>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Estadísticas no disponibles</h1>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">Ocurrió un error al cargar las métricas. La causa real se registró en el servidor.</p>
-          <pre className="mt-6 overflow-x-auto rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4 text-xs text-foreground" data-testid="estadisticas-error-cause">
-            {message}
-            {stack ? `\n\n${stack}` : ''}
-          </pre>
-        </div>
-      </main>
-    )
-  }
 }
 
-export default EstadisticasContent
