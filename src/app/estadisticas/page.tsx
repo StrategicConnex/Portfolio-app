@@ -312,8 +312,12 @@ export default async function EstadisticasPublicas() {
           </>
         )}
 
-        <section aria-label={dict['stats.site.title']} className="mb-10 grid grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4">
+        <section aria-label={dict['stats.site.title']} className="mb-10">
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[2px] text-foreground">
+            {dict['stats.site.title']}
+          </h2>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4">
             <div className="text-[10px] font-bold uppercase tracking-[2px] text-muted-foreground">
               {dict['stats.site.visits']}
             </div>
@@ -324,6 +328,7 @@ export default async function EstadisticasPublicas() {
               {dict['stats.site.chat']}
             </div>
             <div className="mt-1 text-xl font-bold text-[var(--blue)]">{siteCounts.chat}</div>
+          </div>
           </div>
         </section>
 
