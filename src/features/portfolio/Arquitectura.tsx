@@ -90,7 +90,7 @@ export default function Arquitectura() {
                   <div className="relative z-1">
                     <div className="flex items-center gap-3 mb-4">
                       <div className="mb-0.5">
-                        <Icon name={card.icon} label={t(card.title)} size={36} />
+                        <Icon name={card.icon} size={36} />
                       </div>
                       <span className="font-bold uppercase text-sm tracking-wide" style={{ color: card.textColor }}>
                         {t(card.title)}

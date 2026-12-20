@@ -48,8 +48,8 @@ vi.mock('@/components/ui/SectionHeader', () => ({
 
 // The Icon component renders img tags for SVG icons, so we need to mock it too
 vi.mock('@/components/ui/Icon', () => ({
-  default: ({ name, label }: { name: string; label: string; size?: number }) => (
-    <img src={'/icons/' + name + '.svg'} alt={label} width={20} height={20} style={{ width: 20, height: 20, minWidth: 20, display: 'block' }} />
+  default: ({ name, label }: { name: string; label?: string; size?: number }) => (
+    <img src={'/icons/' + name + '.svg'} alt={label ?? ''} width={20} height={20} style={{ width: 20, height: 20, minWidth: 20, display: 'block' }} />
   ),
 }))
 

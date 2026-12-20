@@ -92,7 +92,7 @@ function StackCard({ item, index }: { item: typeof categories[0]; index: number 
       <div className="relative z-1">
         <div className="flex items-center gap-3 mb-2">
           <div className="p-1.5 rounded-lg flex" style={{ background: `${item.color}15`, border: `1px solid ${item.color}33` }}>
-            <Icon name={item.icon} label={t(item.cat)} size={20} />
+            <Icon name={item.icon} size={20} />
           </div>
           <div className="text-[0.65rem] uppercase font-bold tracking-wider" style={{ color: item.color }}>
             {t(item.cat)}

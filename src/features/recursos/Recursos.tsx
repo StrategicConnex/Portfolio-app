@@ -200,7 +200,7 @@ export default function Recursos() {
                         ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400 group-hover:bg-emerald-500/20'
                         : 'bg-blue-500/10 border-blue-500/25 text-blue-400 group-hover:bg-blue-500/20'
                     }`}>
-                      <Icon name={isXlsx ? 'analytics' : 'document'} label={nameFor(f)} size={20} />
+                      <Icon name={isXlsx ? 'analytics' : 'document'} size={20} />
                     </div>
                     <span className={`text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded border ${
                       isXlsx

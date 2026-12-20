@@ -88,7 +88,7 @@ function MetricCard({ num, labelKey, color, icon, img, delay }: { num: string; l
       <div className="relative z-1">
         <div className="flex items-center gap-3 mb-2">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}22`, border: `1px solid ${color}44` }}>
-            <Icon name={icon} label={label} size={18} />
+            <Icon name={icon} size={18} />
           </div>
           <div className="text-[1.8rem] font-bold text-white tracking-tight">{num}</div>
         </div>

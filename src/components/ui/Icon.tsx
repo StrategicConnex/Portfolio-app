@@ -16,6 +16,7 @@ export default function Icon({ name, label, size = 32, className }: IconProps) {
     <Image
       src={`/icons/${name}.svg`}
       alt={label ?? ''}
+      aria-hidden={label ? undefined : true}
       width={size}
       height={size}
       className={className}

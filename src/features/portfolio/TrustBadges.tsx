@@ -110,7 +110,7 @@ export default function TrustBadges() {
                     border: `1px solid ${c.color}33`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>
-                    <Icon name={c.icon} label={c.full} size={26} />
+                    <Icon name={c.icon} size={26} />
                   </div>
                   <div style={{ position: 'relative', zIndex: 3 }}>
                     <div style={{ fontSize: 'clamp(0.8rem, 1.6vw, 0.88rem)', fontWeight: 700, color: 'var(--text)' }}>{c.full}</div>

@@ -308,7 +308,7 @@ export default function Certificaciones() {
                       : 'rgba(148,163,184,0.1)',
                   }}
                 >
-                  <Icon name={c.icon} label={t(c.text)} size={20} />
+                  <Icon name={c.icon} size={20} />
                 </div>
                 <span className={`text-xs sm:text-sm leading-snug ${c.tier === 'gold' ? 'font-medium' : ''}`} style={{ color: c.tier === 'gold' ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                   {t(c.text)}
@@ -323,7 +323,7 @@ export default function Certificaciones() {
               className="text-lg font-semibold flex items-center gap-2 mb-1"
               style={{ color: 'var(--text-primary)' }}
             >
-              <Icon name="compliance" label={t('certs.frameworks_title')} size={20} />
+              <Icon name="compliance" size={20} />
               {t('certs.frameworks_title')}
             </h3>
             <p className="text-xs leading-relaxed mb-5 max-w-2xl" style={{ color: 'var(--text-muted)' }}>
@@ -337,7 +337,7 @@ export default function Certificaciones() {
                   style={{ background: 'var(--surface-fill)', border: '1px solid var(--border)' }}
                 >
                   <span className="flex-shrink-0 mt-0.5" style={{ color: 'var(--text-subtle)' }}>
-                    <Icon name={f.icon} label={f.code} size={18} />
+                    <Icon name={f.icon} size={18} />
                   </span>
                   <div className="min-w-0">
                     <div className="text-[0.78rem] font-mono font-bold tracking-wide mb-1" style={{ color: 'var(--text-primary)' }}>
@@ -361,7 +361,7 @@ export default function Certificaciones() {
                 transition={{ duration: 0.6, delay: 0.4, ease: 'easeOut' }}
                 className="text-lg font-semibold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}
               >
-                <Icon name="document" label={t('certs.gallery_title')} size={20} />
+                <Icon name="document" size={20} />
                 {t('certs.gallery_title')}
                 <span className="text-xs font-normal ml-1 px-2 py-0.5 rounded-full border" style={{ color: 'var(--text-muted)', background: 'var(--surface-fill)', borderColor: 'var(--surface-border)' }}>
                   {filteredFiles.length}
@@ -442,7 +442,7 @@ export default function Certificaciones() {
                             ? 'bg-amber-500/10 border-amber-500/25 text-[var(--warn)] group-hover:bg-amber-500/20'
                             : 'bg-blue-500/10 border-blue-500/25 text-[var(--primary)] group-hover:bg-blue-500/20'
                         }`}>
-                          <Icon name={isPdf ? 'document' : 'image'} label={t(c.nameKey)} size={20} />
+                          <Icon name={isPdf ? 'document' : 'image'} size={20} />
                         </div>
                         <span className={`text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded border ${
                           isPdf
