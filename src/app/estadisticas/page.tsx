@@ -18,26 +18,113 @@ export const generateMetadata = () => buildPageMetadata('estadisticas')
  * `/estadisticas-privadas`. Con el log vacío muestra un estado vacío honesto.
  */
 
-async function EstadisticasContent() {
-  const { dict } = await getServerT()
+type StatsData = {
+  dict: Record<string, string>
+  events: Awaited<ReturnType<typeof readRecent>>
+  total: number
+  byFile: ReturnType<typeof countByFile>
+  byDay60: ReturnType<typeof countByDay>
+  byDay: ReturnType<typeof countByDay>
+  weekNow: number
+  weekPrev: number
+  weekDelta: number | null
+  weekTrend: ReturnType<typeof trendDirection>
+  sparkPath: string
+  byVolume: ReturnType<typeof countByVolume>
+  byCountry: ReturnType<typeof countByCountry>
+  maxDay: number
+  maxVolume: number
+  maxCountry: number
+}
 
-  const events = await readRecent(10_000)
-  const total = events.length
-  const byFile = countByFile(events)
-  // 60 días para derivar semana actual vs. previa y el sparkline de los 30
-  // últimos; la gráfica principal sigue siendo de 30 días.
-  const byDay60 = countByDay(events, { days: 60 })
-  const byDay = byDay60.slice(-30)
-  const weekNow = sumLastDays(byDay60, 7)
-  const weekPrev = sumLastDays(byDay60.slice(0, -7), 7)
-  const weekDelta = pctDelta(weekNow, weekPrev)
-  const weekTrend = trendDirection(weekDelta)
-  const sparkPath = sparklinePath(byDay)
-  const byVolume = countByVolume(events)
-  const byCountry = countByCountry(events)
-  const maxDay = Math.max(...byDay.map((d) => d.count), 1)
-  const maxVolume = Math.max(...byVolume.map((v) => v.count), 1)
-  const maxCountry = Math.max(...byCountry.map((c) => c.count), 1)
+async function EstadisticasContent() {
+  let loadError: unknown = null
+  let data: StatsData | null = null
+
+  try {
+    const { dict } = await getServerT()
+    const events = await readRecent(10_000)
+    const total = events.length
+    const byFile = countByFile(events)
+    // 60 días para derivar semana actual vs. previa y el sparkline de los 30
+    // últimos; la gráfica principal sigue siendo de 30 días.
+    const byDay60 = countByDay(events, { days: 60 })
+    const byDay = byDay60.slice(-30)
+    const weekNow = sumLastDays(byDay60, 7)
+    const weekPrev = sumLastDays(byDay60.slice(0, -7), 7)
+    const weekDelta = pctDelta(weekNow, weekPrev)
+    const weekTrend = trendDirection(weekDelta)
+    const sparkPath = sparklinePath(byDay)
+    const byVolume = countByVolume(events)
+    const byCountry = countByCountry(events)
+    const maxDay = Math.max(...byDay.map((d) => d.count), 1)
+    const maxVolume = Math.max(...byVolume.map((v) => v.count), 1)
+    const maxCountry = Math.max(...byCountry.map((c) => c.count), 1)
+
+    data = {
+      dict,
+      events,
+      total,
+      byFile,
+      byDay60,
+      byDay,
+      weekNow,
+      weekPrev,
+      weekDelta,
+      weekTrend,
+      sparkPath,
+      byVolume,
+      byCountry,
+      maxDay,
+      maxVolume,
+      maxCountry,
+    }
+  } catch (err) {
+    reportRouteError('/estadisticas', err)
+    loadError = err
+  }
+
+  if (loadError) {
+    const message = loadError instanceof Error ? loadError.message : String(loadError)
+    const stack = loadError instanceof Error ? loadError.stack : undefined
+    return (
+      <main id="main-content" className="min-h-screen bg-[var(--bg)] px-4 pt-28 pb-20 sm:px-6">
+        <div className="mx-auto max-w-5xl">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[4px] text-[var(--blue)]">
+            Sistema degradado
+          </p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            Estadísticas no disponibles
+          </h1>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            Ocurrió un error al cargar las métricas. La causa real se registró en el servidor.
+          </p>
+          <pre
+            className="mt-6 overflow-x-auto rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4 text-xs text-foreground"
+            data-testid="estadisticas-error-cause"
+          >
+            {message}
+            {stack ? `\n\n${stack}` : ''}
+          </pre>
+        </div>
+      </main>
+    )
+  }
+
+  const {
+    dict,
+    total,
+    byFile,
+    byDay,
+    weekDelta,
+    weekTrend,
+    sparkPath,
+    byVolume,
+    byCountry,
+    maxDay,
+    maxVolume,
+    maxCountry,
+  } = data!
 
   const dayLabel = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`
   const dayTooltip = (day: string, count: number) =>
@@ -84,8 +171,7 @@ async function EstadisticasContent() {
                     {weekTrend === 'up' ? '▲' : weekTrend === 'down' ? '▼' : '■'}
                   </span>
                 )}
-                {weekDelta !== null ? `${weekDelta > 0 ? '+' : ''}${weekDelta}% ` : ''}
-                {dict['stats.trend.vs_prev']}
+                {weekDelta !== null ? `${weekDelta > 0 ? '+' : ''}${weekDelta}% ` : ''} {dict['stats.trend.vs_prev']}
               </span>
             </div>
             <section aria-label={dict['stats.kpis']} className="mb-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -217,7 +303,7 @@ async function EstadisticasContent() {
                   label={dict['stats.trend.copy']}
                   copiedLabel={dict['stats.trend.copied']}
                   getText={() =>
-                    ['Documento\tDescargas', ...byFile.map((c) => `${c.file}\t${c.count}`)].join('\n')
+                    ['Documento\\tDescargas', ...byFile.map((c) => `${c.file}\\t${c.count}`)].join('\\n')
                   }
                 />
               </div>
@@ -249,32 +335,4 @@ async function EstadisticasContent() {
   )
 }
 
-export default async function EstadisticasPublicas() {
-  try {
-    return await EstadisticasContent()
-  } catch (err) {
-    reportRouteError('/estadisticas', err)
-    const message = err instanceof Error ? err.message : String(err)
-    return (
-      <main id="main-content" className="min-h-screen bg-[var(--bg)] px-4 pt-28 pb-20 sm:px-6">
-        <div className="mx-auto max-w-5xl">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[4px] text-[var(--blue)]">
-            Sistema degradado
-          </p>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            Estadísticas no disponibles
-          </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Ocurrió un error al cargar las métricas. La causa real se registró en el servidor.
-          </p>
-          <pre
-            className="mt-6 overflow-x-auto rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4 text-xs text-foreground"
-            data-testid="estadisticas-error-cause"
-          >
-            {message}
-          </pre>
-        </div>
-      </main>
-    )
-  }
-}
+export default EstadisticasContent
