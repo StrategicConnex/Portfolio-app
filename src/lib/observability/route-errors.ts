@@ -20,6 +20,7 @@ export function reportRouteError(
         evt: 'route_error',
         route,
         message: normalized.message,
+        stack: normalized.stack,
         ...context,
       }),
     )
