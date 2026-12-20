@@ -33,7 +33,7 @@ export default async function CyberAttackMapPage() {
         </WebGLBoundary>
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-gray-900/50 border border-blue-500/30 rounded-lg p-4">
-            <h3 className="text-blue-400 font-semibold mb-2">{t('threatmap.sources.title')}</h3>
+            <h2 className="text-blue-400 font-semibold mb-2">{t('threatmap.sources.title')}</h2>
             <ul className="text-sm text-gray-300 space-y-1">
               <li>• DShield (SANS Internet Storm Center)</li>
               <li>• CISA KEV (Known Exploited Vulnerabilities)</li>
@@ -41,7 +41,7 @@ export default async function CyberAttackMapPage() {
             </ul>
           </div>
           <div className="bg-gray-900/50 border border-green-500/30 rounded-lg p-4">
-            <h3 className="text-green-400 font-semibold mb-2">{t('threatmap.features.title')}</h3>
+            <h2 className="text-green-400 font-semibold mb-2">{t('threatmap.features.title')}</h2>
             <ul className="text-sm text-gray-300 space-y-1">
               <li>• {t('threatmap.features.globe')}</li>
               <li>• {t('threatmap.features.arcs')}</li>
@@ -51,7 +51,7 @@ export default async function CyberAttackMapPage() {
             </ul>
           </div>
           <div className="bg-gray-900/50 border border-orange-500/30 rounded-lg p-4">
-            <h3 className="text-orange-400 font-semibold mb-2">{t('threatmap.controls.title')}</h3>
+            <h2 className="text-orange-400 font-semibold mb-2">{t('threatmap.controls.title')}</h2>
             <ul className="text-sm text-gray-300 space-y-1">
               <li>• {t('threatmap.controls.drag')}</li>
               <li>• {t('threatmap.controls.scroll')}</li>

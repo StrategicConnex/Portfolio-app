@@ -308,13 +308,13 @@ const AuditHub = () => {
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                           <div className="space-y-4">
                                             <div>
-                                              <h4 className="text-[0.65rem] uppercase tracking-widest font-bold mb-2" style={{ color: 'var(--info)' }}>{t('audit.ui.impact')}</h4>
+                                              <h3 className="text-[0.65rem] uppercase tracking-widest font-bold mb-2" style={{ color: 'var(--info)' }}>{t('audit.ui.impact')}</h3>
                                               <p className="text-[0.8rem] text-[var(--text-secondary)] leading-relaxed font-medium">
                                                 {t(finding.impactKey)}
                                               </p>
                                             </div>
                                             <div>
-                                              <h4 className="text-[0.65rem] text-[var(--ok)] uppercase tracking-widest font-bold mb-2">{t('audit.ui.remediation_plan')}</h4>
+                                              <h3 className="text-[0.65rem] text-[var(--ok)] uppercase tracking-widest font-bold mb-2">{t('audit.ui.remediation_plan')}</h3>
                                               <p className="text-[0.8rem] text-[var(--text-secondary)] leading-relaxed">
                                                 {t(finding.remediationKey)}
                                               </p>
@@ -322,10 +322,10 @@ const AuditHub = () => {
                                           </div>
                                           <div className="space-y-4">
                                             <div className="bg-black/40 rounded-lg p-4 border border-[var(--surface-border)]">
-                                              <h4 className="text-[0.6rem] text-[var(--text-subtle)] uppercase tracking-widest font-bold mb-3 flex justify-between">
+                                              <h3 className="text-[0.6rem] text-[var(--text-subtle)] uppercase tracking-widest font-bold mb-3 flex justify-between">
                                                 {t('audit.ui.technical_evidence')}
                                                 <span className="text-[var(--primary)] font-mono tracking-normal">{finding.timestamp}</span>
-                                              </h4>
+                                              </h3>
                                               <code className="text-[0.7rem] text-blue-200/80 font-mono leading-tight block break-all">
                                                 {finding.evidence || '> No additional log metadata captured for this entry.'}
                                               </code>
