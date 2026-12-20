@@ -601,8 +601,9 @@ Plantilla en `.env.example`. Las principales:
 | `CONTACT_TO_EMAIL` / `CONTACT_FROM_EMAIL` | ✅ (contacto) | Destinatario y remitente del email |
 | `OPENROUTER_MODEL_POOL` | ❌ | Pool de modelos **free-only** separado por comas (solo ids `:free` o `openrouter/free`; cualquier otro se descarta) |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | ❌ | Rate limit distribuido **y** registro durable de descargas (sin ellos: in-memory + NDJSON local) |
-| `DOWNLOAD_STATS_TOKEN` | ✅ (panel) | Clave de acceso **y** clave de firma HMAC del panel privado (mín. 8 caracteres, recomendado 16+). Rotarla invalida todas las sesiones. Sin ella `/estadisticas-privadas` responde 404 |
+| `DOWNLOAD_STATS_TOKEN` | ✅ (panel) | Clave de acceso **y** clave de firma HMAC del panel privado (mín. 16 caracteres; por debajo, el panel responde 404). Rotarla invalida todas las sesiones. Sin ella `/estadisticas-privadas` responde 404 |
 | `DOWNLOAD_STATS_FILE` | ❌ | Ruta alterna del log NDJSON local (default `.data/descargas.ndjson`) |
+| `CHAT_USAGE_STATS_FILE` | ❌ | Ruta alterna del log NDJSON local de uso del chatbot (default `.data/chat-usage.ndjson`) |
 | `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | ❌ | Analytics PostHog |
 | `NEXT_PUBLIC_VERCEL_URL` | ❌ | Dominio desplegado (default `juanpalacios.vercel.app`) |
 | `NEXT_PUBLIC_E2E_ERROR_ROUTE` | ❌ | Arma `/test-error` solo para el e2e del error boundary (CI) |

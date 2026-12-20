@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { recordPageView, readPageViews, countByCountry, countByPath } from './page-view-stats'
+import { recordPageView, readPageViews, countByCountry, countByPath, countByIp } from './page-view-stats'
 
 describe('page-view-stats', () => {
   let dir: string
@@ -44,6 +44,17 @@ describe('page-view-stats', () => {
     const agg = countByPath(await readPageViews())
     expect(agg).toContainEqual({ path: '/', count: 2 })
     expect(agg).toContainEqual({ path: '/recursos', count: 1 })
+  })
+
+  it('aggregates by IP', async () => {
+    await recordPageView({ path: '/', ts: 't', ip: '203.0.113.2' })
+    await recordPageView({ path: '/', ts: 't', ip: '203.0.113.1' })
+    await recordPageView({ path: '/recursos', ts: 't', ip: '203.0.113.2' })
+    const agg = countByIp(await readPageViews())
+    expect(agg).toEqual([
+      { ip: '203.0.113.2', count: 2 },
+      { ip: '203.0.113.1', count: 1 },
+    ])
   })
 
   it('returns empty when no log exists', async () => {
