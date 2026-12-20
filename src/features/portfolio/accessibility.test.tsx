@@ -50,6 +50,24 @@ vi.mock('framer-motion', () => ({
       for (const [k, v] of Object.entries(props)) { if (!skip.includes(k)) rest[k] = v }
       return <span {...rest}>{children}</span>
     },
+    circle: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
+      const skip = ['initial', 'animate', 'transition', 'layout', 'layoutId']
+      const rest: Record<string, unknown> = {}
+      for (const [k, v] of Object.entries(props)) { if (!skip.includes(k)) rest[k] = v }
+      return <circle {...(rest as Record<string, unknown>)}>{children}</circle>
+    },
+    path: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
+      const skip = ['initial', 'animate', 'transition', 'layout', 'layoutId']
+      const rest: Record<string, unknown> = {}
+      for (const [k, v] of Object.entries(props)) { if (!skip.includes(k)) rest[k] = v }
+      return <path {...(rest as Record<string, unknown>)}>{children}</path>
+    },
+    g: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
+      const skip = ['initial', 'animate', 'transition', 'layout', 'layoutId']
+      const rest: Record<string, unknown> = {}
+      for (const [k, v] of Object.entries(props)) { if (!skip.includes(k)) rest[k] = v }
+      return <g {...(rest as Record<string, unknown>)}>{children}</g>
+    },
   },
   AnimatePresence: ({ children }: React.PropsWithChildren) => <>{children}</>,
   useInView: () => true,
@@ -304,5 +322,58 @@ describe('Accesibilidad - Contacto', () => {
     const { container } = render(<Contacto />)
     const violations = await checkAccessibility(container)
     expect(violations).toHaveLength(0)
+  })
+})
+
+describe('Accesibilidad - VisionSistemica', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    resetMocks()
+    mockLanguageT = (k: string) => k
+  })
+
+  it('nodos son role button con aria-label', async () => {
+    const { default: VisionSistemica } = await import('./VisionSistemica')
+    render(<VisionSistemica />)
+    const nodes = screen.getAllByRole('button', { name: /arch\.vision\.node\./ })
+    expect(nodes.length).toBeGreaterThan(0)
+    nodes.forEach((n) => expect(n.getAttribute('aria-label')).toBeTruthy())
+  })
+
+  it('toggle tiene role switch y aria-checked', async () => {
+    const { default: VisionSistemica } = await import('./VisionSistemica')
+    render(<VisionSistemica />)
+    const toggle = screen.getByRole('switch')
+    expect(toggle.getAttribute('aria-checked')).not.toBeNull()
+  })
+
+  it('panel de detalle tiene aria-live', async () => {
+    const { default: VisionSistemica } = await import('./VisionSistemica')
+    const { container } = render(<VisionSistemica />)
+    const nodeBtn = screen.getAllByRole('button', { name: /arch\.vision\.node\./ })[0]
+    act(() => { fireEvent.click(nodeBtn) })
+    const live = container.querySelector('[aria-live="polite"]')
+    expect(live).not.toBeNull()
+  })
+})
+
+describe('Accesibilidad - PurdueModel2D', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    resetMocks()
+    mockLanguageT = (k: string) => k
+  })
+
+  it('métricas visibles', async () => {
+    const { default: PurdueModel2D } = await import('./PurdueModel2D')
+    render(<PurdueModel2D />)
+    expect(screen.getAllByText(/PLCs/).length).toBeGreaterThan(0)
+  })
+
+  it('sin regresión de headings', async () => {
+    const { default: PurdueModel2D } = await import('./PurdueModel2D')
+    const { container } = render(<PurdueModel2D />)
+    const headings = container.querySelectorAll('h1,h2,h3,h4,h5,h6')
+    headings.forEach((h) => expect(h.tagName).toBe('H4'))
   })
 })

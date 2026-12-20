@@ -1,6 +1,7 @@
 'use client'
 
 import PurdueModel2D from './PurdueModel2D'
+import VisionSistemica from './VisionSistemica'
 import SectionHeader from '@/components/ui/SectionHeader'
 import FadeIn from '@/components/ui/FadeIn'
 import Icon from '@/components/ui/Icon'
@@ -43,6 +44,13 @@ export default function Arquitectura() {
         <FadeIn delay={0.1}>
           <PurdueModel2D />
         </FadeIn>
+
+        {/* Visión sistémica */}
+        <div className="mt-12 md:mt-16">
+          <FadeIn delay={0.15}>
+            <VisionSistemica />
+          </FadeIn>
+        </div>
 
         {/* Domain cards below */}
         <FadeIn delay={0.2}>
