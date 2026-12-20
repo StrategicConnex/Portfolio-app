@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { checkRateLimit, getClientId } from '@/lib/rate-limit'
 import { incrementCounter } from '@/features/stats/site-counters';
+import { recordChatUsage } from '@/features/stats/chat-usage-stats';
 import { buildRagContext } from '@/features/ask-ai/lib/rag/retriever';
 import { createAskAiTools } from '@/features/ask-ai/lib/tools/registry';
 import { buildSystemPrompt } from '@/features/ask-ai/lib/prompt/system-prompt';
@@ -226,6 +227,16 @@ export async function POST(req: Request) {
 
     // Count this chatbot use (fire-and-forget).
     void incrementCounter('chat').catch(() => {})
+    const chatCountry =
+      req.headers.get('x-vercel-ip-country') ||
+      req.headers.get('cf-ipcountry') ||
+      undefined
+    void recordChatUsage({
+      ts: new Date().toISOString(),
+      ip: clientId,
+      country: chatCountry,
+      ua: req.headers.get('user-agent')?.slice(0, 200) || undefined,
+    }).catch(() => {})
 
     if (!process.env.OPENROUTER_API_KEY) {
       console.error('CRITICAL: OPENROUTER_API_KEY missing');

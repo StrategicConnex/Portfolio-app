@@ -1,5 +1,7 @@
 import { countByCountry, countByDay, countByFile, countByVolume, readRecent } from '@/features/stats/download-stats'
 import { readCounts } from '@/features/stats/site-counters'
+import { countByCountry as countPageViewsByCountry, readPageViews } from '@/features/stats/page-view-stats'
+import { countChatByCountry, countChatByIp, readChatUsage } from '@/features/stats/chat-usage-stats'
 import { reportRouteError } from '@/lib/observability/route-errors'
 import { getServerT } from '@/lib/server-i18n'
 import { buildPageMetadata } from '@/lib/seo'
@@ -38,6 +40,10 @@ type StatsData = {
   maxVolume: number
   maxCountry: number
   siteCounts: Awaited<ReturnType<typeof readCounts>>
+  pageViewCountries: ReturnType<typeof countPageViewsByCountry>
+  pageViewDistinctIPs: number
+  chatUsageCountries: ReturnType<typeof countChatByCountry>
+  chatUsageDistinctIPs: number
 }
 
 export default async function EstadisticasPublicas() {
@@ -61,6 +67,12 @@ export default async function EstadisticasPublicas() {
     const byVolume = countByVolume(events)
     const byCountry = countByCountry(events)
     const siteCounts = await readCounts()
+    const pageViews = await readPageViews(10_000)
+    const pageViewCountries = countPageViewsByCountry(pageViews)
+    const pageViewDistinctIPs = new Set(pageViews.map((e) => e.ip)).size
+    const chatUsage = await readChatUsage(10_000)
+    const chatUsageCountries = countChatByCountry(chatUsage)
+    const chatUsageDistinctIPs = new Set(chatUsage.map((e) => e.ip)).size
     const maxDay = Math.max(...byDay.map((d) => d.count), 1)
     const maxVolume = Math.max(...byVolume.map((v) => v.count), 1)
     const maxCountry = Math.max(...byCountry.map((c) => c.count), 1)
@@ -83,6 +95,10 @@ export default async function EstadisticasPublicas() {
       maxVolume,
       maxCountry,
       siteCounts,
+      pageViewCountries,
+      pageViewDistinctIPs,
+      chatUsageCountries,
+      chatUsageDistinctIPs,
     }
   } catch (err) {
     reportRouteError('/estadisticas', err)
@@ -109,6 +125,10 @@ export default async function EstadisticasPublicas() {
     maxVolume,
     maxCountry,
     siteCounts,
+    pageViewCountries,
+    pageViewDistinctIPs,
+    chatUsageCountries,
+    chatUsageDistinctIPs,
   } = data!
 
   const dayLabel = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`
@@ -312,23 +332,66 @@ export default async function EstadisticasPublicas() {
           </>
         )}
 
-        <section aria-label={dict['stats.site.title']} className="mb-10">
+                <section aria-label={dict['stats.site.title']} className="mb-10">
           <h2 className="mb-3 text-xs font-bold uppercase tracking-[2px] text-foreground">
             {dict['stats.site.title']}
           </h2>
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4">
-            <div className="text-[10px] font-bold uppercase tracking-[2px] text-muted-foreground">
-              {dict['stats.site.visits']}
+              <div className="text-[10px] font-bold uppercase tracking-[2px] text-muted-foreground">
+                {dict['stats.site.visits']}
+              </div>
+              <div className="mt-1 text-xl font-bold text-[var(--blue)]">{siteCounts.visits}</div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {dict['stats.site.distinct_ips']}: {pageViewDistinctIPs}
+              </div>
             </div>
-            <div className="mt-1 text-xl font-bold text-[var(--blue)]">{siteCounts.visits}</div>
-          </div>
-          <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4">
-            <div className="text-[10px] font-bold uppercase tracking-[2px] text-muted-foreground">
-              {dict['stats.site.chat']}
+            <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4">
+              <div className="text-[10px] font-bold uppercase tracking-[2px] text-muted-foreground">
+                {dict['stats.site.chat']}
+              </div>
+              <div className="mt-1 text-xl font-bold text-[var(--blue)]">{siteCounts.chat}</div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {dict['stats.site.distinct_ips']}: {chatUsageDistinctIPs}
+              </div>
             </div>
-            <div className="mt-1 text-xl font-bold text-[var(--blue)]">{siteCounts.chat}</div>
           </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4">
+              <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[2px] text-muted-foreground">
+                {dict['stats.site.visits_by_country']}
+              </h3>
+              {pageViewCountries.length === 0 ? (
+                <p className="text-xs text-muted-foreground">—</p>
+              ) : (
+                <ul className="space-y-1 text-xs">
+                  {pageViewCountries.map((c) => (
+                    <li key={c.country} className="flex justify-between">
+                      <span className="text-foreground">{c.country}</span>
+                      <span className="font-bold text-[var(--blue)]">{c.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--card)] p-4">
+              <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[2px] text-muted-foreground">
+                {dict['stats.site.chat_by_country']}
+              </h3>
+              {chatUsageCountries.length === 0 ? (
+                <p className="text-xs text-muted-foreground">—</p>
+              ) : (
+                <ul className="space-y-1 text-xs">
+                  {chatUsageCountries.map((c) => (
+                    <li key={c.country} className="flex justify-between">
+                      <span className="text-foreground">{c.country}</span>
+                      <span className="font-bold text-[var(--blue)]">{c.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </section>
 
