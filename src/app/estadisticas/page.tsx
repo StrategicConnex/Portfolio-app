@@ -1,4 +1,5 @@
 import { countByCountry, countByDay, countByFile, countByVolume, readRecent } from '@/features/stats/download-stats'
+import { reportRouteError } from '@/lib/observability/route-errors'
 import { getServerT } from '@/lib/server-i18n'
 import { buildPageMetadata } from '@/lib/seo'
 import { CopyButton } from './CopyButton'
@@ -16,7 +17,6 @@ export const generateMetadata = () => buildPageMetadata('estadisticas')
  * eventos individuales — eso vive únicamente en el panel privado
  * `/estadisticas-privadas`. Con el log vacío muestra un estado vacío honesto.
  */
-import { reportRouteError } from '@/lib/observability/route-errors'
 
 async function EstadisticasContent() {
   const { dict } = await getServerT()
