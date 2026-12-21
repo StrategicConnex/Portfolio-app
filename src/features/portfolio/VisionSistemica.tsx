@@ -289,7 +289,7 @@ export default function VisionSistemica() {
                     key={node.id}
                     role="button"
                     tabIndex={0}
-                    aria-label={`${t(node.labelKey)} — ${node.metrics.map((m) => m.value).join(', ')}`}
+                    aria-label={`${node.metrics[0]?.value ?? ''} ${t(node.labelKey)}`}
                     aria-pressed={isSelected}
                     onClick={() => handleNodeClick(node.id)}
                     onKeyDown={(e) => handleKeyDown(e, node.id)}
