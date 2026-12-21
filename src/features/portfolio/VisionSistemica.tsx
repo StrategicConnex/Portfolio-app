@@ -349,7 +349,7 @@ export default function VisionSistemica() {
                       textAnchor="middle"
                       fontSize={10}
                       fontWeight={600}
-                      fill="rgba(255,255,255,0.85)"
+                      fill="var(--text-secondary)"
                     >
                       {t(node.labelKey)}
                     </text>
