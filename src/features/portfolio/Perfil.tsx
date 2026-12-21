@@ -159,7 +159,7 @@ export default function Perfil() {
               </p>
               <div className="flex flex-wrap gap-2 mb-5">
                 {['IEC 62443', 'NIST CSF', 'Purdue Model', 'ISO 27001', 'SOX'].map(std => (
-                  <span key={std} className="text-xs font-medium px-2 py-1 rounded-full bg-[var(--surface-fill)] text-white/90 border border-[var(--surface-border)]">
+                  <span key={std} className="text-xs font-medium px-2 py-1 rounded-full bg-[var(--surface-fill)] text-[var(--text-secondary)] border border-[var(--surface-border)]">
                     {std}
                   </span>
                 ))}
@@ -250,7 +250,7 @@ export default function Perfil() {
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {c.items.map(item => (
-                        <span key={item} className="text-xs font-medium px-2 py-1 rounded-full bg-[var(--surface-fill)] text-white/90 border border-[var(--surface-border)]">
+                        <span key={item} className="text-xs font-medium px-2 py-1 rounded-full bg-[var(--surface-fill)] text-[var(--text-secondary)] border border-[var(--surface-border)]">
                           {t(item)}
                         </span>
                       ))}
