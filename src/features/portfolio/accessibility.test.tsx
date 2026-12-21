@@ -332,12 +332,12 @@ describe('Accesibilidad - VisionSistemica', () => {
     mockLanguageT = (k: string) => k
   })
 
-  it('nodos son role button con aria-label', async () => {
+  it('nodos son role button con nombre accesible', async () => {
     const { default: VisionSistemica } = await import('./VisionSistemica')
     render(<VisionSistemica />)
     const nodes = screen.getAllByRole('button', { name: /arch\.vision\.node\./ })
     expect(nodes.length).toBeGreaterThan(0)
-    nodes.forEach((n) => expect(n.getAttribute('aria-label')).toBeTruthy())
+    nodes.forEach((n) => expect(n.textContent).toBeTruthy())
   })
 
   it('toggle tiene role switch y aria-checked', async () => {
