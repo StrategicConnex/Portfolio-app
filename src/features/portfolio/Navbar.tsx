@@ -111,7 +111,7 @@ export default function Navbar() {
           </motion.a>
 
           {/* Desktop Navigation */}
-          <ul className="hidden min-[1320px]:flex items-center gap-6 list-none m-0 p-0">
+          <ul className="hidden xl:flex items-center gap-6 list-none m-0 p-0">
             {links.map(link => {
               const isActive = isLinkActive(link.href)
               const label = t(link.key) || link.label
@@ -166,7 +166,7 @@ export default function Navbar() {
             {/* Mobile hamburger toggle */}
             <button
               onClick={() => setMenuOpen(o => !o)}
-              className="min-[1320px]:hidden p-2 text-foreground hover:text-[var(--blue)] transition-colors"
+              className="xl:hidden p-2 text-foreground hover:text-[var(--blue)] transition-colors"
               aria-label={language === 'en' ? 'Toggle menu' : 'Abrir menú'}
             >
               {menuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -185,7 +185,7 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] min-[1320px]:hidden"
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] xl:hidden"
             />
             {/* Scrim stays dark in both themes — it must dim whatever sits behind.
                 The panel sits ABOVE the nav (z-101 > z-100): otherwise the fixed
@@ -196,7 +196,7 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 300, damping: 35 }}
-              className="fixed top-0 right-0 bottom-0 w-[280px] bg-[var(--surface-elevated)] z-[101] p-8 flex flex-col gap-8 shadow-2xl min-[1320px]:hidden"
+              className="fixed top-0 right-0 bottom-0 w-[280px] bg-[var(--surface-elevated)] z-[101] p-8 flex flex-col gap-8 shadow-2xl xl:hidden"
             >
               <div className="flex justify-between items-center mb-4">
                 <span className="text-[var(--gold)] font-bold text-xl tracking-wider">MENU</span>
