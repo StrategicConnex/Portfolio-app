@@ -99,19 +99,19 @@ export default function Navbar() {
           style={{ width: `${progress}%` }} 
         />
 
-        <div className="max-w-[1280px] mx-auto px-6 h-16 md:h-20 flex items-center justify-between">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
           
           {/* Logo */}
           <motion.a
             href="/"
             whileHover={{ scale: 1.05 }}
-            className="text-[var(--gold)] font-bold text-lg md:text-xl tracking-[2px] cursor-pointer"
+            className="shrink-0 text-[var(--gold)] font-bold text-lg md:text-xl tracking-[2px] cursor-pointer"
           >
             JFP
           </motion.a>
 
           {/* Desktop Navigation */}
-          <ul className="hidden lg:flex items-center gap-4 lg:gap-5 xl:gap-6 list-none m-0 p-0">
+          <ul className="hidden min-[1320px]:flex items-center gap-6 list-none m-0 p-0">
             {links.map(link => {
               const isActive = isLinkActive(link.href)
               const label = t(link.key) || link.label
@@ -148,7 +148,7 @@ export default function Navbar() {
             })}
           </ul>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             {/* Theme switcher (System / Light / Dark) */}
             <ThemeToggle />
 
@@ -166,7 +166,7 @@ export default function Navbar() {
             {/* Mobile hamburger toggle */}
             <button
               onClick={() => setMenuOpen(o => !o)}
-              className="lg:hidden p-2 text-foreground hover:text-[var(--blue)] transition-colors"
+              className="min-[1320px]:hidden p-2 text-foreground hover:text-[var(--blue)] transition-colors"
               aria-label={language === 'en' ? 'Toggle menu' : 'Abrir menú'}
             >
               {menuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -185,7 +185,7 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] lg:hidden"
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] min-[1320px]:hidden"
             />
             {/* Scrim stays dark in both themes — it must dim whatever sits behind.
                 The panel sits ABOVE the nav (z-101 > z-100): otherwise the fixed
@@ -196,7 +196,7 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 300, damping: 35 }}
-              className="fixed top-0 right-0 bottom-0 w-[280px] bg-[var(--surface-elevated)] z-[101] p-8 flex flex-col gap-8 shadow-2xl lg:hidden"
+              className="fixed top-0 right-0 bottom-0 w-[280px] bg-[var(--surface-elevated)] z-[101] p-8 flex flex-col gap-8 shadow-2xl min-[1320px]:hidden"
             >
               <div className="flex justify-between items-center mb-4">
                 <span className="text-[var(--gold)] font-bold text-xl tracking-wider">MENU</span>
