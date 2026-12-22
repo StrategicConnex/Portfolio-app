@@ -152,7 +152,7 @@ export function AskAILauncher() {
               tabIndex={hidden ? -1 : 0}
               aria-label={text.hide}
               onClick={dismiss}
-              className="absolute -left-2 -top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[var(--surface-border)] bg-[var(--surface)] text-[11px] leading-none text-[var(--text-secondary)] shadow hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              className="absolute -left-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--surface-border)] bg-[var(--surface)] text-xs leading-none text-[var(--text-secondary)] shadow hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
             >
               <span aria-hidden="true">×</span>
             </button>
