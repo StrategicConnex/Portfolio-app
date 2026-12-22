@@ -14,6 +14,19 @@ const es = {
   'reclutador.action.credly': 'Credenciales en Credly',
   'reclutador.action.credly.sub': 'credly.com/users/juan-palacios',
   'reclutador.actions.external': '(abre en una pestaña nueva)',
+  'reclutador.metrics.years.value': '20+',
+  'reclutador.metrics.years.label': 'años en Oil & Gas',
+  'reclutador.metrics.certs.value': '5',
+  'reclutador.metrics.certs.label': 'certificaciones',
+  'reclutador.metrics.companies.value': '3',
+  'reclutador.metrics.companies.label': 'empresas del sector',
+  'reclutador.metrics.areas.value': '6',
+  'reclutador.metrics.areas.label': 'áreas técnicas',
+  'reclutador.social.title': 'Recomendaciones',
+  'reclutador.social.text': 'Recomendaciones y trayectoria verificables en LinkedIn.',
+  'reclutador.social.link': 'Ver recomendaciones en LinkedIn',
+  'reclutador.qr.label': 'Versión web',
+  'reclutador.qr.hint': 'Escaneá para abrir esta página.',
 } satisfies TranslationModule['es']
 
 const en: TranslationModule['en'] = {
@@ -30,6 +43,19 @@ const en: TranslationModule['en'] = {
   'reclutador.action.credly': 'Credly badges',
   'reclutador.action.credly.sub': 'credly.com/users/juan-palacios',
   'reclutador.actions.external': '(opens in a new tab)',
+  'reclutador.metrics.years.value': '20+',
+  'reclutador.metrics.years.label': 'years in Oil & Gas',
+  'reclutador.metrics.certs.value': '5',
+  'reclutador.metrics.certs.label': 'certifications',
+  'reclutador.metrics.companies.value': '3',
+  'reclutador.metrics.companies.label': 'sector companies',
+  'reclutador.metrics.areas.value': '6',
+  'reclutador.metrics.areas.label': 'technical areas',
+  'reclutador.social.title': 'Recommendations',
+  'reclutador.social.text': 'Recommendations and career history available on LinkedIn.',
+  'reclutador.social.link': 'View recommendations on LinkedIn',
+  'reclutador.qr.label': 'Web version',
+  'reclutador.qr.hint': 'Scan to open this page.',
 }
 
 export const reclutador = { es, en }

@@ -66,6 +66,22 @@ describe('ReclutadorView', () => {
     expect(screen.getByRole('button', { name: 'Print / Save PDF' })).toBeDefined()
   })
 
+  it('shows four real metrics', () => {
+    const { container } = render(<ReclutadorView dict={translations.es} language="es" />)
+    const metrics = container.querySelector('#reclutador-metrics')
+    expect(metrics).not.toBeNull()
+    expect(metrics!.querySelectorAll('div')).toHaveLength(4)
+    for (const text of ['20+', '5', '3', '6']) {
+      expect(metrics!.textContent).toContain(text)
+    }
+  })
+
+  it('renders the print-only QR image', () => {
+    render(<ReclutadorView dict={translations.es} language="es" />)
+    const qr = screen.getByAltText(translations.es['reclutador.qr.label'])
+    expect(qr.parentElement?.className).toContain('print:flex')
+  })
+
   it('never shows raw keys with an empty dict and keeps the section anchors', () => {
     const { container } = render(<ReclutadorView dict={{}} language="es" />)
     expect(container.textContent ?? '').not.toMatch(/reclutador\.|exp\.|certs\.|stack\./)

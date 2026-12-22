@@ -1,6 +1,8 @@
 import Image from 'next/image'
 import { JOBS } from '@/data/experiencia'
+import { TrackedActionLink } from './TrackedActionLink'
 import PrintButton from './PrintButton'
+import type { RecruiterEvent } from '@/lib/observability/reclutador'
 
 interface ReclutadorViewProps {
   dict: Record<string, string>
@@ -19,6 +21,7 @@ interface Action {
   href: string
   titleKey: string
   subKey: string
+  event: RecruiterEvent
   external?: boolean
   download?: boolean
 }
@@ -28,21 +31,33 @@ const ACTIONS: Action[] = [
     href: 'https://linkedin.com/in/juanfpalacios',
     titleKey: 'reclutador.action.linkedin',
     subKey: 'reclutador.action.linkedin.sub',
+    event: 'linkedin',
     external: true,
   },
   {
     href: '/CV-JuanFelipePalacios.pdf',
     titleKey: 'reclutador.action.cv',
     subKey: 'reclutador.action.cv.sub',
+    event: 'cv',
     download: true,
   },
   {
     href: 'https://www.credly.com/users/juan-palacios.88e7ba6c/badges/credly',
     titleKey: 'reclutador.action.credly',
     subKey: 'reclutador.action.credly.sub',
+    event: 'credly',
     external: true,
   },
 ]
+
+const METRICS = [
+  { valueKey: 'reclutador.metrics.years.value', labelKey: 'reclutador.metrics.years.label' },
+  { valueKey: 'reclutador.metrics.certs.value', labelKey: 'reclutador.metrics.certs.label' },
+  { valueKey: 'reclutador.metrics.companies.value', labelKey: 'reclutador.metrics.companies.label' },
+  { valueKey: 'reclutador.metrics.areas.value', labelKey: 'reclutador.metrics.areas.label' },
+]
+
+const LINKEDIN_RECOMMENDATIONS_URL = 'https://www.linkedin.com/in/juanfpalacios/details/recommendations/'
 
 const ACTION_CLASS =
   'flex flex-col rounded-xl border border-[var(--border-interactive)] px-3 py-2 transition-colors hover:border-[var(--blue)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]'
@@ -120,6 +135,15 @@ export default function ReclutadorView({ dict, language }: ReclutadorViewProps) 
   const printLabel = label('reclutador.print', language === 'es' ? 'Imprimir / Guardar PDF' : 'Print / Save PDF')
   const printHint = label('reclutador.print_hint') ?? ''
   const externalHint = label('reclutador.actions.external') ?? ''
+  const metrics = METRICS.map((metric) => ({
+    value: label(metric.valueKey),
+    label: label(metric.labelKey),
+  })).filter((metric) => metric.value && metric.label)
+  const socialTitle = label('reclutador.social.title')
+  const socialText = label('reclutador.social.text')
+  const socialLink = label('reclutador.social.link')
+  const qrLabel = label('reclutador.qr.label') ?? 'QR'
+  const qrHint = label('reclutador.qr.hint') ?? ''
 
   return (
     <main
@@ -154,6 +178,36 @@ export default function ReclutadorView({ dict, language }: ReclutadorViewProps) 
             {printLabel && <PrintButton label={printLabel} hint={printHint} />}
           </div>
         </header>
+
+        {metrics.length > 0 && (
+          <dl id="reclutador-metrics" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {metrics.map((metric) => (
+              <div
+                key={metric.label}
+                className="reclutador-block rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2"
+              >
+                <dd className="text-lg font-extrabold leading-tight text-foreground">{metric.value}</dd>
+                <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  {metric.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div className="hidden print:flex reclutador-block items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+          <Image
+            src="/qr-reclutador.svg"
+            alt={qrLabel}
+            width={88}
+            height={88}
+            className="h-24 w-24 shrink-0"
+          />
+          <div>
+            <p className="text-sm font-bold text-foreground">{qrLabel}</p>
+            {qrHint && <p className="text-xs text-muted-foreground">{qrHint}</p>}
+          </div>
+        </div>
 
         <div className="grid gap-3 lg:grid-cols-3">
           <section
@@ -263,20 +317,34 @@ export default function ReclutadorView({ dict, language }: ReclutadorViewProps) 
             <ul className="grid gap-2">
               {ACTIONS.map((action) => (
                 <li key={action.href}>
-                  <a
+                  <TrackedActionLink
                     href={action.href}
-                    download={action.download || undefined}
-                    target={action.external ? '_blank' : undefined}
-                    rel={action.external ? 'noopener noreferrer' : undefined}
+                    event={action.event}
+                    download={action.download}
+                    external={action.external}
                     className={ACTION_CLASS}
                   >
                     <span className="text-xs font-semibold text-foreground">{label(action.titleKey)}</span>
                     <span className="text-[11px] text-muted-foreground">{label(action.subKey)}</span>
                     {action.external && externalHint && <span className="sr-only"> {externalHint}</span>}
-                  </a>
+                  </TrackedActionLink>
                 </li>
               ))}
             </ul>
+            {socialText && socialLink && (
+              <div className="mt-3 border-t border-[var(--border)] pt-3">
+                {socialTitle && <p className="text-xs font-bold text-foreground">{socialTitle}</p>}
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{socialText}</p>
+                <TrackedActionLink
+                  href={LINKEDIN_RECOMMENDATIONS_URL}
+                  event="linkedin"
+                  external
+                  className="mt-1 inline-block text-[11px] font-semibold text-[var(--blue)] hover:underline"
+                >
+                  {socialLink}
+                </TrackedActionLink>
+              </div>
+            )}
           </section>
         </div>
       </div>

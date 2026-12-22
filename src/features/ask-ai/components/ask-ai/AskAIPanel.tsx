@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useAskAIStore } from '@/features/ask-ai/ask-ai-store';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
@@ -12,6 +13,44 @@ import { useAskAIChat } from '@/features/ask-ai/components/ask-ai/hooks/useAskAI
 export function AskAIPanel() {
   const { isOpen, setIsOpen, mode, persona, setPersona } = useAskAIStore();
   const { language } = useLanguage();
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const focusable = () =>
+      panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+      );
+    const timer = window.setTimeout(() => {
+      const items = focusable();
+      (items[0] ?? panel).focus();
+    }, 0);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    panel.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      panel.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, setIsOpen]);
 
   const {
     messages,
@@ -35,6 +74,11 @@ export function AskAIPanel() {
     <AnimatePresence>
       {isOpen && (
         <motion.div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tanos AI"
+          tabIndex={-1}
           initial={{ opacity: 0, y: 20, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
