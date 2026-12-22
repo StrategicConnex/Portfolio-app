@@ -11,13 +11,13 @@ const DISMISSED_KEY = 'tanos-launcher-dismissed';
 const COPY = {
   es: {
     open: 'Abrir Tanos AI (Alt+T)',
-    hide: 'Ocultar Tanos AI',
-    show: 'Mostrar Tanos AI',
+    hide: 'Ocultar asistente Tanos',
+    show: 'Mostrar asistente Tanos',
   },
   en: {
     open: 'Open Tanos AI (Alt+T)',
-    hide: 'Hide Tanos AI',
-    show: 'Show Tanos AI',
+    hide: 'Hide Tanos assistant',
+    show: 'Show Tanos assistant',
   },
 };
 
