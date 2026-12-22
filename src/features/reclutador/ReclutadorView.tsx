@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { JOBS } from '@/data/experiencia'
 import PrintButton from './PrintButton'
 
@@ -132,13 +133,23 @@ export default function ReclutadorView({ dict, language }: ReclutadorViewProps) 
           className="reclutador-block rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              {name && <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{name}</h1>}
-              {role && <p className="mt-0.5 text-sm font-semibold text-[var(--blue)]">{role}</p>}
-              {tagline && <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">{tagline}</p>}
-              <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Neuquén, Argentina
-              </p>
+            <div className="flex min-w-0 items-center gap-3">
+              <Image
+                src="/JuanPalacios.webp"
+                alt={label('profile.photo_alt') ?? name ?? 'Juan Felipe Palacios'}
+                width={56}
+                height={56}
+                className="h-14 w-14 shrink-0 rounded-full border border-[var(--border)] object-cover"
+                priority
+              />
+              <div className="min-w-0">
+                {name && <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{name}</h1>}
+                {role && <p className="mt-0.5 text-sm font-semibold text-[var(--blue)]">{role}</p>}
+                {tagline && <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">{tagline}</p>}
+                <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Neuquén, Argentina
+                </p>
+              </div>
             </div>
             {printLabel && <PrintButton label={printLabel} hint={printHint} />}
           </div>
