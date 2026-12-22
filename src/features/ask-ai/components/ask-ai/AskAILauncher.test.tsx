@@ -81,12 +81,12 @@ describe('AskAILauncher', () => {
 
   it('dismisses and restores the launcher using localStorage', () => {
     const { container } = render(<AskAILauncher />)
-    fireEvent.click(screen.getByRole('button', { name: 'Ocultar Tanos AI' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar asistente Tanos' }))
 
     expect(window.localStorage.getItem('tanos-launcher-dismissed')).toBe('1')
     expect(launcherButton(container)).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar Tanos AI' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar asistente Tanos' }))
     expect(window.localStorage.getItem('tanos-launcher-dismissed')).toBeNull()
     expect(launcherButton(container)).not.toBeNull()
   })
