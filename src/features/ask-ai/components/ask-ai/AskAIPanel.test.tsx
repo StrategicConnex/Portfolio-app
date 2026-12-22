@@ -99,7 +99,7 @@ describe('AskAIPanel focus trap', () => {
 
   it('exposes dialog semantics', () => {
     render(<AskAIPanel />)
-    const dialog = screen.getByRole('dialog', { name: 'Tanos AI' })
+    const dialog = screen.getByRole('dialog', { name: 'Panel Tanos AI' })
     expect(dialog.getAttribute('aria-modal')).toBe('true')
   })
 })

@@ -77,7 +77,7 @@ export function AskAIPanel() {
           ref={panelRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Tanos AI"
+          aria-label="Panel Tanos AI"
           tabIndex={-1}
           initial={{ opacity: 0, y: 20, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
