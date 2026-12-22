@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLanguage } from '@/context/LanguageContext'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
@@ -24,16 +25,18 @@ const routeLinks = [
   { href: '/reclutador', key: 'nav.recruiter', label: 'Reclutador' },
 ]
 
+const links = [...linkKeys, ...routeLinks]
+const isRoute = (href: string) => href.startsWith('/')
+
 export default function Navbar() {
   const { language, setLanguage, t } = useLanguage()
   const pathname = usePathname()
   // Las secciones (#perfil, …) viven en la home: desde otra ruta el ancla
   // debe incluir la ruta (/ + #perfil) para no caer en un hash muerto.
   const onHome = pathname === '/'
-  const hrefFor = (href: string) =>
-    href.startsWith('/') ? href : onHome ? href : `/${href}`
+  const hrefFor = (href: string) => (isRoute(href) ? href : onHome ? href : `/${href}`)
   const isLinkActive = (href: string) =>
-    href.startsWith('/') ? pathname === href : active === href.slice(1)
+    isRoute(href) ? pathname === href : active === href.slice(1)
   const [scrolled, setScrolled]   = useState(false)
   const [active,   setActive]     = useState('')
   const [menuOpen, setMenuOpen]   = useState(false)
@@ -109,26 +112,37 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <ul className="hidden lg:flex items-center gap-4 lg:gap-5 xl:gap-6 list-none m-0 p-0">
-            {[...linkKeys, ...routeLinks].map(link => {
+            {links.map(link => {
               const isActive = isLinkActive(link.href)
               const label = t(link.key) || link.label
+              const className = `nav-link whitespace-nowrap text-xs uppercase tracking-wider transition-colors duration-300 font-medium relative py-1 ${
+                isActive ? 'text-[var(--blue)]' : 'text-muted-foreground hover:text-[var(--blue)]'
+              }`
+              const content = (
+                <>
+                  {label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-dot"
+                      className="absolute bottom-[-6px] left-0 right-0 h-[2.5px] bg-[var(--blue)] rounded-full"
+                      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                    />
+                  )}
+                </>
+              )
               return (
                 <li key={link.href}>
-                  <a
-                    href={hrefFor(link.href)}
-                    className={`nav-link whitespace-nowrap text-xs uppercase tracking-wider transition-colors duration-300 font-medium relative py-1 ${
-                      isActive ? 'text-[var(--blue)]' : 'text-muted-foreground hover:text-[var(--blue)]'
-                    }`}
-                  >
-                    {label}
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-dot"
-                        className="absolute bottom-[-6px] left-0 right-0 h-[2.5px] bg-[var(--blue)] rounded-full"
-                        transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                      />
-                    )}
-                  </a>
+                  {/* prefetch=false: the server picks the language from the cookie,
+                      so a prefetched payload could keep the previous language. */}
+                  {isRoute(link.href) ? (
+                    <Link href={link.href} prefetch={false} className={className}>
+                      {content}
+                    </Link>
+                  ) : (
+                    <a href={hrefFor(link.href)} className={className}>
+                      {content}
+                    </a>
+                  )}
                 </li>
               )
             })}
@@ -191,21 +205,38 @@ export default function Navbar() {
                 </button>
               </div>
               <div className="flex flex-col gap-6">
-                {[...linkKeys, ...routeLinks].map((link, i) => (
-                  <motion.a
-                    key={link.href}
-                    href={hrefFor(link.href)}
-                    initial={{ x: 20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: i * 0.05 }}
-                    onClick={() => setMenuOpen(false)}
-                    className={`text-lg font-medium transition-colors ${
-                      isLinkActive(link.href) ? 'text-[var(--blue)]' : 'text-muted-foreground'
-                    }`}
-                  >
-                    {t(link.key) || link.label}
-                  </motion.a>
-                ))}
+                {links.map((link, i) => {
+                  const label = t(link.key) || link.label
+                  const className = `text-lg font-medium transition-colors ${
+                    isLinkActive(link.href) ? 'text-[var(--blue)]' : 'text-muted-foreground'
+                  }`
+                  if (isRoute(link.href)) {
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        prefetch={false}
+                        onClick={() => setMenuOpen(false)}
+                        className={className}
+                      >
+                        {label}
+                      </Link>
+                    )
+                  }
+                  return (
+                    <motion.a
+                      key={link.href}
+                      href={hrefFor(link.href)}
+                      initial={{ x: 20, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ delay: i * 0.05 }}
+                      onClick={() => setMenuOpen(false)}
+                      className={className}
+                    >
+                      {label}
+                    </motion.a>
+                  )
+                })}
               </div>
               
               <div className="mt-auto pt-8 border-t border-border">
