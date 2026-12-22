@@ -21,6 +21,7 @@ import { recursos } from './recursos'
 import { stats } from './stats'
 import { threatmap } from './threatmap'
 import { local } from './local'
+import { reclutador } from './reclutador'
 
 export interface TranslationModule {
   es: Record<string, string>
@@ -31,7 +32,7 @@ const modules: TranslationModule[] = [
   nav, hero, profile, experience, projects, siem,
   architecture, audit, stack, certs, blog, trust,
   ai, contact, scaudit, footer, tools, shell, theme,
-  recursos, stats, threatmap, local,
+  recursos, stats, threatmap, local, reclutador,
 ]
 
 function mergeModules(modules: TranslationModule[], lang: 'es' | 'en'): Record<string, string> {

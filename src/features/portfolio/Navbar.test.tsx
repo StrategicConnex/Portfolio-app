@@ -23,6 +23,7 @@ const mockT = vi.fn((key: string) => {
     'nav.stack': 'Stack',
     'nav.projects': 'Casos de Exito',
     'nav.contact': 'Contacto',
+    'nav.recruiter': 'Reclutador',
   }
   return translations[key] || key
 })
@@ -71,6 +72,7 @@ class MockIntersectionObserver {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockPathname.mockReturnValue('/')
   Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true })
   Object.defineProperty(document.documentElement, 'scrollHeight', { value: 2000, writable: true, configurable: true })
   Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true, configurable: true })
@@ -160,5 +162,44 @@ describe('Navbar', () => {
     expect(profileLink.getAttribute('href')).toBe('#perfil')
     const contactLink = screen.getByText('Contacto')
     expect(contactLink.getAttribute('href')).toBe('#contacto')
+  })
+
+  it('should link /reclutador without a prefix on the home page', () => {
+    mockPathname.mockReturnValue('/')
+    renderNavbar()
+    const link = screen.getByRole('link', { name: 'Reclutador' })
+    expect(link.getAttribute('href')).toBe('/reclutador')
+  })
+
+  it('should link /reclutador without a prefix on other routes', () => {
+    mockPathname.mockReturnValue('/recursos')
+    renderNavbar()
+    const link = screen.getByRole('link', { name: 'Reclutador' })
+    expect(link.getAttribute('href')).toBe('/reclutador')
+  })
+
+  it('should mark /reclutador as active on that route', () => {
+    mockPathname.mockReturnValue('/reclutador')
+    renderNavbar()
+    const link = screen.getByRole('link', { name: 'Reclutador' })
+    expect(link.className).toContain('text-[var(--blue)]')
+    expect(
+      mockObserve.mock.calls.every(([el]) => (el as Element).id !== 'reclutador'),
+    ).toBe(true)
+  })
+
+  it('should close the mobile drawer when clicking the /reclutador entry', () => {
+    renderNavbar()
+    act(() => {
+      fireEvent.click(screen.getByLabelText('Abrir menú'))
+    })
+    expect(screen.getByText('ESPAÑOL')).toBeDefined()
+    const links = screen.getAllByRole('link', { name: 'Reclutador' })
+    const drawerLink = links.find((link) => link.className.includes('text-lg'))
+    expect(drawerLink).toBeDefined()
+    act(() => {
+      fireEvent.click(drawerLink!)
+    })
+    expect(screen.queryByText('ESPAÑOL')).toBeNull()
   })
 })

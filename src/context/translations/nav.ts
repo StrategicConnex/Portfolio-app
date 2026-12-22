@@ -11,6 +11,7 @@ const es = {
   'nav.stack': 'Stack',
   'nav.projects': 'Casos de Éxito',
   'nav.contact': 'Contacto',
+  'nav.recruiter': 'Reclutador',
 } satisfies TranslationModule['es']
 
 const en: TranslationModule['en'] = {
@@ -24,6 +25,7 @@ const en: TranslationModule['en'] = {
   'nav.stack': 'Stack',
   'nav.projects': 'Case Studies',
   'nav.contact': 'Contact',
+  'nav.recruiter': 'Recruiter',
 }
 
 export const nav = { es, en }

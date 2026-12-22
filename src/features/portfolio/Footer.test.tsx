@@ -10,6 +10,7 @@ const mockT = vi.fn((key: string) => {
     'footer.cookie_prefs': 'Cookies',
     'footer.visits': 'Visitas',
     'footer.chat_uses': 'Usos del chat',
+    'nav.recruiter': 'Reclutador',
   }
   return m[key] || key
 })
@@ -60,6 +61,12 @@ describe('Footer', () => {
     expect(link).toBeDefined()
     expect(link.getAttribute('href')).toContain('credly.com')
     expect(link.getAttribute('target')).toBe('_blank')
+  })
+
+  it('should render the reclutador link', () => {
+    render(<Footer />)
+    const link = screen.getByText('Reclutador')
+    expect(link.getAttribute('href')).toBe('/reclutador')
   })
 
   it('should render the current year', () => {

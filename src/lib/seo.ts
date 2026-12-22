@@ -14,7 +14,7 @@ import { getServerLocale, type Locale } from './i18n-server'
 export const SITE_URL = SITE.url
 export const SITE_NAME = SITE.name
 
-export type PageKey = 'home' | 'cyber-attack-map' | 'recursos' | 'estadisticas'
+export type PageKey = 'home' | 'cyber-attack-map' | 'recursos' | 'estadisticas' | 'reclutador'
 
 interface LocalizedCopy {
   title: string
@@ -79,6 +79,19 @@ const PAGES: Record<PageKey, PageSeo> = {
     en: {
       title: 'Download stats · IT/OT Library',
       description: 'Aggregated, anonymous download statistics of the IT/OT library.',
+    },
+  },
+  reclutador: {
+    path: '/reclutador',
+    es: {
+      title: 'Modo reclutador · CV y perfil IT/OT · Juan Palacios',
+      description:
+        'Resumen del perfil en una pantalla: experiencia IT/OT, certificaciones, stack y contacto (LinkedIn, CV PDF y Credly).',
+    },
+    en: {
+      title: 'Recruiter mode · IT/OT profile and CV · Juan Palacios',
+      description:
+        'One-screen profile summary: IT/OT experience, certifications, stack and contact (LinkedIn, CV PDF and Credly).',
     },
   },
 }

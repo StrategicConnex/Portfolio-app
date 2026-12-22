@@ -20,13 +20,20 @@ const linkKeys = [
   { href: '#contacto',     key: 'nav.contact', label: 'Contacto' },
 ]
 
+const routeLinks = [
+  { href: '/reclutador', key: 'nav.recruiter', label: 'Reclutador' },
+]
+
 export default function Navbar() {
   const { language, setLanguage, t } = useLanguage()
   const pathname = usePathname()
   // Las secciones (#perfil, …) viven en la home: desde otra ruta el ancla
   // debe incluir la ruta (/ + #perfil) para no caer en un hash muerto.
   const onHome = pathname === '/'
-  const hrefFor = (href: string) => (onHome ? href : `/${href}`)
+  const hrefFor = (href: string) =>
+    href.startsWith('/') ? href : onHome ? href : `/${href}`
+  const isLinkActive = (href: string) =>
+    href.startsWith('/') ? pathname === href : active === href.slice(1)
   const [scrolled, setScrolled]   = useState(false)
   const [active,   setActive]     = useState('')
   const [menuOpen, setMenuOpen]   = useState(false)
@@ -72,6 +79,7 @@ export default function Navbar() {
   return (
     <>
       <motion.nav
+        data-print-hide
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -101,8 +109,8 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <ul className="hidden lg:flex items-center gap-4 lg:gap-5 xl:gap-6 list-none m-0 p-0">
-            {linkKeys.map(link => {
-              const isActive = active === link.href.slice(1)
+            {[...linkKeys, ...routeLinks].map(link => {
+              const isActive = isLinkActive(link.href)
               const label = t(link.key) || link.label
               return (
                 <li key={link.href}>
@@ -158,6 +166,7 @@ export default function Navbar() {
         {menuOpen && (
           <>
             <motion.div
+              data-print-hide
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -168,6 +177,7 @@ export default function Navbar() {
                 The panel sits ABOVE the nav (z-101 > z-100): otherwise the fixed
                 nav intercepts clicks on the drawer's own close button. */}
             <motion.div
+              data-print-hide
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -181,7 +191,7 @@ export default function Navbar() {
                 </button>
               </div>
               <div className="flex flex-col gap-6">
-                {linkKeys.map((link, i) => (
+                {[...linkKeys, ...routeLinks].map((link, i) => (
                   <motion.a
                     key={link.href}
                     href={hrefFor(link.href)}
@@ -190,7 +200,7 @@ export default function Navbar() {
                     transition={{ delay: i * 0.05 }}
                     onClick={() => setMenuOpen(false)}
                     className={`text-lg font-medium transition-colors ${
-                      active === link.href.slice(1) ? 'text-[var(--blue)]' : 'text-muted-foreground'
+                      isLinkActive(link.href) ? 'text-[var(--blue)]' : 'text-muted-foreground'
                     }`}
                   >
                     {t(link.key) || link.label}

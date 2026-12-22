@@ -28,6 +28,7 @@ export default function Footer() {
 
   return (
     <footer
+      data-print-hide
       className="text-center px-4 sm:px-8 md:px-12 py-4 md:py-6 pb-28 md:pb-24 text-xs md:text-sm border-t leading-relaxed"
       style={{
         color: 'var(--muted-foreground)',
@@ -47,6 +48,7 @@ export default function Footer() {
         </p>
       )}
       <nav aria-label={t('footer.nav_label')} className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs" style={{ color: 'var(--text-subtle)' }}>
+        <Link href="/reclutador" className="py-2 underline underline-offset-4 hover:underline">{t('nav.recruiter')}</Link>
         <Link href="/recursos" className="py-2 underline underline-offset-4 hover:underline">{t('recursos.hub_label')}</Link>
         <Link href="/estadisticas" className="py-2 underline underline-offset-4 hover:underline">{t('stats.footer_link')}</Link>
         <a href="https://linkedin.com/in/juanfpalacios" target="_blank" rel="noopener noreferrer" className="py-2 underline underline-offset-4 hover:underline">LinkedIn</a>

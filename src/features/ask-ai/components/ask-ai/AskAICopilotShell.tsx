@@ -20,11 +20,13 @@ function AskAIPanelOnce() {
 
 export function AskAICopilotShell() {
   return (
-    <AskAIErrorBoundary>
-      <PromptInputProvider>
-        <AskAILauncher />
-        <AskAIPanelOnce />
-      </PromptInputProvider>
-    </AskAIErrorBoundary>
+    <div data-print-hide>
+      <AskAIErrorBoundary>
+        <PromptInputProvider>
+          <AskAILauncher />
+          <AskAIPanelOnce />
+        </PromptInputProvider>
+      </AskAIErrorBoundary>
+    </div>
   );
 }

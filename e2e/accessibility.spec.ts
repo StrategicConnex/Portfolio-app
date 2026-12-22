@@ -36,6 +36,7 @@ const HOME: AuditedRoute = { path: '/', langs: LANGS };
 const EXTRA_ROUTES: AuditedRoute[] = [
   { path: '/recursos', langs: LANGS },
   { path: '/estadisticas', langs: LANGS },
+  { path: '/reclutador', langs: LANGS },
   // The private login page paints Spanish-only copy (VOLUME_LABEL and the
   // form live in Spanish; no i18n seam on this route yet).
   { path: '/estadisticas-privadas/login' },

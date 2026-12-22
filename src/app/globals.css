@@ -621,3 +621,30 @@ body {
     @apply bg-background text-foreground; }
   html {
     @apply font-sans; } }
+/* Modo reclutador (/reclutador): fondo y color del tema; impresión en A4. */
+.reclutador-page {
+  background: var(--bg);
+  color: var(--text);
+}
+
+@media print {
+  [data-print-hide] { display: none !important; }
+  .reclutador-page {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    max-width: 210mm;
+    margin: 0 auto;
+    font-size: 11pt;
+  }
+  .reclutador-page .reclutador-block {
+    padding: 8px 10px !important;
+  }
+  .reclutador-page * {
+    color: #000000 !important;
+    background: transparent !important;
+    border-color: #cccccc !important;
+  }
+  .reclutador-block { break-inside: avoid; }
+  .reclutador-page a { text-decoration: none !important; }
+}

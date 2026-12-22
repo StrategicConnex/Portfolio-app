@@ -77,6 +77,20 @@ const CARDS = {
       meta: 'Per document · per day · per country · no personal data',
     },
   },
+  reclutador: {
+    es: {
+      eyebrow: 'MODO RECLUTADOR',
+      title: 'Modo reclutador',
+      subtitle: 'CV y perfil IT/OT en una pantalla',
+      meta: 'Experiencia · Certificaciones · Stack · LinkedIn · CV · Credly',
+    },
+    en: {
+      eyebrow: 'RECRUITER MODE',
+      title: 'Recruiter mode',
+      subtitle: 'IT/OT profile and CV on one screen',
+      meta: 'Experience · Certifications · Stack · LinkedIn · CV · Credly',
+    },
+  },
 }
 
 const LOCALES = { es: 'ES', en: 'EN' }

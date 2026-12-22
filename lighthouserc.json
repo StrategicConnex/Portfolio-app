@@ -7,7 +7,8 @@
       "url": [
         "http://localhost:3101/",
         "http://localhost:3101/recursos",
-        "http://localhost:3101/estadisticas"
+        "http://localhost:3101/estadisticas",
+        "http://localhost:3101/reclutador"
       ],
       "numberOfRuns": 1,
       "settings": { "onlyCategories": ["performance", "accessibility", "best-practices", "seo"] }

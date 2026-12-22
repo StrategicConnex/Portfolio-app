@@ -57,6 +57,7 @@ export function ConsentBanner() {
   return (
     <div
       role="region"
+      data-print-hide
       aria-label={t('shell.consent.aria')}
       className="fixed bottom-4 left-4 z-40 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 rounded-xl border p-4 shadow-xl backdrop-blur-md"
       style={{

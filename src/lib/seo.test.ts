@@ -50,6 +50,9 @@ describe('seo.buildPageMetadata', () => {
     expect(rec.alternates?.languages).toEqual(languageAlternates('/recursos'))
     const stats = await buildPageMetadata('estadisticas')
     expect(stats.alternates?.canonical).toBe(`${SITE.url}/estadisticas`)
+    const recruiter = await buildPageMetadata('reclutador')
+    expect(recruiter.alternates?.canonical).toBe(`${SITE.url}/reclutador`)
+    expect(recruiter.alternates?.languages).toEqual(languageAlternates('/reclutador'))
   })
 
   it('maps home to the bare origin and localized URLs to ?lang=', () => {

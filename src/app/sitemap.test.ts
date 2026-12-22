@@ -9,7 +9,7 @@ describe('sitemap.xml', () => {
   const urls = entries.map((e) => e.url)
 
   it('lists only clean public URLs without hash fragments or private routes', () => {
-    expect(urls.length).toBeGreaterThanOrEqual(4 + VOLUMES.length)
+    expect(urls.length).toBeGreaterThanOrEqual(5 + VOLUMES.length)
     for (const url of urls) {
       expect(url).not.toContain('#')
       expect(url).not.toContain('/estadisticas-privadas')
@@ -19,11 +19,12 @@ describe('sitemap.xml', () => {
     expect(new Set(urls).size).toBe(urls.length)
   })
 
-  it('includes home, recursos, estadisticas, map and every volume', () => {
+  it('includes home, recursos, estadisticas, map, reclutador and every volume', () => {
     expect(urls).toContain(SITE.url)
     expect(urls).toContain(`${SITE.url}/recursos`)
     expect(urls).toContain(`${SITE.url}/estadisticas`)
     expect(urls).toContain(`${SITE.url}/cyber-attack-map`)
+    expect(urls).toContain(`${SITE.url}/reclutador`)
     for (const vol of VOLUMES) {
       expect(urls).toContain(`${SITE.url}/recursos/${vol.slug}`)
     }

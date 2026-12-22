@@ -51,5 +51,6 @@ describe('lighthouserc quality budget', () => {
     expect(urls.some((u) => u.endsWith('/'))).toBe(true)
     expect(urls.some((u) => u.endsWith('/recursos'))).toBe(true)
     expect(urls.some((u) => u.endsWith('/estadisticas'))).toBe(true)
+    expect(urls.some((u) => u.endsWith('/reclutador'))).toBe(true)
   })
 })
